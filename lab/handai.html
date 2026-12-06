@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מאמנים AI – פינת המשחקים</title>
+<meta name="description" content="מלמדים את המחשב לזהות תנועות ידיים: מצלמים דוגמאות של 1, 2, 3, אבן-נייר-ומספריים או תנועות משלכם, וה-AI לומד לזהות אותן עם נקודות על כל אצבע.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE: playful science lab for kids. IDEA: a robot's "training notebook" — the AI sees dots, you give it examples.
+   PICTURE: the live camera with the 21 glowing finger dots. COLOUR: night blue lab, sun yellow, finger colours.
+   TYPE: Fredoka titles + Rubik. LAYOUT: stage (camera) beside the class cards; stacks on phones. */
+:root{color-scheme:dark;--bg:#141C30;--card:#1F2A44;--card2:#283553;--line:#33416A;--paper:#FFF8EC;--muted:#C9D2E6;--sun:#FFC94A;--orange:#F28C28;--good:#3DDC97;--bad:#FF7A7A;
+  --display:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;--body:'Rubik',Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 var(--body);padding:16px max(16px,3vw) 40px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:clamp(30px,5vw,46px);margin:0;color:var(--sun);line-height:1.05}
+.sub{margin:4px 0 0;color:var(--muted)}
+.homelink{background:var(--sun);color:#1F2A44;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
+h2{font-family:var(--display);font-size:22px;margin:0}
+.card{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.packs{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--card2);padding:9px 16px;border-radius:99px;font-weight:500;min-height:44px}
+.pill[aria-pressed=true]{background:var(--sun);color:#1F2A44}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:4/3;background:#0b1122;border-radius:18px;overflow:hidden;border:3px solid var(--line)}
+.stage video,.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mirror{transform:scaleX(-1)}
+.stage .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-family:var(--display);font-size:20px}
+.seen{position:absolute;top:10px;inset-inline-start:10px;background:#000a;padding:4px 12px;border-radius:99px;font-size:14px}
+.guess{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 20px;border-radius:16px;font-family:var(--display);font-size:clamp(22px,4vw,34px);white-space:nowrap}
+.src{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--card2);padding:10px 16px;border-radius:12px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--sun);color:#1F2A44}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:14px;margin:0}
+.warn{background:#ff7a7a22;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
+.classes{display:flex;flex-direction:column;gap:10px}
+.cls{background:var(--card2);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.cls .em{font-size:34px;line-height:1}
+.cls b{font-family:var(--display);font-size:20px}
+.cls .n{color:var(--muted);font-size:14px}
+.cls .acts{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.rec{min-width:11em;background:var(--orange);color:#1F2A44;padding:9px 14px;border-radius:12px;font-weight:700;min-height:44px;touch-action:none;user-select:none}
+.rec.on{background:var(--bad);color:#fff;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.rec.on{animation:none}}
+.mini{display:flex;gap:4px;flex-wrap:wrap;grid-column:1/-1}
+.mini canvas{width:38px;height:38px;background:#141C30;border-radius:6px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px}
+.bar .t{height:16px;background:#0b1122;border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .15s}
+.bar span:last-child{text-align:left;font-variant-numeric:tabular-nums}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.big{font-family:var(--display);font-size:clamp(26px,5vw,44px);text-align:center;margin:0}
+.score{display:flex;justify-content:center;gap:24px;font-size:18px;flex-wrap:wrap}
+.custom{display:flex;gap:8px;flex-wrap:wrap}
+.custom input{background:#0b1122;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.custom input.e{width:4.2em;text-align:center}
+.how{line-height:1.7}
+.how li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>🤖 מאמנים AI</h1><p class="sub">מלמדים את המחשב לזהות תנועות ידיים. ה-AI רואה 21 נקודות על כל יד, ולומד מהדוגמאות שאתם נותנים לו.</p></div>
+    <a class="homelink" href="../index.html">🏠 דף הבית</a>
+  </div>
+
+  <section class="card">
+    <h2>1. מה נלמד את ה-AI?</h2>
+    <div class="packs" id="packs"></div>
+    <div class="custom" id="customBox" hidden>
+      <input class="e" id="cEm" maxlength="4" value="🖐️" aria-label="אימוג׳י"><input id="cName" maxlength="16" placeholder="שם התנועה, למשל: שלום" aria-label="שם התנועה">
+      <button class="btn" id="cAdd" type="button">➕ להוסיף תנועה</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="stage" id="stage">
+        <video id="video" class="mirror" playsinline muted hidden></video>
+        <img id="photo" alt="" hidden>
+        <canvas id="ov"></canvas>
+        <div class="empty" id="empty">📷 לוחצים "להפעיל מצלמה"<br>או מעלים תמונות של ידיים</div>
+        <span class="seen" id="seen" hidden></span>
+        <div class="guess" id="guess" hidden></div>
+      </div>
+      <div class="src">
+        <button class="btn primary" id="camBtn" type="button">📷 להפעיל מצלמה</button>
+        <button class="btn" id="imgBtn" type="button">🖼️ לבדוק תמונה</button>
+        <input type="file" id="imgIn" accept="image/*" hidden>
+      </div>
+      <p class="note" id="loadMsg">⏳ טוען את המוח של ה-AI...</p>
+      <p class="warn" id="camWarn" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>2. מלמדים: נותנים דוגמאות</h2>
+      <p class="note">מחזיקים את הכפתור של כל תנועה ומראים אותה למצלמה: מזיזים קצת את היד, מקרבים ומרחיקים. בלי מצלמה? מעלים כמה תמונות לכל תנועה. כמה שיותר דוגמאות, ה-AI חכם יותר.</p>
+      <div class="classes" id="classes"></div>
+      <div class="src"><button class="btn" id="clearAll" type="button">🗑️ למחוק את כל הדוגמאות</button></div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>3. בודקים: מה ה-AI חושב?</h2>
+      <p class="note">מראים תנועה, וה-AI מראה כמה הוא בטוח בכל תשובה.</p>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="trainHint"></p>
+    </section>
+    <section class="card">
+      <h2>4. משחקים</h2>
+      <div class="games">
+        <button class="btn primary" id="gChallenge" type="button">🎯 אתגר: תראה לי!</button>
+        <button class="btn primary" id="gRps" type="button" hidden>✊ אבן, נייר ומספריים נגד המחשב</button>
+        <button class="btn" id="gStop" type="button" hidden>⏹️ לעצור משחק</button>
+      </div>
+      <p class="big" id="gBig" aria-live="polite"></p>
+      <div class="score" id="gScore"></div>
+      <p class="note" id="gNote">צריך קודם ללמד את ה-AI לפחות 2 תנועות, עם 10 דוגמאות לכל אחת.</p>
+    </section>
+  </div>
+
+  <section class="card how">
+    <h2>איך זה עובד? 🧠</h2>
+    <ol>
+      <li><b>ה-AI רואה נקודות, לא תמונה.</b> תוכנה של גוגל מוצאת ביד 21 נקודות: בכל אצבע 4, ועוד אחת בשורש כף היד. בגלל זה לא משנה אם יש ברקע חתול או ארון.</li>
+      <li><b>הוא זוכר דוגמאות.</b> כשאתם מחזיקים "ללמד", הוא שומר את המקום של כל 21 הנקודות, בערך 8 פעמים בשנייה.</li>
+      <li><b>הוא משווה.</b> כשמראים לו יד חדשה, הוא מחפש את 5 הדוגמאות הכי דומות שהוא זוכר, ובודק לאיזו תנועה הן שייכות. ככה ה-AI "מצביע".</li>
+      <li><b>נסו בעצמכם:</b> מה קורה כשמלמדים רק 3 דוגמאות? ומה כשמלמדים "1" רק ביד ימין ובודקים ביד שמאל? ככה מגלים איך AI אמיתי לומד, ולמה הוא צריך הרבה דוגמאות.</li>
+    </ol>
+  </section>
+</main>
+
+<script src="mp/hands.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PACKS={
+  nums:{name:'🔢 מספרים באצבעות',cls:[['☝️','1'],['✌️','2'],['🤟','3'],['🖖','4'],['🖐️','5']]},
+  rps:{name:'✊ אבן, נייר ומספריים',cls:[['✊','אבן'],['✋','נייר'],['✌️','מספריים']]},
+  thumbs:{name:'👍 אגודל',cls:[['👍','למעלה'],['👎','למטה'],['👌','אוקיי']]},
+  mine:{name:'✏️ תנועות משלי',cls:[]}
+};
+const FING=[[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]];
+const FCOL=['#FF7A7A','#FFC94A','#3DDC97','#4FA3FF','#C77DFF'];
+let pack='nums',classes=[],data={},hands=null,ready=false,busy=false,src=null,last=null,recIdx=-1,lastRec=0,game=null;
+
+/* ---------- saved training ---------- */
+function load(){try{const s=JSON.parse(localStorage.getItem('handai')||'null');if(s&&PACKS[s.pack]){pack=s.pack;if(s.mine)PACKS.mine.cls=s.mine;data=s.data||{}}}catch(e){}}
+function save(){try{localStorage.setItem('handai',JSON.stringify({pack,mine:PACKS.mine.cls,data}))}catch(e){}}
+const key=(p,i)=>p+':'+PACKS[p].cls[i][1];
+
+/* ---------- features: 21 points, centred on the wrist, same size, same hand ---------- */
+function feat(lm,hand){
+  const w=lm[0],flip=hand==='Left'?-1:1;let m=0;
+  const p=lm.map(q=>[(q.x-w.x)*flip,q.y-w.y,(q.z-w.z)*.5]);p.forEach(v=>{m=Math.max(m,Math.hypot(v[0],v[1]))});
+  return p.flatMap(v=>v.map(x=>x/(m||1)));
+}
+function predict(f){
+  const all=[];classes.forEach((c,i)=>(data[key(pack,i)]||[]).forEach(s=>{let d=0;for(let k=0;k<f.length;k++){const e=f[k]-s.f[k];d+=e*e}all.push([Math.sqrt(d),i])}));
+  if(!all.length)return null;all.sort((a,b)=>a[0]-b[0]);
+  const K=Math.min(5,all.length),sc=classes.map(()=>0);let tot=0;
+  for(let j=0;j<K;j++){const wgt=1/(all[j][0]+.05);sc[all[j][1]]+=wgt;tot+=wgt}
+  const prob=sc.map(v=>v/tot);let best=0;prob.forEach((v,i)=>{if(v>prob[best])best=i});
+  const far=all[0][0]>1.6; // nothing it knows looks like this
+  return {prob,best:far?-1:best,conf:far?0:prob[best]};
+}
+
+/* ---------- drawing the dots ---------- */
+function drawHand(c,lm,w,h,r=5){
+  c.lineWidth=Math.max(2,r*.7);c.lineCap='round';
+  FING.forEach((f,fi)=>{c.strokeStyle=FCOL[fi];c.beginPath();f.forEach((k,j)=>{const x=lm[k].x*w,y=lm[k].y*h;j?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});
+  c.strokeStyle='#fff8';c.beginPath();[5,9,13,17].forEach((k,j)=>{const x=lm[k].x*w,y=lm[k].y*h;j?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  lm.forEach((q,k)=>{const fi=k?Math.floor((k-1)/4):0;c.fillStyle=k?FCOL[fi]:'#fff';c.beginPath();c.arc(q.x*w,q.y*h,r,0,7);c.fill();c.strokeStyle='#141C30';c.lineWidth=1.5;c.stroke()});
+}
+function fitOverlay(){const ov=$('ov'),st=$('stage');const r=st.getBoundingClientRect(),d=devicePixelRatio||1;ov.width=r.width*d;ov.height=r.height*d;return [ov,r.width,r.height,d]}
+function mediaBox(){const el=src==='cam'?$('video'):$('photo');const mw=src==='cam'?el.videoWidth:el.naturalWidth,mh=src==='cam'?el.videoHeight:el.naturalHeight;
+  const r=$('stage').getBoundingClientRect();if(!mw)return null;const k=Math.min(r.width/mw,r.height/mh);return [(r.width-mw*k)/2,(r.height-mh*k)/2,mw*k,mh*k]}
+function render(){
+  const [ov,W,H,d]=fitOverlay(),c=ov.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+  ov.classList.toggle('mirror',src==='cam');
+  if(last&&src){const b=mediaBox();if(b){c.save();c.translate(b[0],b[1]);drawHand(c,last.lm,b[2],b[3],Math.max(4,b[2]/110));c.restore()}}
+}
+
+/* ---------- MediaPipe ---------- */
+async function initHands(){
+  if(typeof Hands!=='function'){$('loadMsg').textContent='😕 לא הצלחתי לטעון את ה-AI. נסו לרענן את הדף.';return}
+  try{
+    hands=new Hands({locateFile:f=>'mp/'+f});
+    hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
+    hands.onResults(onResults);
+    await hands.initialize();
+    ready=true;$('loadMsg').textContent='✅ ה-AI מוכן! הפעילו מצלמה או העלו תמונה.';
+  }catch(e){$('loadMsg').textContent='😕 לא הצלחתי לטעון את ה-AI בדפדפן הזה. נסו כרום או רעננו את הדף.'}
+}
+function onResults(res){
+  const lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
+  const hand=res.multiHandedness&&res.multiHandedness[0]&&res.multiHandedness[0].label;
+  last=lm?{lm,hand,f:feat(lm,hand)}:null;
+  $('seen').hidden=!src;$('seen').textContent=last?'✋ רואה יד':'👀 לא רואה יד';
+  if(last&&recIdx>=0&&performance.now()-lastRec>120){addSample(recIdx,last);lastRec=performance.now()}
+  render();showGuess();
+}
+function addSample(i,s){const k=key(pack,i);(data[k]=data[k]||[]);if(data[k].length>=300)data[k].shift();data[k].push({f:s.f,lm:s.lm.map(q=>[+q.x.toFixed(3),+q.y.toFixed(3)])});drawClasses(i);save()}
+async function loop(){
+  if(src==='cam'&&ready&&!busy&&$('video').readyState>=2){busy=true;try{await hands.send({image:$('video')})}catch(e){}busy=false}
+  if(src==='cam')requestAnimationFrame(loop);
+}
+$('camBtn').onclick=async()=>{
+  if(src==='cam'){stopCam();return}
+  $('camWarn').hidden=true;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
+    const v=$('video');v.srcObject=st;await v.play();src='cam';v.hidden=false;$('photo').hidden=true;$('empty').hidden=true;$('camBtn').textContent='⏹️ לכבות מצלמה';if(hands)hands.reset();loop();
+  }catch(e){$('camWarn').hidden=false;$('camWarn').textContent='😕 המצלמה לא נפתחה כאן. ייתכן שהדפדפן חוסם אותה (בתוך Claude היא חסומה תמיד, ובפינת המשחקים היא תעבוד). אפשר ללמד ולבדוק עם תמונות: הכפתורים "🖼️".'}
+};
+function stopCam(){const v=$('video');if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.hidden=true;src=null;last=null;$('camBtn').textContent='📷 להפעיל מצלמה';$('empty').hidden=false;$('seen').hidden=true;render();showGuess()}
+
+/* pictures: run the AI on each picture */
+function fileImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u})}
+async function runOnImage(im){if(!ready)return null;hands.reset();last=null;await hands.send({image:im});return last}
+$('imgBtn').onclick=()=>{$('imgIn').multiple=false;$('imgIn').dataset.cls='-1';$('imgIn').click()};
+$('imgIn').onchange=async()=>{
+  const files=[...$('imgIn').files],ci=+$('imgIn').dataset.cls;$('imgIn').value='';if(!files.length)return;
+  if(src==='cam')stopCam();
+  let got=0;
+  for(const f of files){try{const im=await fileImg(f);$('photo').src=im.src;$('photo').hidden=false;$('empty').hidden=true;src='img';await new Promise(r=>requestAnimationFrame(r));
+    const s=await runOnImage(im);if(s){got++;if(ci>=0)addSample(ci,s)}}catch(e){}}
+  if(ci>=0)$('loadMsg').textContent=got?`✅ ה-AI מצא יד ב-${got} מתוך ${files.length} תמונות, והן נוספו כדוגמאות.`:'😕 לא מצאתי יד בתמונות האלה. נסו תמונות שהיד רואים בהן ברור.';
+  else if(!got)$('loadMsg').textContent='😕 לא מצאתי יד בתמונה הזאת. נסו תמונה שהיד רואים בה ברור.';
+};
+
+/* ---------- UI ---------- */
+function drawPacks(){$('packs').innerHTML='';Object.entries(PACKS).forEach(([k,p])=>{const b=document.createElement('button');b.className='pill';b.type='button';b.textContent=p.name;b.setAttribute('aria-pressed',k===pack);b.onclick=()=>{endGame();pack=k;setup();save()};$('packs').appendChild(b)})}
+function setup(){classes=PACKS[pack].cls;drawPacks();$('customBox').hidden=pack!=='mine';$('gRps').hidden=pack!=='rps';drawClasses();drawBars()}
+function count(i){return (data[key(pack,i)]||[]).length}
+function drawClasses(only){
+  const box=$('classes');
+  if(only!==undefined&&box.children[only]){const el=box.children[only];el.querySelector('.n').textContent=count(only)+' דוגמאות';drawMini(el.querySelector('.mini'),only);updateHints();return}
+  box.innerHTML='';
+  if(!classes.length)box.innerHTML='<p class="note">הוסיפו תנועה למעלה: אימוג׳י ושם, ואז לחצו "להוסיף תנועה".</p>';
+  classes.forEach((c,i)=>{
+    const el=document.createElement('div');el.className='cls';
+    el.innerHTML=`<span class="em"></span><div><b></b><div class="n"></div></div><span></span><div class="acts"><button class="rec" type="button">📸 להחזיק וללמד</button><button class="btn" type="button" data-a="img">🖼️ תמונות</button><button class="btn" type="button" data-a="del">🗑️</button>${pack==='mine'?'<button class="btn" type="button" data-a="rm">✖️ להסיר תנועה</button>':''}</div><div class="mini"></div>`;
+    el.querySelector('.em').textContent=c[0];el.querySelector('b').textContent=c[1];el.querySelector('.n').textContent=count(i)+' דוגמאות';
+    const rec=el.querySelector('.rec');
+    const start=e=>{e.preventDefault();if(src!=='cam'){$('camWarn').hidden=false;$('camWarn').textContent='כדי ללמד עם הכפתור הזה צריך מצלמה. בלי מצלמה, לחצו "🖼️ תמונות" ובחרו כמה תמונות של התנועה.';return}recIdx=i;rec.classList.add('on');rec.textContent='🔴 לומד...'};
+    const stop=()=>{if(recIdx===i){recIdx=-1;rec.classList.remove('on');rec.textContent='📸 להחזיק וללמד'}};
+    rec.addEventListener('pointerdown',e=>{try{rec.setPointerCapture(e.pointerId)}catch(_){}start(e)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>rec.addEventListener(t,stop));
+    rec.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&recIdx<0)start(e)});rec.addEventListener('keyup',stop);
+    el.querySelector('[data-a=img]').onclick=()=>{$('imgIn').multiple=true;$('imgIn').dataset.cls=i;$('imgIn').click()};
+    el.querySelector('[data-a=del]').onclick=()=>{delete data[key(pack,i)];save();drawClasses()};
+    const rm=el.querySelector('[data-a=rm]');if(rm)rm.onclick=()=>{delete data[key(pack,i)];PACKS.mine.cls.splice(i,1);save();setup()};
+    box.appendChild(el);drawMini(el.querySelector('.mini'),i);
+  });
+  updateHints();drawBars();
+}
+function drawMini(box,i){
+  const arr=data[key(pack,i)]||[];box.innerHTML='';
+  arr.slice(-8).forEach(s=>{const cv=document.createElement('canvas');cv.width=76;cv.height=76;const c=cv.getContext('2d');
+    const xs=s.lm.map(q=>q[0]),ys=s.lm.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys),sz=Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0)||1;
+    const lm=s.lm.map(q=>({x:(q[0]-x0)/sz*.8+.1,y:(q[1]-y0)/sz*.8+.1}));drawHand(c,lm,76,76,2.5);box.appendChild(cv)});
+  if(arr.length>8){const m=document.createElement('span');m.className='note';m.textContent='+'+(arr.length-8);box.appendChild(m)}
+}
+function trained(){return classes.filter((c,i)=>count(i)>=10).length>=2}
+function updateHints(){
+  const weak=classes.map((c,i)=>[c,count(i)]).filter(x=>x[1]<10);
+  $('trainHint').textContent=!classes.length?'':weak.length?`💡 עוד צריך דוגמאות ל: ${weak.map(x=>x[0][0]+' '+x[0][1]).join(', ')} (לפחות 10 לכל תנועה).`:'✅ ה-AI למד את כל התנועות! מראים לו יד ורואים מה הוא חושב.';
+  const ok=trained();$('gChallenge').disabled=!ok;$('gRps').disabled=!ok;$('gNote').hidden=ok;
+}
+function drawBars(){$('bars').innerHTML=classes.map((c,i)=>`<div class="bar"><span>${''}</span><div class="t"><i style="width:0%"></i></div><span>0%</span></div>`).join('');
+  [...$('bars').children].forEach((b,i)=>b.firstChild.textContent=classes[i][0]+' '+classes[i][1])}
+let cur=null;
+function showGuess(){
+  const g=$('guess');cur=null;
+  if(!last||!classes.length||!classes.some((c,i)=>count(i))){g.hidden=true;[...$('bars').children].forEach(b=>{b.querySelector('i').style.width='0%';b.lastChild.textContent='0%'});return}
+  const p=predict(last.f);if(!p){g.hidden=true;return}cur=p;
+  [...$('bars').children].forEach((b,i)=>{const v=Math.round(p.prob[i]*100);b.querySelector('i').style.width=v+'%';b.lastChild.textContent=v+'%'});
+  g.hidden=false;g.textContent=p.best<0||p.conf<.55?'🤔 לא בטוח...':`${classes[p.best][0]} ${classes[p.best][1]} · ${Math.round(p.conf*100)}%`;
+  if(game&&game.tick)game.tick(p);
+}
+$('cAdd').onclick=()=>{const n=$('cName').value.trim(),e=$('cEm').value.trim()||'✋';if(!n){$('cName').focus();return}if(PACKS.mine.cls.length>=6){$('cName').value='';return}
+  if(PACKS.mine.cls.some(c=>c[1]===n))return;PACKS.mine.cls.push([e,n]);$('cName').value='';save();setup()};
+$('cName').addEventListener('keydown',e=>{if(e.key==='Enter')$('cAdd').click()});
+$('clearAll').onclick=()=>{classes.forEach((c,i)=>delete data[key(pack,i)]);save();drawClasses()};
+
+/* ---------- games ---------- */
+function endGame(){if(game&&game.timer)clearInterval(game.timer);game=null;$('gStop').hidden=true;$('gBig').textContent='';$('gScore').textContent=''}
+$('gStop').onclick=endGame;
+$('gChallenge').onclick=()=>{
+  endGame();if(src!=='cam'){$('gBig').textContent='📷 למשחק צריך מצלמה';return}
+  game={pts:0,left:45,want:-1,hold:0,next(){let n;do{n=Math.floor(Math.random()*classes.length)}while(classes.length>1&&n===this.want);this.want=n;this.hold=0;$('gBig').textContent=`תראה לי: ${classes[n][0]} ${classes[n][1]}`},
+    tick(p){if(p.best===this.want&&p.conf>.7){if(++this.hold>=6){this.pts++;$('gBig').textContent='✅ יפה!';setTimeout(()=>{if(game===g)this.next()},500);this.want=-2}}else this.hold=0;this.show()},
+    show(){$('gScore').textContent=`⭐ ${this.pts} נקודות · ⏱️ ${this.left} שניות`}};
+  const g=game;g.next();g.show();$('gStop').hidden=false;
+  g.timer=setInterval(()=>{g.left--;g.show();if(g.left<=0){clearInterval(g.timer);g.tick=null;$('gBig').textContent=`🏁 נגמר! הצלחת ${g.pts} פעמים`;$('gStop').hidden=true;game=null}},1000);
+};
+$('gRps').onclick=()=>{
+  endGame();if(src!=='cam'){$('gBig').textContent='📷 למשחק צריך מצלמה';return}
+  const s=game||{};game={me:0,pc:0,timer:null};const g=game;$('gStop').hidden=false;
+  const round=()=>{let n=3;$('gBig').textContent='אבן... נייר... מספריים...';
+    g.timer=setInterval(()=>{if(game!==g){clearInterval(g.timer);return}
+      if(n>0){$('gBig').textContent=['','1️⃣','2️⃣','3️⃣'][n];n--;return}
+      clearInterval(g.timer);
+      const mine=cur&&cur.best>=0&&cur.conf>.55?cur.best:-1,pcI=Math.floor(Math.random()*3),E=['✊','✋','✌️'];
+      if(mine<0){$('gBig').textContent='🤔 לא ראיתי מה בחרת. עוד פעם!'}
+      else{const r=(mine-pcI+3)%3;if(r===1)g.me++;else if(r===2)g.pc++;
+        $('gBig').textContent=`אתה ${E[mine]} מול ${E[pcI]} מחשב · ${r===0?'תיקו!':r===1?'ניצחת! 🎉':'המחשב ניצח 🤖'}`}
+      $('gScore').textContent=`🧒 ${g.me} : ${g.pc} 🤖`;
+      g.timer=setTimeout(()=>{if(game===g)round()},2200)},700)};
+  $('gScore').textContent='🧒 0 : 0 🤖';round();
+};
+
+addEventListener('resize',render);
+load();setup();initHands();
+}
+</script>
+</body>
+</html>
