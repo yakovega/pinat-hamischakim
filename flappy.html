@@ -77,6 +77,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 .backup textarea{width:100%;height:58px;border:2px solid #e2d6bf;border-radius:10px;font:12px/1.4 monospace;direction:ltr;padding:6px;resize:none;color:#1F2A44;background:#fff}
 .backup .row{display:flex;gap:6px;flex-wrap:wrap}
 .backup button{border:0;border-radius:10px;padding:8px 12px;font:600 14px var(--body);cursor:pointer;background:#1F2A44;color:#FFF8EC;min-height:40px}
+.backup input{border:2px solid #e2d6bf;border-radius:10px;padding:7px 9px;font:500 15px var(--body);color:#1F2A44;background:#fff;min-width:0;flex:1}
+.alist{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.arow{display:flex;gap:6px;align-items:center;background:#fff;border-radius:8px;padding:4px 6px}
+.arow span{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow input{flex:none;width:5em;padding:4px 6px}
+.arow button{padding:5px 9px;min-height:34px}
 .backup .msg{font-weight:700;font-size:14px;color:#1E7A55;min-height:1em}
 </style>
 </head>
@@ -103,7 +109,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <span class="small" id="bstat" aria-live="polite"></span>
         <div class="podium" id="podium"></div>
         <ol class="rest" id="rest" hidden></ol>
-        <div class="boardBtns"><button type="button" class="linkbtn" id="moreBtn" hidden>להראות עוד מקומות</button><button type="button" class="linkbtn" id="backupBtn">💾 קוד גיבוי</button><button type="button" class="linkbtn" id="resetBtn">לאפס את הטבלה</button></div>
+        <div class="boardBtns"><button type="button" class="linkbtn" id="moreBtn" hidden>להראות עוד מקומות</button><button type="button" class="linkbtn" id="backupBtn">💾 קוד גיבוי</button><button type="button" class="linkbtn" id="resetBtn">לאפס את הטבלה</button><button type="button" class="linkbtn" id="adminBtn">🔧 מנהל</button></div>
+        <div class="backup admin" id="adminBox" hidden>
+          <p><b>🔧 מצב מנהל</b> · רק מי שמתחבר עם חשבון הגוגל של המנהל יכול לשנות את הטבלה העולמית.</p>
+          <div class="row" id="adminLoginRow"><button type="button" id="adminLogin">🔑 התחברות עם גוגל</button></div>
+          <div id="adminPanel" hidden>
+            <p id="adminWho"></p>
+            <div class="alist" id="alist"></div>
+            <p><b>➕ להוסיף או לתקן שיא</b> (ברמה שנבחרה עכשיו):</p>
+            <div class="row"><input id="aName" maxlength="14" placeholder="כינוי"><input id="aScore" type="number" min="1" max="400" placeholder="שיא" style="width:6em"><button type="button" id="aAdd">💾 לשמור</button></div>
+            <div class="row"><button type="button" id="adminOut">🚪 יציאה ממצב מנהל</button><button type="button" id="adminClose">✖️ סגירה</button></div>
+          </div>
+          <span class="msg" id="amsg" aria-live="polite"></span>
+        </div>
         <div class="backup" id="backupBox" hidden>
           <p><b>קוד הגיבוי שלכם</b> שומר את כל השיאים והטבלאות. מעתיקים אותו ושומרים במקום בטוח, למשל בהודעה לעצמכם. אם השיאים נמחקים, מדביקים אותו כאן והכול חוזר.</p>
           <textarea id="bcode" readonly aria-label="קוד הגיבוי"></textarea>
@@ -201,7 +219,7 @@ function migrateOld(){
 const FB={key:'AIzaSyAEzeKtx_O0sMlCNdEYCHK7vjwhIo04EXU',proj:'pinat-hamischakim'};
 const FS='https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents';
 let bmode='world';try{bmode=localStorage.getItem('flappy-bmode')||'world'}catch(e){}
-const world={},worldErr={};
+const world={},worldErr={},rawWorld={};
 const BAD=['זונה','זין','כוס','שרמוט','מניאק','בן זונה','חרא','מזדיין','לעזאזל','fuck','shit','bitch','dick','sex','porn','nazi','נאצי','היטלר','hitler','זיון','פאק'];
 const cleanName=n=>{const t=n.toLowerCase().replace(/[\s._\-]/g,'');return !BAD.some(w=>t.includes(w.replace(/\s/g,'')))};
 const idOf=n=>'p'+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -210,8 +228,9 @@ async function fetchTop(lv){
     body:JSON.stringify({structuredQuery:{from:[{collectionId:'flappy_'+lv}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:50}})});
   if(!r.ok)throw new Error('http '+r.status);
   const j=await r.json();
-  return j.filter(x=>x.document&&x.document.fields).map(x=>({n:String(x.document.fields.n&&x.document.fields.n.stringValue||'?'),s:+(x.document.fields.s&&x.document.fields.s.integerValue||0),t:Date.parse(x.document.updateTime)||0}))
-    .filter(r=>r.s>0&&cleanName(r.n)).sort((a,b)=>b.s-a.s||a.t-b.t);
+  const all=j.filter(x=>x.document&&x.document.fields).map(x=>({id:x.document.name.split('/').pop(),n:String(x.document.fields.n&&x.document.fields.n.stringValue||'?'),s:+(x.document.fields.s&&x.document.fields.s.integerValue||0),t:Date.parse(x.document.updateTime)||0})).sort((a,b)=>b.s-a.s||a.t-b.t);
+  rawWorld[lv]=all;
+  return all.filter(r=>r.s>0&&cleanName(r.n));
 }
 async function loadWorld(lv,quiet){
   if(!quiet&&lv===level&&bmode==='world'&&!world[lv])$('bstat').textContent='⏳ טוען את הטבלה של כל העולם...';
@@ -371,7 +390,7 @@ function loop(t){const dt=Math.min(100,t-(last||t));last=t;acc+=dt;while(acc>=16
 
 /* ---------- menu ---------- */
 (function(){const el=$('levels');const sync=()=>{el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===level));showBest()};
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.v;try{lsSet('flappy-level',level)}catch(e){};showAll=false;resetArm=false;sync();drawBoard();if(bmode==='world')loadWorld(level)});sync()})();
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.v;try{lsSet('flappy-level',level)}catch(e){};showAll=false;resetArm=false;sync();drawBoard();if(bmode==='world')loadWorld(level).then(()=>{if(admin)drawAdmin()})});sync()})();
 $('pname').value=pname;
 $('pname').addEventListener('input',()=>{pname=$('pname').value.trim();try{lsSet('flappy-name',pname)}catch(e){};drawBoard()});
 $('pname').addEventListener('change',()=>{migrateOld();drawBoard()});
@@ -380,6 +399,48 @@ $('moreBtn').onclick=()=>{showAll=!showAll;drawBoard()};
 document.querySelectorAll('#bmode button').forEach(x=>x.onclick=()=>{bmode=x.dataset.m;lsSet('flappy-bmode',bmode);showAll=false;drawBoard();if(bmode==='world')loadWorld(level)});
 $('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;drawBoard();return}saveBoard([]);resetArm=false;drawBoard()};
 migrateOld();drawBoard();loadWorld(level);flushPending();
+/* ---------- admin: sign in with the owner's Google account, then fix or remove world scores ---------- */
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+let admin=null,authMod=null;
+const amsg=(t,bad)=>{$('amsg').style.color=bad?'#B5381C':'';$('amsg').textContent=t};
+async function adminFetch(url,opt){const tok=await admin.user.getIdToken();opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok},opt.headers||{});return fetch(url,opt)}
+function drawAdmin(){
+  $('adminLoginRow').hidden=!!admin;$('adminPanel').hidden=!admin;if(!admin)return;
+  $('adminWho').textContent='מחובר בתור: '+admin.user.email+' · רמה: '+LVN[level];
+  const box=$('alist');box.innerHTML='';const rows=rawWorld[level]||[];
+  if(!rows.length){const p=document.createElement('p');p.textContent=worldErr[level]?'אין חיבור לשרת.':'אין עדיין שיאים ברמה הזאת.';box.appendChild(p)}
+  rows.forEach(r=>{const d=document.createElement('div');d.className='arow';const nm=document.createElement('span');nm.textContent=r.n+(cleanName(r.n)?'':' 🙈');
+    const inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=400;inp.value=r.s;inp.setAttribute('aria-label','שיא של '+r.n);
+    const sv=document.createElement('button');sv.type='button';sv.textContent='💾';sv.title='לשמור שיא חדש';sv.onclick=()=>adminSave(r.n,+inp.value,r.id);
+    const del=document.createElement('button');del.type='button';del.textContent='🗑️';del.title='למחוק';del.onclick=()=>{if(del.dataset.arm){adminDelete(r)}else{del.dataset.arm=1;del.textContent='בטוח?'}};
+    d.append(nm,inp,sv,del);box.appendChild(d)});
+}
+async function adminSave(n,sc,id){
+  n=(n||'').trim();if(!n||n.length>14){amsg('צריך כינוי של עד 14 אותיות.',1);return}
+  if(!Number.isInteger(sc)||sc<1||sc>400){amsg('השיא צריך להיות מספר שלם בין 1 ל-400.',1);return}
+  try{const r=await adminFetch(FS+'/flappy_'+level+'/'+(id||idOf(n)),{method:'PATCH',body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(sc)}}})});
+    if(r.status===403){amsg('🚫 השרת לא נתן לשמור. צריך לעדכן את כללי השמירה ב-Firebase (Rules) עם המייל של המנהל.',1);return}
+    if(!r.ok)throw 0;amsg('✅ נשמר: '+n+' – '+sc);await loadWorld(level,true);drawAdmin()}catch(e){amsg('😕 לא הצלחתי לשמור. בדקו את החיבור לאינטרנט.',1)}
+}
+async function adminDelete(r){
+  try{const x=await adminFetch(FS+'/flappy_'+level+'/'+r.id,{method:'DELETE'});
+    if(x.status===403){amsg('🚫 השרת לא נתן למחוק. צריך לעדכן את כללי השמירה ב-Firebase.',1);return}
+    if(!x.ok)throw 0;amsg('🗑️ נמחק: '+r.n);await loadWorld(level,true);drawAdmin()}catch(e){amsg('😕 לא הצלחתי למחוק. בדקו את החיבור לאינטרנט.',1)}
+}
+$('adminBtn').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;amsg('');if(!b.hidden){$('backupBox').hidden=true;bmode='world';drawBoard();loadWorld(level,true).then(drawAdmin);drawAdmin()}};
+$('adminClose').onclick=()=>{$('adminBox').hidden=true};
+$('adminLogin').onclick=async()=>{
+  amsg('⏳ פותח חלון התחברות של גוגל...');
+  try{
+    if(!authMod){const appMod=await import(SDK+'firebase-app.js');authMod=await import(SDK+'firebase-auth.js');
+      authMod.__auth=authMod.getAuth(appMod.initializeApp({apiKey:FB.key,authDomain:FB.proj+'.firebaseapp.com',projectId:FB.proj,appId:'1:588809490877:web:0d514b89c8a2bf64f4c2d4'}))}
+    const res=await authMod.signInWithPopup(authMod.__auth,new authMod.GoogleAuthProvider());
+    admin={user:res.user};amsg('');drawAdmin();
+  }catch(e){const c=e&&e.code||'';
+    amsg(c.includes('unauthorized-domain')?'🚫 צריך להוסיף את האתר לרשימת האתרים המורשים ב-Firebase (Authentication → Settings → Authorized domains).':c.includes('operation-not-allowed')||c.includes('configuration-not-found')?'🚫 צריך להפעיל התחברות עם גוגל ב-Firebase (Authentication → Sign-in method → Google).':c.includes('popup-closed')||c.includes('cancelled-popup')?'החלון נסגר לפני שהתחברתם.':c.includes('popup-blocked')?'הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.':'😕 ההתחברות לא הצליחה. נסו שוב.',1)}
+};
+$('adminOut').onclick=async()=>{try{authMod&&authMod.signOut(authMod.__auth)}catch(e){}admin=null;drawAdmin();amsg('יצאת ממצב מנהל.')};
+$('aAdd').onclick=()=>{const n=$('aName').value.trim(),sc=+$('aScore').value,ex=(rawWorld[level]||[]).find(r=>r.n===n);adminSave(n,sc,ex&&ex.id);$('aScore').value=''};
 $('backupBtn').onclick=()=>{const box=$('backupBox');box.hidden=!box.hidden;if(!box.hidden){$('bcode').value=hasRecords(snapshot())?toCode(snapshot()):'';$('bcode').placeholder='עוד אין שיאים לגבות. משחקים קצת, ואז חוזרים לכאן.';$('bmsg').textContent=''}};
 $('bclose').onclick=()=>{$('backupBox').hidden=true};
 $('bcopy').onclick=async()=>{const t=$('bcode');if(!t.value)return;try{await navigator.clipboard.writeText(t.value);$('bmsg').textContent='✅ הקוד הועתק! הדביקו אותו במקום שמור.'}catch(e){t.select();$('bmsg').textContent='הקוד מסומן: לחצו Ctrl+C (במק: Cmd+C) כדי להעתיק.'}};
