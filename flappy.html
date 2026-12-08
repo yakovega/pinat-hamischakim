@@ -111,8 +111,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <ol class="rest" id="rest" hidden></ol>
         <div class="boardBtns"><button type="button" class="linkbtn" id="moreBtn" hidden>להראות עוד מקומות</button><button type="button" class="linkbtn" id="backupBtn">💾 קוד גיבוי</button><button type="button" class="linkbtn" id="resetBtn">לאפס את הטבלה</button><button type="button" class="linkbtn" id="adminBtn">🔧 מנהל</button></div>
         <div class="backup admin" id="adminBox" hidden>
-          <p><b>🔧 מצב מנהל</b> · רק מי שמתחבר עם חשבון הגוגל של המנהל יכול לשנות את הטבלה העולמית.</p>
-          <div class="row" id="adminLoginRow"><button type="button" id="adminLogin">🔑 התחברות עם גוגל</button></div>
+          <p><b>🔧 מצב מנהל</b> · רק מי שיודע את סיסמת המנהל יכול לשנות את הטבלה העולמית. השרת של גוגל בודק את הסיסמה.</p>
+          <div class="row" id="adminLoginRow"><input id="apass" type="password" placeholder="סיסמת מנהל" autocomplete="current-password" aria-label="סיסמת מנהל"><button type="button" id="adminLogin">🔑 כניסה</button></div>
           <div id="adminPanel" hidden>
             <p id="adminWho"></p>
             <div class="alist" id="alist"></div>
@@ -400,13 +400,13 @@ document.querySelectorAll('#bmode button').forEach(x=>x.onclick=()=>{bmode=x.dat
 $('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;drawBoard();return}saveBoard([]);resetArm=false;drawBoard()};
 migrateOld();drawBoard();loadWorld(level);flushPending();
 /* ---------- admin: sign in with the owner's Google account, then fix or remove world scores ---------- */
-const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
-let admin=null,authMod=null;
+const ADMIN_EMAIL='admin@pinat-hamischakim.com';
+let admin=null; // {token, until}
 const amsg=(t,bad)=>{$('amsg').style.color=bad?'#B5381C':'';$('amsg').textContent=t};
-async function adminFetch(url,opt){const tok=await admin.user.getIdToken();opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok},opt.headers||{});return fetch(url,opt)}
+async function adminFetch(url,opt){if(!admin||Date.now()>admin.until){admin=null;drawAdmin();amsg('⏰ עבר זמן רב מדי. היכנסו שוב עם הסיסמה.',1);throw 'expired'}const tok=admin.token;opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok},opt.headers||{});return fetch(url,opt)}
 function drawAdmin(){
   $('adminLoginRow').hidden=!!admin;$('adminPanel').hidden=!admin;if(!admin)return;
-  $('adminWho').textContent='מחובר בתור: '+admin.user.email+' · רמה: '+LVN[level];
+  $('adminWho').textContent='✅ אתה במצב מנהל · רמה: '+LVN[level];
   const box=$('alist');box.innerHTML='';const rows=rawWorld[level]||[];
   if(!rows.length){const p=document.createElement('p');p.textContent=worldErr[level]?'אין חיבור לשרת.':'אין עדיין שיאים ברמה הזאת.';box.appendChild(p)}
   rows.forEach(r=>{const d=document.createElement('div');d.className='arow';const nm=document.createElement('span');nm.textContent=r.n+(cleanName(r.n)?'':' 🙈');
@@ -430,16 +430,18 @@ async function adminDelete(r){
 $('adminBtn').onclick=()=>{const b=$('adminBox');b.hidden=!b.hidden;amsg('');if(!b.hidden){$('backupBox').hidden=true;bmode='world';drawBoard();loadWorld(level,true).then(drawAdmin);drawAdmin()}};
 $('adminClose').onclick=()=>{$('adminBox').hidden=true};
 $('adminLogin').onclick=async()=>{
-  amsg('⏳ פותח חלון התחברות של גוגל...');
+  const pw=$('apass').value;if(!pw){$('apass').focus();return}
+  amsg('⏳ בודק את הסיסמה...');
   try{
-    if(!authMod){let appMod;try{appMod=await import(SDK+'firebase-app.js');authMod=await import(SDK+'firebase-auth.js')}catch(e){authMod=null;amsg('🚫 לא הצלחתי לטעון את ההתחברות של גוגל. מצב מנהל עובד רק באתר פינת המשחקים עצמו (yakovega.github.io), ולא בתוך Claude.',1);return}
-      authMod.__auth=authMod.getAuth(appMod.initializeApp({apiKey:FB.key,authDomain:FB.proj+'.firebaseapp.com',projectId:FB.proj,appId:'1:588809490877:web:0d514b89c8a2bf64f4c2d4'}))}
-    const res=await authMod.signInWithPopup(authMod.__auth,new authMod.GoogleAuthProvider());
-    admin={user:res.user};amsg('');drawAdmin();
-  }catch(e){const c=e&&e.code||'';
-    amsg(c.includes('unauthorized-domain')?'🚫 צריך להוסיף את האתר לרשימת האתרים המורשים ב-Firebase (Authentication → Settings → Authorized domains).':c.includes('operation-not-allowed')||c.includes('configuration-not-found')?'🚫 צריך להפעיל התחברות עם גוגל ב-Firebase (Authentication → Sign-in method → Google).':c.includes('popup-closed')||c.includes('cancelled-popup')?'החלון נסגר לפני שהתחברתם.':c.includes('popup-blocked')?'הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.':'😕 ההתחברות לא הצליחה. נסו שוב. (קוד: '+(c||(e&&e.message)||'?')+')',1)}
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_EMAIL,password:pw,returnSecureToken:true})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const m=(j.error&&j.error.message)||'';
+      amsg(/INVALID|PASSWORD|LOGIN_CREDENTIALS/.test(m)?'🚫 הסיסמה לא נכונה.':/EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(m)?'🚫 עוד לא הוגדר משתמש מנהל ב-Firebase.':/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(m)?'🚫 צריך להפעיל ב-Firebase כניסה עם סיסמה (Email/Password).':/TOO_MANY/.test(m)?'⏳ יותר מדי ניסיונות. חכו כמה דקות.':'😕 הכניסה לא הצליחה. (קוד: '+(m||r.status)+')',1);return}
+    admin={token:j.idToken,until:Date.now()+50*60*1000};$('apass').value='';amsg('');drawAdmin();
+  }catch(e){amsg('📡 אין חיבור לשרת. מצב מנהל עובד רק באתר פינת המשחקים, עם אינטרנט.',1)}
 };
-$('adminOut').onclick=async()=>{try{authMod&&authMod.signOut(authMod.__auth)}catch(e){}admin=null;drawAdmin();amsg('יצאת ממצב מנהל.')};
+$('apass').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('adminLogin').click()});
+$('adminOut').onclick=()=>{admin=null;drawAdmin();amsg('יצאת ממצב מנהל.')};
 $('aAdd').onclick=()=>{const n=$('aName').value.trim(),sc=+$('aScore').value,ex=(rawWorld[level]||[]).find(r=>r.n===n);adminSave(n,sc,ex&&ex.id);$('aScore').value=''};
 $('backupBtn').onclick=()=>{const box=$('backupBox');box.hidden=!box.hidden;if(!box.hidden){$('bcode').value=hasRecords(snapshot())?toCode(snapshot()):'';$('bcode').placeholder='עוד אין שיאים לגבות. משחקים קצת, ואז חוזרים לכאן.';$('bmsg').textContent=''}};
 $('bclose').onclick=()=>{$('backupBox').hidden=true};
