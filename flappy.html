@@ -49,6 +49,35 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 .final{font-family:var(--display);font-weight:700;font-size:clamp(56px,14vw,84px);line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
 .medal{font-size:54px;line-height:1}
 .small{font-size:13px;color:#4A5568;line-height:1.6}
+.who{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;flex-wrap:wrap}
+.who label{font-weight:600;font-size:15px}
+.who input{border:2px solid #e2d6bf;border-radius:12px;padding:8px 12px;font:500 17px var(--body);color:#1F2A44;background:#fff;width:min(210px,100%);text-align:center}
+.who input:focus{outline:none;border-color:var(--orange)}
+.board{width:100%;display:flex;flex-direction:column;gap:6px;align-items:center}
+.board h3{margin:0;font-family:var(--display);font-size:18px;color:#1F2A44}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;min-height:118px}
+.pod{flex:1;max-width:116px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pod .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-family:var(--display);font-weight:700;font-size:18px;color:var(--orange);font-variant-numeric:tabular-nums}
+.pod .blk{width:100%;border-radius:10px 10px 4px 4px;display:grid;place-items:center;font-size:26px;color:#1F2A44;font-family:var(--display);font-weight:700}
+.pod.p1 .blk{height:62px;background:linear-gradient(#FFE28A,#FFC94A)}
+.pod.p2 .blk{height:44px;background:linear-gradient(#eef1f6,#c9d2e6)}
+.pod.p3 .blk{height:32px;background:linear-gradient(#f6cfa6,#e3a36b)}
+.pod.me .nm{color:var(--orange)}
+.pod.empty{opacity:.35}
+.rest{list-style:none;margin:0;padding:0;width:100%;max-width:280px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.rest li{display:flex;justify-content:space-between;gap:8px;background:#f3ead8;border-radius:8px;padding:3px 10px}
+.rest li.me{background:#FFE7B8;font-weight:700}
+.rest b{font-variant-numeric:tabular-nums}
+.boardBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.linkbtn{border:0;background:none;color:#4A5568;font:600 13px var(--body);text-decoration:underline;cursor:pointer;padding:4px}
+.rank{font-weight:700;color:#1E7A55}
+.backup{width:100%;background:#f3ead8;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:start}
+.backup p{font-size:13px;color:#4A5568}
+.backup textarea{width:100%;height:58px;border:2px solid #e2d6bf;border-radius:10px;font:12px/1.4 monospace;direction:ltr;padding:6px;resize:none;color:#1F2A44;background:#fff}
+.backup .row{display:flex;gap:6px;flex-wrap:wrap}
+.backup button{border:0;border-radius:10px;padding:8px 12px;font:600 14px var(--body);cursor:pointer;background:#1F2A44;color:#FFF8EC;min-height:40px}
+.backup .msg{font-weight:700;font-size:14px;color:#1E7A55;min-height:1em}
 </style>
 </head>
 <body>
@@ -68,8 +97,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
         <div class="final" id="final">0</div>
         <p id="resP"></p>
       </div>
+      <div class="board" id="board">
+        <h3 id="boardT">🏆 טבלת האלופים</h3>
+        <div class="seg" id="bmode" role="group" aria-label="איזו טבלה"><button type="button" data-m="world" aria-pressed="true">🌍 כל העולם</button><button type="button" data-m="local" aria-pressed="false">💻 המחשב הזה</button></div>
+        <span class="small" id="bstat" aria-live="polite"></span>
+        <div class="podium" id="podium"></div>
+        <ol class="rest" id="rest" hidden></ol>
+        <div class="boardBtns"><button type="button" class="linkbtn" id="moreBtn" hidden>להראות עוד מקומות</button><button type="button" class="linkbtn" id="backupBtn">💾 קוד גיבוי</button><button type="button" class="linkbtn" id="resetBtn">לאפס את הטבלה</button></div>
+        <div class="backup" id="backupBox" hidden>
+          <p><b>קוד הגיבוי שלכם</b> שומר את כל השיאים והטבלאות. מעתיקים אותו ושומרים במקום בטוח, למשל בהודעה לעצמכם. אם השיאים נמחקים, מדביקים אותו כאן והכול חוזר.</p>
+          <textarea id="bcode" readonly aria-label="קוד הגיבוי"></textarea>
+          <div class="row"><button type="button" id="bcopy">📋 להעתיק את הקוד</button></div>
+          <p>יש לכם קוד גיבוי? מדביקים אותו כאן:</p>
+          <textarea id="bpaste" aria-label="הדבקת קוד גיבוי" placeholder="FLAP-..."></textarea>
+          <div class="row"><button type="button" id="brestore">♻️ להחזיר את השיאים</button><button type="button" id="bclose">✖️ סגירה</button></div>
+          <span class="msg" id="bmsg" aria-live="polite"></span>
+        </div>
+      </div>
       <p id="cardP">לוחצים כדי שהציפור תעוף למעלה, ועוברים בין הצינורות בלי לגעת בהם. כל צינור שעוברים שווה נקודה!</p>
       <span class="small">🖱️ קליק · ⌨️ רווח או חץ למעלה · 📱 נגיעה במסך</span>
+      <div class="who"><label for="pname">איך קוראים לך?</label><input id="pname" maxlength="14" placeholder="כינוי, למשל: איתן המלך" autocomplete="off"></div>
+      <span class="small" id="nameNote">🌍 השם יופיע בטבלה של כל העולם, אז כותבים רק כינוי, בלי שם משפחה.</span>
       <span class="label">רמה</span>
       <div class="seg" id="levels" role="group" aria-label="רמה">
         <button type="button" data-v="veryeasy">🐣 ממש קל</button>
@@ -86,6 +134,29 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 <script>
 (function(){
 const $=id=>document.getElementById(id);
+/* ---------- keeping the records safe: three copies (browser storage, a cookie, a small database),
+   and a backup code you can copy and paste back ---------- */
+const PRE='flappy-';
+function snapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PRE))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function sum(t){let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36)}
+function toCode(o){const j=JSON.stringify(o);const b=btoa(unescape(encodeURIComponent(j)));return 'FLAP-'+sum(j)+'-'+b}
+function fromCode(c){try{c=c.trim();const m=/^FLAP-([0-9a-z]+)-([A-Za-z0-9+/=]+)$/.exec(c);if(!m)return null;const j=decode(m[2]);if(sum(j)!==m[1])return null;const o=JSON.parse(j);return o&&typeof o==='object'?o:null}catch(e){return null}}
+function decode(b){return decodeURIComponent(escape(atob(b)))}
+function cookieGet(){const m=document.cookie.match(/(?:^|; )flappyback=([^;]*)/);return m?fromCode(decodeURIComponent(m[1])):null}
+function slim(o){const c={};Object.keys(o).forEach(k=>{if(k.startsWith(PRE+'board-')){try{c[k]=JSON.stringify(JSON.parse(o[k]).slice(0,8))}catch(e){}}else c[k]=o[k]});return c}
+let idb=null;
+function openDb(){return new Promise(ok=>{try{const r=indexedDB.open('flappy',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}})}
+function dbPut(o){if(!idb)return;try{idb.transaction('kv','readwrite').objectStore('kv').put(o,'all')}catch(e){}}
+function dbGet(){return new Promise(ok=>{if(!idb)return ok(null);try{const r=idb.transaction('kv').objectStore('kv').get('all');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)}catch(e){ok(null)}})}
+let mirrorT=0;
+function mirror(){clearTimeout(mirrorT);mirrorT=setTimeout(()=>{const o=snapshot();if(!Object.keys(o).length)return;
+  try{document.cookie='flappyback='+encodeURIComponent(toCode(slim(o)))+';max-age=31536000;path=/;SameSite=Lax'}catch(e){}dbPut(o)},200)}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}mirror()}
+function restoreFrom(o){let n=0;Object.keys(o||{}).forEach(k=>{if(k.startsWith(PRE)){try{localStorage.setItem(k,o[k]);n++}catch(e){}}});return n}
+function hasRecords(o){return Object.keys(o||{}).some(k=>/^flappy-(best|board)-/.test(k))}
+// if the browser lost its storage, bring the records back from the cookie right away
+if(!hasRecords(snapshot())){const c=cookieGet();if(hasRecords(c))restoreFrom(c)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const stage=$('stage'),cv=$('cv'),g=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W=400,H=700,GROUND=H-70,BX=110,BR=15,PW=64;
@@ -101,6 +172,93 @@ let level='mid';try{level=localStorage.getItem('flappy-level')||level}catch(e){}
 let state='menu',bird,pipes,score,frame,scroll,clouds=[],hills=[],newBest=false;
 const L=()=>LV[level]||LV.mid;
 const bestKey=()=>'flappy-best-'+level;
+/* ---------- champions table: best score of every player, per level, saved on this computer ---------- */
+const LVN={veryeasy:'ממש קל',easy:'קל',mid:'בינוני',hard:'קשה',champ:'אלופים'};
+const boardKey=()=>'flappy-board-'+level;
+let pname='';try{pname=localStorage.getItem('flappy-name')||''}catch(e){}
+let showAll=false,resetArm=false,lastRank=0;
+function getBoard(){try{return JSON.parse(localStorage.getItem(boardKey())||'[]')}catch(e){return []}}
+function saveBoard(b){try{lsSet(boardKey(),JSON.stringify(b))}catch(e){}}
+function record(sc){
+  const name=(pname||'שחקן').trim();if(sc<=0)return 0;
+  const b=getBoard(),i=b.findIndex(r=>r.n===name);
+  if(i>=0){if(sc>b[i].s){b[i].s=sc;b[i].t=Date.now()}}else b.push({n:name,s:sc,t:Date.now()});
+  b.sort((a,c)=>c.s-a.s||a.t-c.t);const top=b.slice(0,20);saveBoard(top);
+  const r=top.findIndex(x=>x.n===name);return r>=0&&top[r].s===sc?r+1:0;
+}
+// records from before the table existed: move each level's old best into the table, once, under the player's name
+function migrateOld(){
+  if(!pname)return;
+  setTimeout(()=>{try{if(!localStorage.getItem('flappy-worldsync-'+pname)){localStorage.setItem('flappy-worldsync-'+pname,'1');Object.keys(LVN).forEach(lv=>{const r=JSON.parse(localStorage.getItem('flappy-board-'+lv)||'[]').find(x=>x.n===pname);if(r&&r.s>0&&cleanName(pname)){const q=pending();q.push({lv,n:pname,s:r.s});localStorage.setItem('flappy-pending',JSON.stringify(q))}});setTimeout(flushPending,500)}}catch(e){}},0);
+  Object.keys(LVN).forEach(lv=>{try{
+    if(localStorage.getItem('flappy-mig-'+lv))return;
+    const best=+localStorage.getItem('flappy-best-'+lv)||0;lsSet('flappy-mig-'+lv,'1');if(best<=0)return;
+    const k='flappy-board-'+lv,b=JSON.parse(localStorage.getItem(k)||'[]');
+    if(!b.some(r=>r.s>=best&&r.n===pname)){const i=b.findIndex(r=>r.n===pname);if(i>=0)b[i].s=Math.max(b[i].s,best);else b.push({n:pname,s:best,t:0});b.sort((a,c)=>c.s-a.s||a.t-c.t);lsSet(k,JSON.stringify(b.slice(0,20)))}
+  }catch(e){}});
+}
+/* ---------- the world table: scores saved on a Firebase server, the same for every computer ---------- */
+const FB={key:'AIzaSyAEzeKtx_O0sMlCNdEYCHK7vjwhIo04EXU',proj:'pinat-hamischakim'};
+const FS='https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents';
+let bmode='world';try{bmode=localStorage.getItem('flappy-bmode')||'world'}catch(e){}
+const world={},worldErr={};
+const BAD=['זונה','זין','כוס','שרמוט','מניאק','בן זונה','חרא','מזדיין','לעזאזל','fuck','shit','bitch','dick','sex','porn','nazi','נאצי','היטלר','hitler','זיון','פאק'];
+const cleanName=n=>{const t=n.toLowerCase().replace(/[\s._\-]/g,'');return !BAD.some(w=>t.includes(w.replace(/\s/g,'')))};
+const idOf=n=>'p'+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function fetchTop(lv){
+  const r=await fetch(FS+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:'flappy_'+lv}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:50}})});
+  if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();
+  return j.filter(x=>x.document&&x.document.fields).map(x=>({n:String(x.document.fields.n&&x.document.fields.n.stringValue||'?'),s:+(x.document.fields.s&&x.document.fields.s.integerValue||0),t:Date.parse(x.document.updateTime)||0}))
+    .filter(r=>r.s>0&&cleanName(r.n)).sort((a,b)=>b.s-a.s||a.t-b.t);
+}
+async function loadWorld(lv,quiet){
+  if(!quiet&&lv===level&&bmode==='world'&&!world[lv])$('bstat').textContent='⏳ טוען את הטבלה של כל העולם...';
+  try{world[lv]=await fetchTop(lv);worldErr[lv]=false}catch(e){worldErr[lv]=true}
+  if(lv===level)drawBoard();
+}
+async function submitWorld(lv,n,sc){
+  const r=await fetch(FS+'/flappy_'+lv+'/'+idOf(n)+'?key='+FB.key,{method:'PATCH',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(sc)}}})});
+  if(r.status===403||r.status===400)return true; // the server keeps only a better score; nothing to retry
+  if(!r.ok)throw new Error('http '+r.status);return true;
+}
+function pending(){try{return JSON.parse(localStorage.getItem('flappy-pending')||'[]')}catch(e){return []}}
+async function flushPending(){
+  const q=pending();if(!q.length)return;const left=[];
+  for(const it of q){try{await submitWorld(it.lv,it.n,it.s)}catch(e){left.push(it)}}
+  try{localStorage.setItem('flappy-pending',JSON.stringify(left))}catch(e){}
+  if(left.length<q.length)loadWorld(level,true);
+}
+async function sendScore(lv,n,sc){
+  if(!cleanName(n)){$('bstat').textContent='🙈 השם הזה לא יעלה לטבלה של כל העולם. בחרו כינוי יפה.';return}
+  try{await submitWorld(lv,n,sc);await loadWorld(lv,true);
+    const i=(world[lv]||[]).findIndex(r=>r.n===n&&r.s===sc);
+    if(i>=0&&i<3){const r=document.createElement('span');r.className='rank';r.textContent=` · 🌍 מקום ${['ראשון 🥇','שני 🥈','שלישי 🥉'][i]} בכל העולם!`;$('resP').appendChild(r)}
+    else if(i>=0){const r=document.createElement('span');r.className='rank';r.textContent=` · 🌍 מקום ${i+1} בכל העולם`;$('resP').appendChild(r)}
+  }catch(e){const q=pending();q.push({lv,n,s:sc});try{localStorage.setItem('flappy-pending',JSON.stringify(q.slice(-30)))}catch(_){}
+    $('bstat').textContent='📡 אין חיבור לשרת כרגע. השיא נשמר, ויישלח לטבלה העולמית בפעם הבאה.'}
+}
+function curBoard(){return bmode==='world'&&world[level]?world[level]:getBoard()}
+function drawBoard(){
+  const b=curBoard(),me=(pname||'שחקן').trim();
+  $('boardT').textContent='🏆 טבלת האלופים · '+LVN[level];
+  document.querySelectorAll('#bmode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===bmode));
+  $('bstat').textContent=bmode==='world'?(worldErr[level]&&!world[level]?'📡 לא הצלחתי להתחבר לשרת, אז מוצגת הטבלה של המחשב הזה.':world[level]?'🌍 '+world[level].length+' אלופים מכל העולם':'⏳ טוען את הטבלה של כל העולם...'):'💻 רק מי ששיחק במחשב הזה';
+  $('resetBtn').style.display=bmode==='world'&&world[level]?'none':'';
+  const pod=$('podium');pod.innerHTML='';
+  [1,0,2].forEach(k=>{const r=b[k],d=document.createElement('div');d.className='pod p'+(k+1)+(r?'':' empty')+(r&&r.n===me?' me':'');
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=r?r.n:'—';
+    const sc=document.createElement('span');sc.className='sc';sc.textContent=r?r.s:'';
+    const blk=document.createElement('div');blk.className='blk';blk.textContent=['🥇','🥈','🥉'][k];
+    d.append(nm,sc,blk);pod.appendChild(d)});
+  const rest=$('rest');rest.innerHTML='';
+  b.slice(3,showAll?50:3).forEach((r,i)=>{const li=document.createElement('li');if(r.n===me)li.className='me';const a=document.createElement('span');a.textContent=(i+4)+'. '+r.n;const c=document.createElement('b');c.textContent=r.s;li.append(a,c);rest.appendChild(li)});
+  rest.hidden=!showAll||b.length<=3;$('moreBtn').hidden=b.length<=3;$('moreBtn').textContent=showAll?'להסתיר':'להראות עוד מקומות ('+(b.length-3)+')';
+  $('resetBtn').hidden=!b.length;$('resetBtn').textContent=resetArm?'בטוח? ללחוץ שוב כדי לאפס':'לאפס את הטבלה';
+  if(!b.length){pod.innerHTML='';const p=document.createElement('p');p.className='small';p.textContent='עוד אין שיאים ברמה הזאת. מי יהיה ראשון? 🐤';pod.appendChild(p)}
+}
 function getBest(){try{return +localStorage.getItem(bestKey())||0}catch(e){return 0}}
 function showBest(){$('best').textContent=getBest()}
 for(let i=0;i<5;i++)clouds.push({x:Math.random()*W,y:40+Math.random()*260,s:.6+Math.random()*.8});
@@ -115,14 +273,19 @@ function flap(){
   bird.vy=L().flap;bird.wing=10;sfx('flap');
 }
 function die(){if(state!=='play')return;state='dead';sfx('hit');
-  const prev=getBest();if(score>prev){try{localStorage.setItem(bestKey(),score)}catch(e){};newBest=prev>0||score>0}
+  const prev=getBest();if(score>prev){try{lsSet(bestKey(),score)}catch(e){};newBest=prev>0||score>0}
+  const myPrev=(getBoard().find(r=>r.n===(pname||'שחקן').trim())||{s:0}).s;
+  lastRank=record(score);
+  if(score>myPrev&&pname)sendScore(level,pname,score);
   setTimeout(showResult,900)}
 function showResult(){
   showBest();
   const m=score>=40?'🏆':score>=25?'🥇':score>=12?'🥈':score>=5?'🥉':'';
   $('cardT').textContent=newBest&&score>0?'שיא חדש! 🎉':'אוי, נפלת!';
   $('medal').textContent=m;$('final').textContent=score;
-  $('resP').textContent=`${score===1?'צינור אחד':score+' צינורות'} · השיא שלך ברמה הזאת: ${getBest()}`+(m?'':' · ב־5 צינורות מקבלים מדליה!');
+  $('resP').textContent=`${score===1?'צינור אחד':score+' צינורות'}`+(m?'':' · ב־5 צינורות מקבלים מדליה!');
+  if(lastRank&&lastRank<=3&&bmode==='local'){const r=document.createElement('span');r.className='rank';r.textContent=` · ${pname||'שחקן'}, נכנסת למקום ${['ראשון 🥇','שני 🥈','שלישי 🥉'][lastRank-1]}!`;$('resP').appendChild(r)}
+  showAll=false;resetArm=false;drawBoard();
   $('result').hidden=false;$('cardP').hidden=true;$('go').textContent='🐤 עוד פעם';$('ov').hidden=false;$('go').focus({preventScroll:true});
   if(newBest&&score>0)[523,659,784,1046].forEach((f,k)=>tone(f,k*.12,.35));
 }
@@ -208,8 +371,27 @@ function loop(t){const dt=Math.min(100,t-(last||t));last=t;acc+=dt;while(acc>=16
 
 /* ---------- menu ---------- */
 (function(){const el=$('levels');const sync=()=>{el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===level));showBest()};
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.v;try{localStorage.setItem('flappy-level',level)}catch(e){};sync()});sync()})();
-$('go').onclick=()=>{audio();reset();state='ready';$('ov').hidden=true;$('go').blur()};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.v;try{lsSet('flappy-level',level)}catch(e){};showAll=false;resetArm=false;sync();drawBoard();if(bmode==='world')loadWorld(level)});sync()})();
+$('pname').value=pname;
+$('pname').addEventListener('input',()=>{pname=$('pname').value.trim();try{lsSet('flappy-name',pname)}catch(e){};drawBoard()});
+$('pname').addEventListener('change',()=>{migrateOld();drawBoard()});
+$('pname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('go').click()}e.stopPropagation()});
+$('moreBtn').onclick=()=>{showAll=!showAll;drawBoard()};
+document.querySelectorAll('#bmode button').forEach(x=>x.onclick=()=>{bmode=x.dataset.m;lsSet('flappy-bmode',bmode);showAll=false;drawBoard();if(bmode==='world')loadWorld(level)});
+$('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;drawBoard();return}saveBoard([]);resetArm=false;drawBoard()};
+migrateOld();drawBoard();loadWorld(level);flushPending();
+$('backupBtn').onclick=()=>{const box=$('backupBox');box.hidden=!box.hidden;if(!box.hidden){$('bcode').value=hasRecords(snapshot())?toCode(snapshot()):'';$('bcode').placeholder='עוד אין שיאים לגבות. משחקים קצת, ואז חוזרים לכאן.';$('bmsg').textContent=''}};
+$('bclose').onclick=()=>{$('backupBox').hidden=true};
+$('bcopy').onclick=async()=>{const t=$('bcode');if(!t.value)return;try{await navigator.clipboard.writeText(t.value);$('bmsg').textContent='✅ הקוד הועתק! הדביקו אותו במקום שמור.'}catch(e){t.select();$('bmsg').textContent='הקוד מסומן: לחצו Ctrl+C (במק: Cmd+C) כדי להעתיק.'}};
+$('brestore').onclick=()=>{const o=fromCode($('bpaste').value);if(!o||!hasRecords(o)){$('bmsg').style.color='#B5381C';$('bmsg').textContent='😕 הקוד הזה לא תקין. בדקו שהעתקתם את כולו.';return}
+  // keep the better score of each player when merging
+  Object.keys(o).forEach(k=>{if(k.startsWith(PRE+'board-')){try{const a=JSON.parse(localStorage.getItem(k)||'[]'),b=JSON.parse(o[k]);b.forEach(r=>{const i=a.findIndex(x=>x.n===r.n);if(i<0)a.push(r);else if(r.s>a[i].s)a[i]=r});a.sort((x,y)=>y.s-x.s||x.t-y.t);o[k]=JSON.stringify(a.slice(0,20))}catch(e){}}
+    else if(k.startsWith(PRE+'best-')){o[k]=String(Math.max(+o[k]||0,+localStorage.getItem(k)||0))}});
+  restoreFrom(o);mirror();pname=localStorage.getItem('flappy-name')||pname;$('pname').value=pname;showBest();drawBoard();$('bpaste').value='';
+  $('bmsg').style.color='';$('bmsg').textContent='🎉 השיאים חזרו!'};
+// the small database copy, for when both the storage and the cookie were cleaned
+openDb().then(async db=>{idb=db;if(!hasRecords(snapshot())){const o=await dbGet();if(hasRecords(o)){restoreFrom(o);pname=localStorage.getItem('flappy-name')||pname;$('pname').value=pname;showBest();drawBoard()}}else mirror()});
+$('go').onclick=()=>{if(!pname){$('pname').focus();$('pname').placeholder='קודם כותבים שם 🙂';return}migrateOld();drawBoard();audio();reset();state='ready';$('ov').hidden=true;$('go').blur()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){state='dead';setTimeout(showResult,100)}});
 reset();state='menu';requestAnimationFrame(loop);
 
