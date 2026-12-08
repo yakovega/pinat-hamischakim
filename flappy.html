@@ -432,12 +432,12 @@ $('adminClose').onclick=()=>{$('adminBox').hidden=true};
 $('adminLogin').onclick=async()=>{
   amsg('⏳ פותח חלון התחברות של גוגל...');
   try{
-    if(!authMod){const appMod=await import(SDK+'firebase-app.js');authMod=await import(SDK+'firebase-auth.js');
+    if(!authMod){let appMod;try{appMod=await import(SDK+'firebase-app.js');authMod=await import(SDK+'firebase-auth.js')}catch(e){authMod=null;amsg('🚫 לא הצלחתי לטעון את ההתחברות של גוגל. מצב מנהל עובד רק באתר פינת המשחקים עצמו (yakovega.github.io), ולא בתוך Claude.',1);return}
       authMod.__auth=authMod.getAuth(appMod.initializeApp({apiKey:FB.key,authDomain:FB.proj+'.firebaseapp.com',projectId:FB.proj,appId:'1:588809490877:web:0d514b89c8a2bf64f4c2d4'}))}
     const res=await authMod.signInWithPopup(authMod.__auth,new authMod.GoogleAuthProvider());
     admin={user:res.user};amsg('');drawAdmin();
   }catch(e){const c=e&&e.code||'';
-    amsg(c.includes('unauthorized-domain')?'🚫 צריך להוסיף את האתר לרשימת האתרים המורשים ב-Firebase (Authentication → Settings → Authorized domains).':c.includes('operation-not-allowed')||c.includes('configuration-not-found')?'🚫 צריך להפעיל התחברות עם גוגל ב-Firebase (Authentication → Sign-in method → Google).':c.includes('popup-closed')||c.includes('cancelled-popup')?'החלון נסגר לפני שהתחברתם.':c.includes('popup-blocked')?'הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.':'😕 ההתחברות לא הצליחה. נסו שוב.',1)}
+    amsg(c.includes('unauthorized-domain')?'🚫 צריך להוסיף את האתר לרשימת האתרים המורשים ב-Firebase (Authentication → Settings → Authorized domains).':c.includes('operation-not-allowed')||c.includes('configuration-not-found')?'🚫 צריך להפעיל התחברות עם גוגל ב-Firebase (Authentication → Sign-in method → Google).':c.includes('popup-closed')||c.includes('cancelled-popup')?'החלון נסגר לפני שהתחברתם.':c.includes('popup-blocked')?'הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר ונסו שוב.':'😕 ההתחברות לא הצליחה. נסו שוב. (קוד: '+(c||(e&&e.message)||'?')+')',1)}
 };
 $('adminOut').onclick=async()=>{try{authMod&&authMod.signOut(authMod.__auth)}catch(e){}admin=null;drawAdmin();amsg('יצאת ממצב מנהל.')};
 $('aAdd').onclick=()=>{const n=$('aName').value.trim(),sc=+$('aScore').value,ex=(rawWorld[level]||[]).find(r=>r.n===n);adminSave(n,sc,ex&&ex.id);$('aScore').value=''};
