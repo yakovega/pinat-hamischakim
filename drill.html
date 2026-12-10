@@ -84,6 +84,34 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ghost{border:2px solid var(--line);background:transparent;color:var(--paper);border-radius:99px;padding:12px 24px;font:600 16px var(--body);cursor:pointer}
 .best{color:var(--muted);font-size:14px}
+/* champions table */
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who label{font-weight:600}
+.who input{flex:1;min-width:160px;max-width:260px;background:var(--ground);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font:500 17px inherit;color:var(--paper)}
+.who input:focus{outline:none;border-color:var(--sun)}
+.who small{flex-basis:100%;color:var(--muted);font-size:13px}
+.board{background:#ffffff0d;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.board h3{margin:0;font-family:var(--display);font-size:20px;color:var(--sun)}
+.seg{display:flex;gap:6px}
+.seg button{border:0;border-radius:99px;padding:6px 12px;background:var(--line);color:var(--paper);font:600 14px inherit;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--sun);color:#1F2A44}
+.bstat{color:var(--muted);font-size:13px;min-height:1em;text-align:center}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;width:100%;min-height:120px}
+.pod{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pod .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-family:var(--display);font-weight:700;font-size:20px;color:var(--sun);font-variant-numeric:tabular-nums}
+.pod .blk{width:100%;border-radius:10px 10px 4px 4px;display:grid;place-items:center;font-size:26px}
+.pod.p1 .blk{height:64px;background:linear-gradient(#FFE28A,#FFC94A)}
+.pod.p2 .blk{height:46px;background:linear-gradient(#eef1f6,#c9d2e6)}
+.pod.p3 .blk{height:34px;background:linear-gradient(#f6cfa6,#e3a36b)}
+.pod.me .nm{color:var(--sun)}
+.pod.empty{opacity:.35}
+.rest{list-style:none;margin:0;padding:0;width:100%;max-width:320px;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.rest li{display:flex;justify-content:space-between;gap:8px;background:#ffffff12;border-radius:8px;padding:4px 10px}
+.rest li.me{background:#FFC94A33;font-weight:700}
+.rest b{font-variant-numeric:tabular-nums}
+.linkbtn{border:0;background:none;color:var(--muted);font:600 13px inherit;text-decoration:underline;cursor:pointer;padding:4px}
+.rank{color:var(--sun);font-weight:700}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:6;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.fb .good,.shake{animation:none}}
 </style>
@@ -129,8 +157,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       </div>
     </div>
     <p class="warn" id="warn" hidden>בחרו לפחות סוג תרגיל אחד</p>
+    <div class="who"><label for="pname">איך קוראים לך?</label><input id="pname" maxlength="14" placeholder="כינוי, למשל: איתן המלך" autocomplete="off"><small>🌍 הכינוי יופיע בטבלת האלופים של כל העולם, אז כותבים רק כינוי, בלי שם משפחה.</small></div>
     <button class="big" id="start" type="button">מתחילים!</button>
     <p class="best" id="best" style="text-align:center;margin:0"></p>
+    <div class="board" id="boardSetup"></div>
   </section>
 
   <!-- play -->
@@ -162,6 +192,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <p id="msg"></p>
       <div class="stats" id="stats"></div>
     </div>
+    <div class="board" id="boardEnd"></div>
     <div class="group"><span>התרגילים שלך</span><div class="review" id="review"></div></div>
     <div class="row">
       <button class="big" id="again" type="button">עוד פעם!</button>
@@ -192,6 +223,7 @@ document.querySelectorAll('.chips').forEach(g=>{
     sync();$('warn').hidden=cfg.ops.length>0;$('start').disabled=!cfg.ops.length;
     try{localStorage.setItem('drill-cfg',JSON.stringify(cfg))}catch(e){}
     showBest();
+    if(name==='level'){showAll=false;drawBoards();loadWorld(cfg.level)}
   });
 });
 const LEVELNAME={1:'קל',2:'בינוני',3:'קשה',4:'אלופים'};
@@ -214,9 +246,65 @@ function make(op,lv){
 
 // ----- game -----
 let qs=[],i=0,correct=0,streak=0,best=0,points=0,timerT=null,tStart=0,locked=false,t0=0;
-function show(id){['setup','play','end'].forEach(s=>$(s).hidden=s!==id)}
+function show(id){['setup','play','end'].forEach(s=>$(s).hidden=s!==id);if(id!=='play')drawBoards()}
+/* ---------- champions table: points per level, on this computer and on the world server (Firebase) ---------- */
+const FB={key:'AIzaSyAEzeKtx_O0sMlCNdEYCHK7vjwhIo04EXU',proj:'pinat-hamischakim'};
+const FS='https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents';
+const BAD=['זונה','זין','כוס','שרמוט','מניאק','חרא','מזדיין','זיון','פאק','נאצי','היטלר','fuck','shit','bitch','dick','sex','porn','nazi','hitler'];
+const cleanName=n=>{const t=n.toLowerCase().replace(/[\s._\-]/g,'');return !BAD.some(w=>t.includes(w))};
+const idOf=n=>'p'+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,'0')).join('');
+let pname='',bmode='world',showAll=false;try{pname=localStorage.getItem('drill-name')||'';bmode=localStorage.getItem('drill-bmode')||'world'}catch(e){}
+const world={},worldErr={};
+const lkey=()=>'drill-board-'+cfg.level;
+function localBoard(){try{return JSON.parse(localStorage.getItem(lkey())||'[]')}catch(e){return []}}
+function recordLocal(sc){const n=pname.trim()||'שחקן';if(sc<=0)return;const b=localBoard(),i=b.findIndex(r=>r.n===n);
+  if(i>=0){if(sc>b[i].s){b[i].s=sc;b[i].t=Date.now()}}else b.push({n,s:sc,t:Date.now()});
+  b.sort((a,c)=>c.s-a.s||a.t-c.t);try{localStorage.setItem(lkey(),JSON.stringify(b.slice(0,20)))}catch(e){}}
+async function loadWorld(lv){
+  try{const r=await fetch(FS+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'drill_'+lv}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:50}})});
+    if(!r.ok)throw 0;const j=await r.json();
+    world[lv]=j.filter(x=>x.document&&x.document.fields).map(x=>({n:String(x.document.fields.n&&x.document.fields.n.stringValue||'?'),s:+(x.document.fields.s&&x.document.fields.s.integerValue||0),t:Date.parse(x.document.updateTime)||0}))
+      .filter(r=>r.s>0&&cleanName(r.n)).sort((a,b)=>b.s-a.s||a.t-b.t);worldErr[lv]=false}
+  catch(e){worldErr[lv]=true}
+  if(lv===cfg.level)drawBoards();
+}
+function pendingQ(){try{return JSON.parse(localStorage.getItem('drill-pending')||'[]')}catch(e){return []}}
+async function submitWorld(lv,n,sc){const r=await fetch(FS+'/drill_'+lv+'/'+idOf(n)+'?key='+FB.key,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(sc)}}})});
+  if(r.status===403||r.status===400)return;if(!r.ok)throw 0}
+async function flushPending(){const q=pendingQ();if(!q.length)return;const left=[];for(const it of q){try{await submitWorld(it.lv,it.n,it.s)}catch(e){left.push(it)}}
+  try{localStorage.setItem('drill-pending',JSON.stringify(left))}catch(e){}if(left.length<q.length)loadWorld(cfg.level)}
+async function sendScore(sc){
+  const n=pname.trim(),lv=cfg.level;if(!n||!cleanName(n))return;
+  try{await submitWorld(lv,n,sc);await loadWorld(lv);
+    const i=(world[lv]||[]).findIndex(r=>r.n===n&&r.s===sc);
+    if(i>=0){const r=document.createElement('span');r.className='rank';r.textContent=i<3?` 🌍 מקום ${['ראשון 🥇','שני 🥈','שלישי 🥉'][i]} בכל העולם!`:` 🌍 מקום ${i+1} בכל העולם`;$('msg').appendChild(r)}}
+  catch(e){const q=pendingQ();q.push({lv,n,s:sc});try{localStorage.setItem('drill-pending',JSON.stringify(q.slice(-30)))}catch(_){}}
+}
+function drawBoards(){['boardSetup','boardEnd'].forEach(id=>{if($(id)&&!$(id).closest('[hidden]'))drawBoard($(id))})}
+function drawBoard(el){
+  const b=bmode==='world'&&world[cfg.level]?world[cfg.level]:localBoard(),me=pname.trim();
+  el.innerHTML='';
+  const h=document.createElement('h3');h.textContent='🏆 טבלת האלופים · '+LEVELNAME[cfg.level];
+  const seg=document.createElement('div');seg.className='seg';
+  [['world','🌍 כל העולם'],['local','💻 המחשב הזה']].forEach(([m,t])=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-pressed',bmode===m);
+    x.onclick=()=>{bmode=m;try{localStorage.setItem('drill-bmode',m)}catch(e){}showAll=false;drawBoards();if(m==='world')loadWorld(cfg.level)};seg.appendChild(x)});
+  const st=document.createElement('span');st.className='bstat';
+  st.textContent=bmode==='world'?(world[cfg.level]?'🌍 מי צבר הכי הרבה נקודות במשחק אחד':worldErr[cfg.level]?'📡 אין חיבור לשרת, מוצגת הטבלה של המחשב הזה':'⏳ טוען...'):'💻 רק מי ששיחק במחשב הזה';
+  const pod=document.createElement('div');pod.className='podium';
+  if(!b.length){const p=document.createElement('p');p.className='best';p.textContent='עוד אין שיאים ברמה הזאת. מי יהיה ראשון? 🧮';pod.appendChild(p)}
+  else[1,0,2].forEach(k=>{const r=b[k],d=document.createElement('div');d.className='pod p'+(k+1)+(r?'':' empty')+(r&&r.n===me?' me':'');
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=r?r.n:'—';const sc=document.createElement('span');sc.className='sc';sc.textContent=r?r.s:'';
+    const bl=document.createElement('div');bl.className='blk';bl.textContent=['🥇','🥈','🥉'][k];d.append(nm,sc,bl);pod.appendChild(d)});
+  el.append(h,seg,st,pod);
+  if(b.length>3){const ol=document.createElement('ol');ol.className='rest';ol.hidden=!showAll;
+    b.slice(3,50).forEach((r,i)=>{const li=document.createElement('li');if(r.n===me)li.className='me';const a=document.createElement('span');a.textContent=(i+4)+'. '+r.n;const c=document.createElement('b');c.textContent=r.s;li.append(a,c);ol.appendChild(li)});
+    const mb=document.createElement('button');mb.type='button';mb.className='linkbtn';mb.textContent=showAll?'להסתיר':'להראות עוד מקומות ('+(b.length-3)+')';mb.onclick=()=>{showAll=!showAll;drawBoards()};
+    el.append(ol,mb)}
+}
 function start(){
   if(!cfg.ops.length)return;
+  if(!pname.trim()&&!$('setup').hidden){$('pname').focus();$('pname').placeholder='קודם כותבים כינוי 🙂';return}
   const n=+cfg.count;qs=[];let lastText='';
   for(let k=0;k<n;k++){let e;do{e=make(cfg.ops[rnd(0,cfg.ops.length-1)],+cfg.level)}while(e.text===lastText);lastText=e.text;qs.push(e)}
   i=0;correct=0;streak=0;best=0;points=0;t0=performance.now();
@@ -276,10 +364,17 @@ function finish(){
   $('review').innerHTML=done.map(e=>`<div><span dir="ltr">${e.text} = ${e.ans}</span><span class="${e.ok?'v':'x'}">${e.ok?'✓ נכון':(e.given===null?'✗ נגמר הזמן':'✗ ענית '+e.given)}</span></div>`).join('');
   let prev=0;try{prev=+localStorage.getItem(bestKey())||0;if(grade>prev)localStorage.setItem(bestKey(),grade)}catch(e){}
   if(grade>prev&&prev>0)$('msg').textContent+=' שיא חדש! 🏆';
+  const myPrev=(localBoard().find(r=>r.n===(pname.trim()||'שחקן'))||{s:0}).s;
+  recordLocal(points);
   show('end');showBest();
+  if(points>myPrev&&pname.trim())sendScore(points);
   if(grade>=70){confetti(200);fanfare()}
 }
 $('start').onclick=start;
+$('pname').value=pname;
+$('pname').addEventListener('input',()=>{pname=$('pname').value.trim();try{localStorage.setItem('drill-name',pname)}catch(e){}drawBoards()});
+$('pname').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+drawBoards();loadWorld(cfg.level);flushPending();
 $('again').onclick=start;
 $('settings').onclick=()=>show('setup');
 $('quit').onclick=()=>{locked=true;finish()};
