@@ -124,6 +124,7 @@ p{margin:0;line-height:1.6;text-align:center;font-size:18px}
   <p class="hint">מבוגר יכול לקרוא את השאלה בקול, או ללחוץ על 🔊 כדי שהמחשב יקריא</p>
 </div>
 
+<script src="champs.js"></script>
 <script>
 const BANK=[
  {q:"באיזה חלק בגוף בועטים בכדור?",e:"⚽",a:[["רגל","🦶"],["יד","✋"],["אף","👃"]],c:0},
@@ -225,7 +226,9 @@ function home(){
   screen.innerHTML=`<div class="stack">
     <div class="big-emoji">⚽🥅</div>
     <h1>אצטדיון הטריוויה</h1>
-    <p>12 שאלות כדורגל. כל תשובה נכונה היא גול!<br>בחרו רמה:</p>
+    <p>12 שאלות כדורגל. כל תשובה נכונה היא גול!</p>
+    <div data-champs-name></div>
+    <p>בחרו רמה:</p>
     <div class="levels">
       <button class="lvl" data-l="easy"><span class="pic">🙂</span>קל<small>3 תשובות, לגילאי 5–7</small></button>
       <button class="lvl normal" data-l="normal"><span class="pic">😃</span>רגיל<small>3 תשובות, קצת יותר מאתגר</small></button>
@@ -233,8 +236,10 @@ function home(){
       <button class="lvl hard" data-l="hard"><span class="pic">💪</span>קשה<small>4 תשובות, לשחקנים מנוסים</small></button>
       <button class="lvl ultra" data-l="ultra"><span class="pic">🔥</span>אולטרה קשה<small>שאלות של מומחים, ורק 15 שניות לכל שאלה!</small></button>
     </div>
+    <div data-champs style="max-width:560px"></div>
   </div>`;
-  screen.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{level=b.dataset.l;start()});
+  screen.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{if(window.Champs&&Champs.needName())return;level=b.dataset.l;start()});
+  window.Champs&&Champs.render();
   screen.querySelector(".lvl").focus();
 }
 
@@ -297,10 +302,12 @@ function end(){
     <h1>${msg}</h1>
     <p>הבקעת <b>${n}</b> גולים מתוך ${all}</p>
     <p style="font-size:28px;word-break:break-all">${"⚽".repeat(n)}</p>
+    <div data-champs style="max-width:560px"></div>
     <div class="row"><button class="btn" id="again">משחקים שוב!</button>${nextLvl?`<button class="btn" id="harder">לרמת ${LEVELS[nextLvl].name} 💪</button>`:""}<button class="btn ghost" id="menu">בחירת רמה</button></div>
   </div>`;
   if($("harder"))$("harder").onclick=()=>{level=nextLvl;start()};
   $("menu").onclick=home;
+  window.Champs&&Champs.submit(n);
   say(msg+" הבקעת "+n+" גולים");
   $("again").onclick=start; $("again").focus();
 }
@@ -309,6 +316,7 @@ document.addEventListener("keydown",e=>{
   const n=+e.key-1;
   if(!locked && /^[1-4]$/.test(e.key) && order[i] && n<order[i].a.length && screen.querySelector(".ans")) pick(n);
 });
+window.Champs&&Champs.init({game:'trivia',levels:{easy:'קל',normal:'רגיל',medium:'בינוני',hard:'קשה',ultra:'אולטרה קשה'},level:()=>level,unit:'גולים',setup:null,end:null,start:null});
 home();
 </script>
 

@@ -147,6 +147,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 </main>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
+<script src="champs.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -298,7 +299,7 @@ function finish(){
   $('endT').textContent=pct>=.85?'מתכנת אלוף! 👩‍💻':pct>=.6?'כל הכבוד! 🎉':'יפה מאוד! 💪';$('endS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
   const prev=getBest(),rec=total>prev;if(rec)try{localStorage.setItem(bestKey(),total)}catch(e){}
   $('endP').textContent=`אספתם ${total} כוכבים מתוך ${max}.`+(rec&&prev?' שיא חדש! 🏆':'');
-  show('end');$('again').focus({preventScroll:true});showBest();if(pct>=.6){confetti(170);[523,659,784,1046].forEach((f,k)=>tone(f,k*.12,.35))}
+  show('end');window.Champs&&Champs.submit(total);$('again').focus({preventScroll:true});showBest();if(pct>=.6){confetti(170);[523,659,784,1046].forEach((f,k)=>tone(f,k*.12,.35))}
 }
 $('start').onclick=start;$('again').onclick=start;$('settings').onclick=()=>{show('setup');showBest()};
 
@@ -320,6 +321,7 @@ function confetti(N){if(still)return;cc.width=innerWidth;cc.height=innerHeight;
   const ps=Array.from({length:N},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6+4,c:COLS[Math.floor(Math.random()*6)],a:Math.random()*6,va:(Math.random()-.5)*.3}));
   let f=0;(function t(){cx.clearRect(0,0,cc.width,cc.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
     if(++f<140)requestAnimationFrame(t);else cx.clearRect(0,0,cc.width,cc.height)})()}
+window.Champs&&Champs.init({game:'code',levels:{veryeasy:'ממש קל',easy:'קל',mid:'בינוני',hard:'קשה',champ:'אלופים'},level:()=>cfg.level,unit:'כוכבים'});
 })();
 </script>
 </body>
