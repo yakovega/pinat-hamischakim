@@ -66,6 +66,7 @@ h1{font-family:var(--display);font-size:22px;margin:0;color:var(--sun)}
   <button class="btn on" id="auto" type="button">סיבוב אוטומטי: פועל</button>
   <button class="btn" id="view" type="button">🎥 חזור לזווית שלי</button>
   <button class="btn" id="newg" type="button">משחק חדש</button>
+  <button class="btn on" id="netBtn" type="button">🌐 שחמט ברשת</button>
 </div>
 
 <div class="over" id="over" hidden>
@@ -80,6 +81,7 @@ h1{font-family:var(--display);font-size:22px;margin:0;color:var(--sun)}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="chess-online.js" defer></script>
 <script>
 (function(){
 if(!window.THREE){document.body.innerHTML='<div class="err">לא הצלחנו לטעון את התלת־ממד. נסו לרענן את הדף.</div>';return}
@@ -356,20 +358,22 @@ function select(sq){
   refreshMarks();
 }
 function onTap(sq){
+  if(window.ChessNet&&!ChessNet.canTap(st))return;
   if(busy||over||sq<0){if(sq<0)select(-1);return}
   const m=moves.find(m=>m.to===sq);
-  if(sel>=0&&m){doMove(m);return}
+  if(sel>=0&&m){doMove(m,true);return}
   const p=st.b[sq];
   if(p&&isW(p)===(st.turn==='w'))select(sq===sel?-1:sq);else select(-1);
   hideTip();
 }
 
-function doMove(m){
+function doMove(m,local){
   busy=true;const prev=st,w=isW(prev.b[m.from]);
   const g=meshes[m.from];g.position.y=.18;
   // capture
   const capSq=m.ep?m.to-(w?8:-8):(prev.b[m.to]?m.to:-1);
   hist.push(prev);st=makeMove(prev,m);sel=-1;moves=[];
+  if(local&&window.ChessNet)ChessNet.sent(m,st);
   if(capSq>=0){const cg=meshes[capSq];meshes[capSq]=null;pieceRoot.remove(cg);
     const list=w?st.capW:st.capB;trayAdd(null,list.length-1,w,cg);
     const to=cg.position.clone();cg.position.copy(sqPos(capSq));slide(cg,to,600,1.2);}
@@ -381,7 +385,7 @@ function doMove(m){
   tween(470,()=>{},()=>{
     if(m.promo){pieceRoot.remove(g);const q=makePiece(w?'Q':'q');q.position.copy(sqPos(m.to));q.userData.sq=m.to;pieceRoot.add(q);meshes[m.to]=q}
     busy=false;updateHud();refreshMarks();
-    if(!anyLegal(st)){over=true;
+    if(!anyLegal(st)){over=true;window.ChessNet&&ChessNet.ended(inCheck(st)?(w?'w':'b'):'d');
       if(inCheck(st))showOver('שחמט!',(w?'הלבן':'השחור')+' ניצח במשחק. כל הכבוד!');
       else showOver('פט, תיקו','לשחקן שתורו אין שום מהלך חוקי, אבל הוא לא בשח.');
       updateHud();
@@ -417,6 +421,14 @@ function loop(now){
   placeCam();renderer.render(scene,camera);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+/* hooks for the online mode (chess-online.js) */
+window.ChessCore={initial,makeMove,legal,inCheck,anyLegal,
+  get st(){return st},get busy(){return busy},
+  load(ns){st=ns;hist=[];over=false;sel=-1;moves=[];document.getElementById('over').hidden=true;rebuild();refreshMarks();updateHud()},
+  play(m){doMove(m,false)},
+  newGame,
+  face(color){auto=false;autoBtn.textContent='סיבוב אוטומטי: כבוי';autoBtn.classList.remove('on');cam.dist=13;const t=color==='b'?Math.PI:0,t0=cam.theta;let d=((t-t0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;camTw={t0:performance.now(),dur:900,f:e=>{cam.theta=t0+d*e;cam.phi=.88}}},
+  showOver};
 })();
 </script>
 </body>
