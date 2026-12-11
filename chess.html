@@ -386,7 +386,8 @@ function doMove(m,local){
     if(m.promo){pieceRoot.remove(g);const q=makePiece(w?'Q':'q');q.position.copy(sqPos(m.to));q.userData.sq=m.to;pieceRoot.add(q);meshes[m.to]=q}
     busy=false;updateHud();refreshMarks();
     if(!anyLegal(st)){over=true;window.ChessNet&&ChessNet.ended(inCheck(st)?(w?'w':'b'):'d');
-      if(inCheck(st))showOver('שחמט!',(w?'הלבן':'השחור')+' ניצח במשחק. כל הכבוד!');
+      const wn=window.ChessNet&&ChessNet.nameOf?ChessNet.nameOf(w?'w':'b'):'';
+      if(inCheck(st))showOver('שחמט!',(wn?'🏆 '+wn:(w?'הלבן':'השחור'))+' ניצח במשחק. כל הכבוד!');
       else showOver('פט, תיקו','לשחקן שתורו אין שום מהלך חוקי, אבל הוא לא בשח.');
       updateHud();
     }else if(auto)turnCamera();

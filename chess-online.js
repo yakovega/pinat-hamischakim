@@ -114,6 +114,14 @@ function showPop(){
 }
 
 /* ---------- playing ---------- */
+/* who won, by name: w = white won, b = black won, d = draw, rw/rb = white/black gave up */
+function result(g){
+  if(!g||!g.res)return '';
+  if(g.res==='d')return '🤝 תיקו';
+  const win=g.res==='w'||g.res==='rb'?g.wn:g.res==='b'||g.res==='rw'?g.bn:'';
+  const how=g.res==='w'||g.res==='b'?'בשחמט':g.res==='rw'?'כי '+g.wn+' ויתר':g.res==='rb'?'כי '+g.bn+' ויתר':'';
+  return win?'🏆 '+win+' ניצח '+how:'🏁 המשחק נגמר';
+}
 function parse(s){const[a,b]=String(s).split('-').map(Number);return{from:a,to:b}}
 function findMove(state,from,to){return CORE.legal(state,from).find(m=>m.to===to)}
 function stateAfter(moves,n){let s=CORE.initial();for(let k=0;k<n;k++){const p=parse(moves[k]),m=findMove(s,p.from,p.to);if(!m)break;s=CORE.makeMove(s,m)}return s}
@@ -125,7 +133,7 @@ function join(id){
     game=d.data();myColor=game.w===me.uid?'w':game.b===me.uid?'b':null;
     if(applied===0){CORE.load(stateAfter(game.mv,game.mv.length));applied=game.mv.length;CORE.face(myColor)}
     while(applied<game.mv.length){const p=parse(game.mv[applied]),m=findMove(CORE.st,p.from,p.to);applied++;if(m&&!CORE.busy)CORE.play(m);else CORE.load(stateAfter(game.mv,applied))}
-    if(game.res&&!ended){ended=true;if(game.res==='quit'||game.res==='rw'||game.res==='rb')CORE.showOver('המשחק נגמר',game.res==='rw'?game.wn+' ויתר.':game.res==='rb'?game.bn+' ויתר.':'השחקן השני עזב.')}
+    if(game.res&&!ended){ended=true;if(game.res==='rw'||game.res==='rb')CORE.showOver('המשחק נגמר',result(game)+'.')}
     drawBar()});
 }
 function leave(silent){
@@ -142,12 +150,12 @@ async function resign(){if(mode!=='play'||!game||game.res)return;try{await F.upd
 function drawBar(){
   bar.innerHTML='';bar.hidden=mode==='local';if(mode==='local')return;
   if(mode==='play'&&game){const mine=CORE.st.turn===myColor&&!game.res;
-    bar.append(E('span',null,(myColor==='w'?'⚪ ':'⚫ ')+game.wn+' נגד '+game.bn),E('span','mv',game.res?'🏁 המשחק נגמר':mine?'👉 התור שלך!':'⏳ מחכים למהלך של '+(myColor==='w'?game.bn:game.wn)),
+    bar.append(E('span',null,(myColor==='w'?'⚪ ':'⚫ ')+game.wn+' נגד '+game.bn),E('span','mv',game.res?result(game):mine?'👉 התור שלך!':'⏳ מחכים למהלך של '+(myColor==='w'?game.bn:game.wn)),
       B(game.res?'🚪 לצאת':'🏳️ לוותר',null,()=>game.res?leave():resign()));
     return}
   if(mode==='watch'){const n=replay.moves.length;
     bar.append(E('span',null,'📺 '+replay.title),B('⏮','',()=>goto(0)),B('▶ הבא'.replace('▶','◀'),'',()=>goto(replay.at+1)),B('הקודם ▶','',()=>goto(replay.at-1)),B('⏭','',()=>goto(n)),
-      E('span','mv',replay.at?('מהלך '+replay.at+'/'+n+' · '+moveText(replay.moves,replay.at-1)):'פתיחה · '+n+' מהלכים'),B('🚪 לצאת','y',()=>{replay.unsub&&replay.unsub();leave()}));
+      E('span','mv',(replay.at?('מהלך '+replay.at+'/'+n+' · '+moveText(replay.moves,replay.at-1)):'פתיחה · '+n+' מהלכים')+(replay.at===n&&replay.g&&replay.g.res?' · '+result(replay.g):'')),B('🚪 לצאת','y',()=>{replay.unsub&&replay.unsub();leave()}));
   }
 }
 function goto(n){
@@ -156,9 +164,9 @@ function goto(n){
   replay.at=n;CORE.load(stateAfter(replay.moves,n));drawBar();
 }
 async function watch(id,g){
-  leave(true);mode='watch';panel.hidden=true;replay={moves:g.mv||[],at:0,title:g.wn+' נגד '+g.bn};CORE.load(CORE.initial());CORE.face('w');drawBar();
+  leave(true);mode='watch';panel.hidden=true;replay={moves:g.mv||[],at:0,title:g.wn+' נגד '+g.bn,g};CORE.load(CORE.initial());CORE.face('w');drawBar();
   // a live game keeps adding moves while you watch
-  replay.unsub=F.onSnapshot(F.doc(db,'chess_games',id),d=>{if(!d.exists())return;const mv=d.data().mv||[];const follow=replay.at===replay.moves.length;replay.moves=mv;if(follow&&mv.length>replay.at)goto(replay.at+1);else drawBar()});
+  replay.unsub=F.onSnapshot(F.doc(db,'chess_games',id),d=>{if(!d.exists())return;replay.g=d.data();const mv=d.data().mv||[];const follow=replay.at===replay.moves.length;replay.moves=mv;if(follow&&mv.length>replay.at)goto(replay.at+1);else drawBar()});
 }
 
 /* ---------- panel ---------- */
@@ -188,7 +196,7 @@ function draw(){
   box.appendChild(E('p','muted','אפשר לצפות בכל משחק, מהלך אחרי מהלך. אחרי יומיים בלי מהלכים המשחק נמחק.'));
   if(!recent.length)box.appendChild(E('p','muted','עוד אין משחקים.'));
   recent.forEach(g=>{const it=E('div','item');const live=!g.res&&g.t&&Date.now()-g.t.toMillis()<10*60*1000;
-    it.append(E('span',null,(live?'🔴 ':'')+g.wn+' נגד '+g.bn+' · '+(g.mv||[]).length+' מהלכים'),B(live?'👀 לצפות עכשיו':'▶ שחזור','',()=>watch(g.id,g)));box.appendChild(it)});
+    it.append(E('span',null,(live?'🔴 ':'')+g.wn+' נגד '+g.bn+' · '+((g.mv||[]).length===1?'מהלך אחד':(g.mv||[]).length+' מהלכים')+' · '+(g.res?result(g):live?'⏳ משחקים עכשיו':'⏸️ לא נגמר')),B(live?'👀 לצפות עכשיו':'▶ שחזור','',()=>watch(g.id,g)));box.appendChild(it)});
   if(msg)box.appendChild(E('p','msg'+(msgBad?' bad':''),msg));
 }
 async function open(){panel.hidden=false;msg='';draw();if(await connect()){draw();loadRecent()}}
@@ -199,6 +207,7 @@ $('undo').addEventListener('click',e=>{if(mode!=='local')e.stopImmediatePropagat
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true});
 
 window.ChessNet={
+  nameOf(c){const g=mode==='play'?game:mode==='watch'?replay.g:null;return g?(c==='w'?g.wn:g.bn):''},
   canTap(st){if(mode==='watch')return false;if(mode==='play')return !!game&&!game.res&&st.turn===myColor&&!CORE.busy;return true},
   sent(m){if(mode==='play')sendMove(m)},
   async ended(res){if(mode==='play'&&game&&!game.res){try{await F.updateDoc(F.doc(db,'chess_games',gameId),{res,t:F.serverTimestamp()})}catch(e){}}}
