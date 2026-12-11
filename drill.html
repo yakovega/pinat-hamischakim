@@ -112,6 +112,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .rest b{font-variant-numeric:tabular-nums}
 .linkbtn{border:0;background:none;color:var(--muted);font:600 13px inherit;text-decoration:underline;cursor:pointer;padding:4px}
 .rank{color:var(--sun);font-weight:700}
+.admin{width:100%;background:#0b1122;border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:start}
+.admin p{margin:0;font-size:14px}
+.admin input{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:7px 9px;font:500 15px inherit;color:var(--paper);min-width:0;flex:1}
+.admin button:not(.linkbtn){border:0;border-radius:10px;padding:7px 12px;background:var(--sun);color:#1F2A44;font:700 14px inherit;cursor:pointer;min-height:38px}
+.alist{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}
+.arow{display:flex;gap:6px;align-items:center;background:#ffffff10;border-radius:8px;padding:4px 6px}
+.arow span{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow input{flex:none;width:5.5em;padding:4px 6px}
+.arow2{display:flex;gap:6px;flex-wrap:wrap}
+.amsg{font-weight:700;color:var(--green,#3DDC97)}.amsg.bad{color:#ff8a7a}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:6;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.fb .good,.shake{animation:none}}
 </style>
@@ -254,7 +264,7 @@ const BAD=['זונה','זין','כוס','שרמוט','מניאק','חרא','מז
 const cleanName=n=>{const t=n.toLowerCase().replace(/[\s._\-]/g,'');return !BAD.some(w=>t.includes(w))};
 const idOf=n=>'p'+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,'0')).join('');
 let pname='',bmode='world',showAll=false;try{pname=localStorage.getItem('drill-name')||'';bmode=localStorage.getItem('drill-bmode')||'world'}catch(e){}
-const world={},worldErr={};
+const world={},worldErr={},rawWorld={};
 const lkey=()=>'drill-board-'+cfg.level;
 function localBoard(){try{return JSON.parse(localStorage.getItem(lkey())||'[]')}catch(e){return []}}
 function recordLocal(sc){const n=pname.trim()||'שחקן';if(sc<=0)return;const b=localBoard(),i=b.findIndex(r=>r.n===n);
@@ -264,8 +274,8 @@ async function loadWorld(lv){
   try{const r=await fetch(FS+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({structuredQuery:{from:[{collectionId:'drill_'+lv}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:50}})});
     if(!r.ok)throw 0;const j=await r.json();
-    world[lv]=j.filter(x=>x.document&&x.document.fields).map(x=>({n:String(x.document.fields.n&&x.document.fields.n.stringValue||'?'),s:+(x.document.fields.s&&x.document.fields.s.integerValue||0),t:Date.parse(x.document.updateTime)||0}))
-      .filter(r=>r.s>0&&cleanName(r.n)).sort((a,b)=>b.s-a.s||a.t-b.t);worldErr[lv]=false}
+    rawWorld[lv]=j.filter(x=>x.document&&x.document.fields).map(x=>({id:x.document.name.split('/').pop(),n:String(x.document.fields.n&&x.document.fields.n.stringValue||'?'),s:+(x.document.fields.s&&x.document.fields.s.integerValue||0),t:Date.parse(x.document.updateTime)||0})).sort((a,b)=>b.s-a.s||a.t-b.t);
+    world[lv]=rawWorld[lv].filter(r=>r.s>0&&cleanName(r.n));worldErr[lv]=false}
   catch(e){worldErr[lv]=true}
   if(lv===cfg.level)drawBoards();
 }
@@ -282,6 +292,55 @@ async function sendScore(sc){
   catch(e){const q=pendingQ();q.push({lv,n,s:sc});try{localStorage.setItem('drill-pending',JSON.stringify(q.slice(-30)))}catch(_){}}
 }
 function drawBoards(){['boardSetup','boardEnd'].forEach(id=>{if($(id)&&!$(id).closest('[hidden]'))drawBoard($(id))})}
+/* ---------- admin: password checked by the Firebase server, then fix or remove world scores ---------- */
+const ADMIN_EMAIL='admin@pinat-hamischakim.com';
+let admin=null,adminOpen=false,amsgText='',amsgBad=false;
+const amsg=(t,bad)=>{amsgText=t;amsgBad=!!bad;drawBoards()};
+async function adminFetch(url,opt){if(!admin||Date.now()>admin.until){admin=null;amsg('⏰ עבר זמן רב מדי. היכנסו שוב עם הסיסמה.',1);throw 'expired'}
+  opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+admin.token},opt.headers||{});return fetch(url,opt)}
+async function adminLogin(pw){
+  if(!pw)return;amsg('⏳ בודק את הסיסמה...');
+  try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:ADMIN_EMAIL,password:pw,returnSecureToken:true})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const m=(j.error&&j.error.message)||'';amsg(/INVALID|PASSWORD|LOGIN_CREDENTIALS/.test(m)?'🚫 הסיסמה לא נכונה.':/EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(m)?'🚫 עוד לא הוגדר משתמש מנהל ב-Firebase.':/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(m)?'🚫 צריך להפעיל ב-Firebase כניסה עם סיסמה (Email/Password).':/TOO_MANY/.test(m)?'⏳ יותר מדי ניסיונות. חכו כמה דקות.':'😕 הכניסה לא הצליחה. (קוד: '+(m||r.status)+')',1);return}
+    admin={token:j.idToken,until:Date.now()+50*60*1000};amsg('')}
+  catch(e){amsg('📡 אין חיבור לשרת. מצב מנהל עובד רק באתר פינת המשחקים, עם אינטרנט.',1)}
+}
+async function adminSave(n,sc,id){
+  n=(n||'').trim();if(!n||n.length>14){amsg('צריך כינוי של עד 14 אותיות.',1);return}
+  if(!Number.isInteger(sc)||sc<1||sc>400){amsg('השיא צריך להיות מספר שלם בין 1 ל-400.',1);return}
+  try{const r=await adminFetch(FS+'/drill_'+cfg.level+'/'+(id||idOf(n)),{method:'PATCH',body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(sc)}}})});
+    if(r.status===403){amsg('🚫 השרת לא נתן לשמור. צריך לעדכן את כללי השמירה ב-Firebase.',1);return}
+    if(!r.ok)throw 0;await loadWorld(cfg.level);amsg('✅ נשמר: '+n+' – '+sc)}catch(e){if(e!=='expired')amsg('😕 לא הצלחתי לשמור. בדקו את החיבור לאינטרנט.',1)}
+}
+async function adminDelete(r){
+  try{const x=await adminFetch(FS+'/drill_'+cfg.level+'/'+r.id,{method:'DELETE'});
+    if(x.status===403){amsg('🚫 השרת לא נתן למחוק. צריך לעדכן את כללי השמירה ב-Firebase.',1);return}
+    if(!x.ok)throw 0;await loadWorld(cfg.level);amsg('🗑️ נמחק: '+r.n)}catch(e){if(e!=='expired')amsg('😕 לא הצלחתי למחוק. בדקו את החיבור לאינטרנט.',1)}
+}
+function adminPanel(){
+  const box=document.createElement('div');box.className='admin';
+  const t=document.createElement('p');t.innerHTML='<b>🔧 מצב מנהל</b> · רק מי שיודע את סיסמת המנהל יכול לשנות את הטבלה העולמית.';box.appendChild(t);
+  if(!admin){const row=document.createElement('div');row.className='arow2';const pw=document.createElement('input');pw.type='password';pw.placeholder='סיסמת מנהל';pw.autocomplete='current-password';pw.setAttribute('aria-label','סיסמת מנהל');
+    const go=document.createElement('button');go.type='button';go.textContent='🔑 כניסה';go.onclick=()=>adminLogin(pw.value);pw.addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin(pw.value)});row.append(pw,go);box.appendChild(row)}
+  else{
+    const who=document.createElement('p');who.textContent='✅ אתה במצב מנהל · רמה: '+LEVELNAME[cfg.level];box.appendChild(who);
+    const list=document.createElement('div');list.className='alist';const rows=rawWorld[cfg.level]||[];
+    if(!rows.length){const p=document.createElement('p');p.textContent=worldErr[cfg.level]?'אין חיבור לשרת.':'אין עדיין שיאים ברמה הזאת.';list.appendChild(p)}
+    rows.forEach(r=>{const d=document.createElement('div');d.className='arow';const nm=document.createElement('span');nm.textContent=r.n+(cleanName(r.n)?'':' 🙈');
+      const inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=400;inp.value=r.s;inp.setAttribute('aria-label','שיא של '+r.n);
+      const sv=document.createElement('button');sv.type='button';sv.textContent='💾';sv.title='לשמור';sv.onclick=()=>adminSave(r.n,+inp.value,r.id);
+      const del=document.createElement('button');del.type='button';del.textContent='🗑️';del.title='למחוק';del.onclick=()=>{if(del.dataset.arm)adminDelete(r);else{del.dataset.arm=1;del.textContent='בטוח?'}};
+      d.append(nm,inp,sv,del);list.appendChild(d)});
+    box.appendChild(list);
+    const ap=document.createElement('p');ap.innerHTML='<b>➕ להוסיף או לתקן שיא</b> (ברמה שנבחרה):';box.appendChild(ap);
+    const row=document.createElement('div');row.className='arow2';const an=document.createElement('input');an.maxLength=14;an.placeholder='כינוי';const as=document.createElement('input');as.type='number';as.min=1;as.max=400;as.placeholder='נקודות';as.style.maxWidth='7em';
+    const ad=document.createElement('button');ad.type='button';ad.textContent='💾 לשמור';ad.onclick=()=>{const n=an.value.trim(),ex=(rawWorld[cfg.level]||[]).find(r=>r.n===n);adminSave(n,+as.value,ex&&ex.id)};
+    row.append(an,as,ad);box.appendChild(row);
+    const out=document.createElement('button');out.type='button';out.className='linkbtn';out.textContent='🚪 יציאה ממצב מנהל';out.onclick=()=>{admin=null;amsg('יצאת ממצב מנהל.')};box.appendChild(out)}
+  if(amsgText){const m=document.createElement('p');m.className='amsg'+(amsgBad?' bad':'');m.setAttribute('aria-live','polite');m.textContent=amsgText;box.appendChild(m)}
+  return box;
+}
 function drawBoard(el){
   const b=bmode==='world'&&world[cfg.level]?world[cfg.level]:localBoard(),me=pname.trim();
   el.innerHTML='';
@@ -301,6 +360,8 @@ function drawBoard(el){
     b.slice(3,50).forEach((r,i)=>{const li=document.createElement('li');if(r.n===me)li.className='me';const a=document.createElement('span');a.textContent=(i+4)+'. '+r.n;const c=document.createElement('b');c.textContent=r.s;li.append(a,c);ol.appendChild(li)});
     const mb=document.createElement('button');mb.type='button';mb.className='linkbtn';mb.textContent=showAll?'להסתיר':'להראות עוד מקומות ('+(b.length-3)+')';mb.onclick=()=>{showAll=!showAll;drawBoards()};
     el.append(ol,mb)}
+  const ab=document.createElement('button');ab.type='button';ab.className='linkbtn';ab.textContent='🔧 מנהל';ab.onclick=()=>{adminOpen=!adminOpen;if(adminOpen){bmode='world';loadWorld(cfg.level)}drawBoards()};el.appendChild(ab);
+  if(adminOpen)el.appendChild(adminPanel());
 }
 function start(){
   if(!cfg.ops.length)return;
