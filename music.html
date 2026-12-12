@@ -77,6 +77,31 @@ h1{font-family:var(--display);margin:0;font-size:24px;line-height:1.1}
 .pwin{position:absolute;top:0;bottom:0;border:3px solid var(--orange);border-radius:6px;background:#F28C2833;pointer-events:none;transition:left .15s}
 .wk.cnote{background:linear-gradient(#fff,#e9f1ff)}
 .wk.cnote.on{background:linear-gradient(#ffe7a3,#FFC94A)}
+.row2{display:flex;gap:6px 10px;align-items:center;padding-bottom:8px;flex-wrap:wrap}
+.row2 .songs{flex:1 1 420px;min-width:0;padding:0}
+.tools{display:flex;gap:8px;align-items:center;flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}
+.tools .seg button{font-size:14px;padding:6px 10px;min-height:40px;white-space:nowrap}
+.tools .pnav{min-width:0;flex:1 1 200px;max-width:420px}
+.tools .pnav .act{min-width:40px;padding:6px 8px}
+.fbtn{white-space:nowrap;font-size:14px;padding:6px 10px;min-height:40px}
+body.bigkeys #staff{display:none}
+body.bigkeys .stand{padding:2px 10px}
+@media (max-width:1250px){
+  .top{gap:6px;padding:6px 0;flex-wrap:nowrap}
+  h1{font-size:19px;white-space:nowrap}
+  .top .seg button,.top .act,.top .chip{padding:6px 10px;font-size:14px;min-height:40px;white-space:nowrap}
+  .top .lbl{display:none}
+  .homelink{padding:6px 9px;font-size:13px;white-space:nowrap}
+  #staff{height:clamp(84px,14vh,130px)}
+  .standbar{min-height:38px}.standbar b{font-size:17px}.standbar .msg{font-size:14px}
+  .stand .act{padding:6px 10px;min-height:38px;font-size:14px}
+  .inst{padding-top:6px}
+}
+@media (max-width:900px){
+  h1{display:none}
+  .row2{flex-wrap:wrap}.row2 .songs{flex-basis:100%}
+  .top .chip#showsBtn{font-size:13px}
+}
 /* guitar */
 .guitar{direction:ltr;flex:1;display:flex;touch-action:none;border-radius:14px;overflow:hidden;position:relative}
 .neck{flex:3;display:grid;grid-template-columns:.7fr repeat(7,1fr);background:linear-gradient(90deg,#3b2414,#5b3a22);position:relative}
@@ -151,10 +176,10 @@ h1{font-family:var(--display);margin:0;font-size:24px;line-height:1.1}
   <button type="button" class="act rec" id="recBtn">⏺️ הקלטה</button>
   <button type="button" class="act" id="tapesBtn">📼 ההקלטות שלי</button>
   <div class="seg" role="group" aria-label="שמות על המקשים">
-    <button type="button" id="names" aria-pressed="true">🏷️ שמות התווים</button>
+    <button type="button" id="names" aria-pressed="true" title="שמות התווים">🏷️<span class="lbl"> שמות התווים</span></button>
   </div>
 </div>
-<div class="songs" id="songs"></div>
+<div class="row2"><div class="songs" id="songs"></div><div class="tools" id="tools"></div></div>
 <div class="stand">
   <div class="standbar" id="bar"></div>
   <svg id="staff" viewBox="0 0 1000 170" preserveAspectRatio="xMinYMid meet" aria-label="חמשה עם תווים"></svg>
@@ -418,10 +443,10 @@ function refresh(){drawBar();drawStaff();hintFn(target())}
 /* piano: C4..C6 */
 let bigPiano=false;try{bigPiano=localStorage.getItem('music-big')==='1'}catch(e){}
 function buildPiano(){instEl.innerHTML='';
-  const tools=document.createElement('div');tools.className='ptools';instEl.appendChild(tools);
+  const tools=$('tools');
   const seg=document.createElement('div');seg.className='seg';tools.appendChild(seg);
-  const setBig=v=>{bigPiano=v;try{localStorage.setItem('music-big',v?'1':'0')}catch(e){}buildPiano();refresh()};
-  const b1=btn('🎹 רגיל','',()=>setBig(false)),b2=btn('🎹🎹 פסנתר גדול · 88 קלידים','',()=>setBig(true));
+  const setBig=v=>{bigPiano=v;try{localStorage.setItem('music-big',v?'1':'0')}catch(e){}setInst('piano')};
+  const b1=btn('🎹 רגיל','',()=>setBig(false)),b2=btn('🎹🎹 88 קלידים','',()=>setBig(true));
   b1.setAttribute('aria-pressed',!bigPiano);b2.setAttribute('aria-pressed',bigPiano);seg.append(b1,b2);
   const wrap=document.createElement('div');wrap.className='pwrap';instEl.appendChild(wrap);
   const p=document.createElement('div');p.className='piano';wrap.appendChild(p);
@@ -507,8 +532,11 @@ function buildGuitar(){instEl.innerHTML='';
     const opts=(cells[t]||[]).slice().sort((a,b)=>a.dataset.f-b.dataset.f||b.dataset.s-a.dataset.s);if(opts[0])opts[0].classList.add('hint')};
 }
 
-function setInst(i){stopDemo();inst=i;document.querySelectorAll('[data-inst]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.inst===i));
-  if(i==='piano')buildPiano();else buildGuitar();refresh()}
+function setInst(i){stopDemo();$('tools').innerHTML='';inst=i;document.querySelectorAll('[data-inst]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.inst===i));
+  if(i==='piano')buildPiano();else buildGuitar();
+  const fb=btn(bigKeys?'🎼 להראות חמשה':'🔍 מקשים גדולים','act fbtn',()=>{bigKeys=!bigKeys;try{localStorage.setItem('music-bigkeys',bigKeys?'1':'0')}catch(e){}document.body.classList.toggle('bigkeys',bigKeys);setInst(inst)});
+  fb.title=bigKeys?'להחזיר את החמשה עם התווים':'להסתיר את החמשה כדי שהמקשים יהיו גדולים';$('tools').appendChild(fb);refresh()}
+let bigKeys=false;try{bigKeys=localStorage.getItem('music-bigkeys')==='1'}catch(e){}document.body.classList.toggle('bigkeys',bigKeys);
 document.querySelectorAll('[data-inst]').forEach(b=>b.onclick=()=>setInst(b.dataset.inst));
 $('names').onclick=()=>{showNames=!showNames;$('names').setAttribute('aria-pressed',showNames);document.body.classList.toggle('nonames',!showNames)};
 
