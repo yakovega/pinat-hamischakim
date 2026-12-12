@@ -13,12 +13,33 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 
-<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}.fixribbon{position:absolute;top:44px;left:-60px;width:240px;z-index:50;transform:rotate(-45deg);background:#e53935;color:#fff;border:0;cursor:pointer;
+  font:700 14px var(--body,Arial);padding:7px 0;text-align:center;box-shadow:0 3px 10px #0007;white-space:nowrap;outline:2px dashed #ffffffaa;outline-offset:-5px}
+.fixribbon:hover{background:#c62828}.fixribbon:focus-visible{outline:3px solid #FFC94A}
+.fixbox{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.fixbox[hidden]{display:none}
+.fixbox>div{background:#FFF8EC;color:#1F2A44;border-radius:20px;padding:22px 24px;max-width:460px;position:relative;display:flex;flex-direction:column;gap:12px;text-align:center}
+.fixbox h2{font-family:var(--display);margin:0;font-size:26px}
+.fixbox p{margin:0;line-height:1.5}
+.fixgo{background:#2BB673;color:#fff;border:0;border-radius:14px;padding:14px 18px;font:700 20px var(--body,Arial);cursor:pointer}
+.fixgo:disabled{opacity:.7}
+.fixx{position:absolute;top:10px;left:10px;background:#1F2A44;color:#fff;border:0;border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:16px}
+.fixmsg{font-weight:700;min-height:1.5em}
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"פינת המשחקים","alternateName":"פינת המשחקים – משחקים לילדים בעברית","url":"https://yakovega.github.io/pinat-hamischakim/","inLanguage":"he","description":"40 משחקים וכלים לילדים בעברית שעובדים בדפדפן בלי התקנה.","author":{"@type":"Person","name":"איתן וגה"}}
 </script>
 </head>
 <body>
+<button type="button" class="fixribbon" id="fixBtn" aria-haspopup="dialog">🔧 משהו לא עובד?</button>
+<div class="fixbox" id="fixBox" role="dialog" aria-modal="true" aria-labelledby="fixT" hidden><div>
+  <button type="button" class="fixx" id="fixClose" aria-label="סגירה">✖</button>
+  <h2 id="fixT">🔄 לעדכן את פינת המשחקים</h2>
+  <p>משחק לא נפתח? אין צליל? משחק חדש לא מופיע? לפעמים המכשיר זוכר גרסה ישנה של האתר. הכפתור הזה מוריד מחדש את כל המשחקים, ישר מהשרת.</p>
+  <button type="button" class="fixgo" id="fixGo">🔄 לעדכן הכול עכשיו</button>
+  <p class="fixmsg" id="fixMsg" aria-live="polite"></p>
+</div></div>
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@400;600&display=swap">
 <style>
@@ -784,5 +805,24 @@ canvas{display:block}
 })();
 </script>
 
+<script>
+/* "something not working?" – fetch every page fresh from the server, then reload */
+(()=>{const box=document.getElementById('fixBox'),go=document.getElementById('fixGo'),msg=document.getElementById('fixMsg');
+  const open=()=>{box.hidden=false;go.focus()},close=()=>{box.hidden=true};
+  document.getElementById('fixBtn').onclick=open;document.getElementById('fixClose').onclick=close;
+  box.addEventListener('click',e=>{if(e.target===box)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
+  // after an update, open every game with a fresh address too
+  const v=new URLSearchParams(location.search).get('v');
+  if(v)document.querySelectorAll('a.door[href]').forEach(a=>{const h=a.getAttribute('href');if(!/^https?:/.test(h))a.setAttribute('href',h+(h.includes('?')?'&':'?')+'v='+v)});
+  go.onclick=async()=>{go.disabled=true;
+    const pages=['./','index.html',...new Set([...document.querySelectorAll('a.door[href]')].map(a=>a.getAttribute('href').split('?')[0]))]
+      .concat(['champs.js','chess-online.js','qrcode.js','lame.min.js','sitemap.xml']);
+    let n=0;msg.textContent='⏳ מעדכן… 0 / '+pages.length;
+    await Promise.all(pages.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}).finally(()=>{n++;msg.textContent='⏳ מעדכן… '+n+' / '+pages.length})));
+    try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+    msg.textContent='✅ הכול מעודכן! טוען מחדש…';
+    setTimeout(()=>location.replace(location.pathname+'?v='+Date.now().toString(36)),600)};
+})();
+</script>
 </body>
 </html>
