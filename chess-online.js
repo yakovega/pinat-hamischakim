@@ -1,10 +1,10 @@
-/* chess-online.js – שחמט ברשת: שמות משתמש, הזמנות, משחק בזמן אמת, וצפייה במשחקים מהיומיים האחרונים.
+/* chess-online.js – שחמט ברשת: שמות משתמש, הזמנות, משחק בזמן אמת, וצפייה במשחקים מהיום האחרון, ושידור ישיר של עד 4 משחקים.
    Uses the Firebase JS SDK (anonymous sign-in + Firestore realtime). No chat on purpose. */
 (function(){
 const CORE=window.ChessCore;if(!CORE)return;
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 const CFG={apiKey:'AIzaSyAEzeKtx_O0sMlCNdEYCHK7vjwhIo04EXU',authDomain:'pinat-hamischakim.firebaseapp.com',projectId:'pinat-hamischakim',appId:'1:588809490877:web:0d514b89c8a2bf64f4c2d4'};
-const KEEP=2*24*3600*1000; // games stay for two days after the last move
+const KEEP=24*3600*1000; // games stay for one day after the last move
 const BAD=['זונה','זין','כוס','שרמוט','מניאק','חרא','מזדיין','זיון','פאק','נאצי','היטלר','fuck','shit','bitch','dick','sex','porn','nazi','hitler'];
 const cleanName=n=>{const t=String(n).toLowerCase().replace(/[\s._\-]/g,'');return !BAD.some(w=>t.includes(w))};
 const idOf=n=>'p'+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -48,6 +48,13 @@ const css=document.createElement('style');css.textContent=`
 .bp{background:#fff;border-radius:8px;padding:4px 8px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bp.win{background:#2BB673;color:#fff}.bp.lose{opacity:.5;text-decoration:line-through}
 .bm .b{padding:6px 8px;min-height:34px;font-size:13px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ltile{background:#f1e6d2;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;border:2px solid #e2574c}
+.ltile b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:6px;overflow:hidden;margin-bottom:4px}
+.mini span{display:flex;align-items:center;justify-content:center;font-size:clamp(12px,2.2vw,18px);line-height:1}
+.mini .l{background:#f3dfb8}.mini .d{background:#b88a5a}.mini .hl{box-shadow:inset 0 0 0 99px rgba(255,214,0,.45)}
+.mini .pw{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000}.mini .pb{color:#222}
 #invitePop .b{border:0;border-radius:10px;padding:8px 14px;font:700 15px var(--body);cursor:pointer}`;
 document.head.appendChild(css);
 const panel=document.createElement('div');panel.id='net';panel.hidden=true;panel.innerHTML='<div class="box" role="dialog" aria-label="שחמט ברשת"></div>';document.body.appendChild(panel);
@@ -312,6 +319,28 @@ function drawTourList(){
 }
 
 /* ---------- panel ---------- */
+/* ---------- live broadcast: up to 4 games being played right now ---------- */
+const LIVE_MIN=10*60*1000,PCH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let liveGames=[],unsubLive=null;const liveBox=E('div','live');
+function isLive(g){return !g.res&&g.t&&Date.now()-g.t.toMillis()<LIVE_MIN&&cleanName(g.wn)&&cleanName(g.bn)}
+function startLive(){if(unsubLive||!db)return;
+  unsubLive=F.onSnapshot(F.query(F.collection(db,'chess_games'),F.orderBy('t','desc'),F.limit(20)),s=>{
+    liveGames=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(isLive).slice(0,4);drawLive()},()=>{});}
+function stopLive(){unsubLive&&unsubLive();unsubLive=null}
+function mini(g){const st=stateAfter(g.mv||[],(g.mv||[]).length),bd=E('div','mini'),last=(g.mv||[]).length?parse(g.mv[g.mv.length-1]):null;
+  for(let r=7;r>=0;r--)for(let c=0;c<8;c++){const i=r*8+c,pc=st.b[i],sq=E('span',((r+c)%2?'l':'d')+(last&&(i===last.from||i===last.to)?' hl':''));
+    if(pc){sq.textContent=PCH[pc.toLowerCase()];sq.classList.add(pc===pc.toUpperCase()?'pw':'pb')}bd.appendChild(sq)}
+  return bd}
+function drawLive(){liveBox.innerHTML='';
+  liveBox.appendChild(E('h3',null,'🔴 שידור ישיר'));
+  if(!liveGames.length){liveBox.appendChild(E('p','muted','אין עכשיו משחקים בשידור ישיר. כשמישהו יתחיל לשחק, המשחק יופיע כאן לבד.'));return}
+  const grid=E('div','lgrid');
+  liveGames.forEach(g=>{const n=(g.mv||[]).length,t=E('div','ltile');
+    t.append(mini(g),E('b',null,'⚪ '+g.wn),E('b',null,'⚫ '+g.bn),E('small','muted',(n===1?'מהלך אחד':n+' מהלכים')+' · תור '+(n%2?'⚫ שחור':'⚪ לבן')),
+      B('👀 לצפות עכשיו','g',()=>watch(g.id,g)));grid.appendChild(t)});
+  liveBox.appendChild(grid)}
+setInterval(()=>{if(unsubLive&&liveGames.some(g=>!isLive(g))){liveGames=liveGames.filter(isLive);drawLive()}},30000);
+new MutationObserver(()=>{if(panel.hidden)stopLive();else startLive()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
 let recent=[];
 async function loadRecent(){try{const s=await F.getDocs(F.query(F.collection(db,'chess_games'),F.orderBy('t','desc'),F.limit(15)));recent=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(g=>cleanName(g.wn)&&cleanName(g.bn))}catch(e){recent=[]}draw()}
 function draw(){
@@ -335,15 +364,16 @@ function draw(){
     const waiting=outgoing.filter(x=>x.st==='wait'&&!x.tid);
     if(waiting.length){box.appendChild(E('h3',null,'⏳ מחכים לתשובה'));waiting.forEach(x=>{const it=E('div','item');it.append(E('span',null,x.toN),B('לבטל','',()=>F.deleteDoc(F.doc(db,'chess_invites',x.id))));box.appendChild(it)})}
   }
+  drawLive();box.appendChild(liveBox);
   drawTourList();
-  box.appendChild(E('h3',null,'📺 משחקים מהיומיים האחרונים'));
-  box.appendChild(E('p','muted','אפשר לצפות בכל משחק, מהלך אחרי מהלך. אחרי יומיים בלי מהלכים המשחק נמחק.'));
+  box.appendChild(E('h3',null,'📺 משחקים מהיום האחרון'));
+  box.appendChild(E('p','muted','אפשר לצפות בכל משחק, מהלך אחרי מהלך. אחרי יום בלי מהלכים המשחק נמחק.'));
   if(!recent.length)box.appendChild(E('p','muted','עוד אין משחקים.'));
   recent.forEach(g=>{const it=E('div','item');const live=!g.res&&g.t&&Date.now()-g.t.toMillis()<10*60*1000;
     it.append(E('span',null,(live?'🔴 ':'')+g.wn+' נגד '+g.bn+' · '+((g.mv||[]).length===1?'מהלך אחד':(g.mv||[]).length+' מהלכים')+' · '+(g.res?result(g):live?'⏳ משחקים עכשיו':'⏸️ לא נגמר')),B(live?'👀 לצפות עכשיו':'▶ שחזור','',()=>watch(g.id,g)));box.appendChild(it)});
   if(msg)box.appendChild(E('p','msg'+(msgBad?' bad':''),msg));
 }
-async function open(){panel.hidden=false;msg='';draw();if(await connect()){draw();loadRecent();loadTours()}}
+async function open(){panel.hidden=false;msg='';draw();if(await connect()){startLive();draw();loadRecent();loadTours()}}
 $('netBtn').onclick=open;
 // "new game" and "undo" mean something else while playing online
 $('newg').addEventListener('click',e=>{if(mode!=='local'){e.stopImmediatePropagation();if(mode==='play')resign();else{replay.unsub&&replay.unsub();leave()}}},true);
