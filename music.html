@@ -189,8 +189,13 @@ const SONGS=[
 
 /* ---------- sound ---------- */
 let AC=null,master=null;const kscache={};
+// tablets (iPad / Android) only let sound start on a finger LIFT (touchend / click), not on touch-down
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const a=audio();try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
+  if(a.state==='running')['touchend','pointerup','click','keydown'].forEach(t=>removeEventListener(t,unlockAudio,true))}
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,unlockAudio,true));
 function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=.8;master.connect(comp);comp.connect(AC.destination)}
-  if(AC.state==='suspended')AC.resume();return AC}
+  if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
 function pianoTone(m,vel=1,ctx,dest,when){if(!ctx)rec(m,'piano',vel);const a=ctx||audio(),t=when!=null?when:a.currentTime,f=freq(m),out=a.createGain(),lp=a.createBiquadFilter();
   const len=Math.max(1.2,3.2-(m-60)*.05);
   lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,Math.max(900,f*9)),t);lp.frequency.exponentialRampToValueAtTime(Math.max(300,f*2),t+len);
