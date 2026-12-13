@@ -75,8 +75,6 @@ h1{font-family:var(--display);margin:0;font-size:24px;line-height:1.1}
 .pmap i.c::after{content:attr(data-o);position:absolute;bottom:1px;left:1px;font:700 9px var(--body);color:#555;font-style:normal}
 .pmap b{position:absolute;top:0;height:58%;background:#111}
 .pwin{position:absolute;top:0;bottom:0;border:3px solid var(--orange);border-radius:6px;background:#F28C2833;pointer-events:none;transition:left .15s}
-.wk.cnote{background:linear-gradient(#fff,#e9f1ff)}
-.wk.cnote.on{background:linear-gradient(#ffe7a3,#FFC94A)}
 .row2{display:flex;gap:6px 10px;align-items:center;padding-bottom:8px;flex-wrap:wrap}
 .row2 .songs{flex:1 1 420px;min-width:0;padding:0}
 .tools{display:flex;gap:8px;align-items:center;flex:1 1 auto;justify-content:flex-end;flex-wrap:nowrap}
@@ -141,6 +139,7 @@ body.bigkeys .stand{padding:2px 10px}
 .ednote small{font-size:11px;opacity:.8;font-weight:500}
 .ednote i{position:absolute;top:-10px;font-style:normal;font-size:16px}
 .ednote.cut{background:#d6d0c4;color:#888;text-decoration:line-through}
+.ednote.del{background:#f3b6ae;color:#a33}
 .ednote.first{box-shadow:0 0 0 3px #2BB673}.ednote.last{box-shadow:0 0 0 3px #e2574c}.ednote.first.last{box-shadow:0 0 0 3px #2BB673,0 0 0 6px #e2574c}
 .ednote.now{background:#5E3FD3;transform:scale(1.1)}
 .edinfo{font-weight:700;margin:0}
@@ -304,22 +303,23 @@ function drawTapes(){const el=$('tapeList'),tapes=loadTapes();el.innerHTML='';
 /* ---------- edit: choose where the recording starts and ends ---------- */
 let edit=null;
 function stopPreview(){if(edit&&edit.timers){edit.timers.forEach(clearTimeout);edit.timers=null;edit.at=-1}}
-function editTape(i){stopPlayback();const t=loadTapes()[i];if(!t)return;const gs=groups(t.ev);edit={i,t,gs,a:0,b:gs.length-1,pick:'a',timers:null,at:-1};drawEdit()}
+function editTape(i){stopPlayback();const t=loadTapes()[i];if(!t)return;const gs=groups(t.ev);edit={i,t,gs,a:0,b:gs.length-1,pick:'a',del:new Set(),timers:null,at:-1};drawEdit()}
 function drawEdit(){const el=$('tapeList'),E=edit,old=el.querySelector('.edstrip'),keep=old?old.scrollLeft:null;el.innerHTML='';
   const h=document.createElement('div');h.className='edhead';h.append(Object.assign(document.createElement('b'),{textContent:'✂️ עורכים: '+E.t.name}));el.appendChild(h);
-  const p=document.createElement('p');p.className='edhelp';p.textContent='בוחרים למטה כפתור, ואז נוגעים בתו: מאיפה ההקלטה תתחיל, ואיפה היא תיגמר. התווים האפורים ייחתכו.';el.appendChild(p);
+  const p=document.createElement('p');p.className='edhelp';p.textContent='בוחרים למטה כפתור, ואז נוגעים בתו: מאיפה ההקלטה תתחיל, איפה היא תיגמר, או איזה תו למחוק. התווים האפורים ייעלמו.';el.appendChild(p);
   const seg=document.createElement('div');seg.className='seg edseg';
-  const ba=btn('🟢 כאן מתחילים','',()=>{E.pick='a';drawEdit()}),bb=btn('🔴 כאן מסיימים','',()=>{E.pick='b';drawEdit()});
-  ba.setAttribute('aria-pressed',E.pick==='a');bb.setAttribute('aria-pressed',E.pick==='b');seg.append(ba,bb);el.appendChild(seg);
+  const ba=btn('🟢 כאן מתחילים','',()=>{E.pick='a';drawEdit()}),bb=btn('🔴 כאן מסיימים','',()=>{E.pick='b';drawEdit()}),bd=btn('🗑️ למחוק תו','',()=>{E.pick='d';drawEdit()});
+  ba.setAttribute('aria-pressed',E.pick==='a');bb.setAttribute('aria-pressed',E.pick==='b');bd.setAttribute('aria-pressed',E.pick==='d');seg.append(ba,bb,bd);el.appendChild(seg);
   const strip=document.createElement('div');strip.className='edstrip';
-  E.gs.forEach((g,k)=>{const c=document.createElement('button');c.type='button';c.className='ednote'+(k<E.a||k>E.b?' cut':'')+(k===E.a?' first':'')+(k===E.b?' last':'')+(k===E.at?' now':'');
+  E.gs.forEach((g,k)=>{const c=document.createElement('button');c.type='button';c.className='ednote'+(k<E.a||k>E.b||E.del.has(k)?' cut':'')+(E.del.has(k)?' del':'')+(k===E.a?' first':'')+(k===E.b?' last':'')+(k===E.at?' now':'');
     const names=[...new Set(g.ev.map(e=>nameOf(e[1])))].join('+');
     c.innerHTML='<small></small><span></span>';c.firstChild.textContent=(k+1);c.lastChild.textContent=(g.ev.some(e=>e[2])?'🎸':'')+names;
-    if(k===E.a)c.insertAdjacentHTML('afterbegin','<i>🟢</i>');if(k===E.b)c.insertAdjacentHTML('beforeend','<i>🔴</i>');
-    c.onclick=()=>{stopPreview();if(E.pick==='a'){E.a=k;if(E.a>E.b)E.b=E.gs.length-1;E.pick='b'}else{if(k<E.a){E.b=E.a;E.a=k}else E.b=k}drawEdit()};strip.appendChild(c)});
+    if(E.del.has(k))c.insertAdjacentHTML('afterbegin','<i>🗑️</i>');else if(k===E.a)c.insertAdjacentHTML('afterbegin','<i>🟢</i>');if(k===E.b)c.insertAdjacentHTML('beforeend','<i>🔴</i>');
+    c.onclick=()=>{stopPreview();if(E.pick==='d'){E.del.has(k)?E.del.delete(k):E.del.add(k)}else if(E.pick==='a'){E.a=k;if(E.a>E.b)E.b=E.gs.length-1;E.pick='b'}else{if(k<E.a){E.b=E.a;E.a=k}else E.b=k}drawEdit()};strip.appendChild(c)});
   el.appendChild(strip);
-  const n=E.b-E.a+1,info=document.createElement('p');info.className='edinfo';
-  info.textContent='נשארים '+(n===1?'תו אחד':n+' תווים')+' מתוך '+E.gs.length+(E.a>0||E.b<E.gs.length-1?' ✂️':'');el.appendChild(info);
+  let n=0;for(let k=E.a;k<=E.b;k++)if(!E.del.has(k))n++;
+  const info=document.createElement('p');info.className='edinfo';
+  info.textContent='נשארים '+(n===1?'תו אחד':n+' תווים')+' מתוך '+E.gs.length+(n<E.gs.length?' ✂️':'')+(E.pick==='d'?' · נוגעים שוב בתו מחוק כדי להחזיר אותו':'');el.appendChild(info);
   const row=document.createElement('div');row.className='edrow';
   row.append(E.timers?btn('⏹️ לעצור','act stop',()=>{stopPreview();drawEdit()}):btn('▶ לשמוע את הקטע','act go',preview),
     btn('💾 לשמור','act go',()=>saveEdit(false)),btn('💾 לשמור כהקלטה חדשה','act',()=>saveEdit(true)),btn('ביטול','act',()=>{stopPreview();edit=null;drawTapes()}));
@@ -327,11 +327,12 @@ function drawEdit(){const el=$('tapeList'),E=edit,old=el.querySelector('.edstrip
   if(E.at>=0){const cur=strip.querySelector('.now');if(cur)strip.scrollLeft+=cur.getBoundingClientRect().left-strip.getBoundingClientRect().left-strip.clientWidth/2}
   else if(keep!=null)strip.scrollLeft=keep}
 function preview(){audio();const E=edit;stopPreview();E.timers=[];let k=E.a;
-  const step=()=>{if(!E.timers||edit!==E)return;if(k>E.b){stopPreview();drawEdit();return}
+  const step=()=>{if(!E.timers||edit!==E)return;while(k<=E.b&&E.del.has(k))k++;if(k>E.b){stopPreview();drawEdit();return}
     E.at=k;E.gs[k].ev.forEach(([off,m,g,v])=>E.timers.push(setTimeout(()=>{(g?guitarTone:pianoTone)(m,v);light(m,true);setTimeout(()=>light(m,false),Math.min(220,stepMs*.6))},off)));
     drawEdit();k++;E.timers.push(setTimeout(step,stepMs))};step()}
-function saveEdit(asNew){const E=edit;stopPreview();const from=E.gs[E.a].start,last=E.gs[E.b].start+E.gs[E.b].ev[E.gs[E.b].ev.length-1][0];
-  const ev=E.t.ev.filter(e=>e[0]>=from&&e[0]<=last).map(e=>[e[0]-from,e[1],e[2],e[3]]);
+function saveEdit(asNew){const E=edit;stopPreview();const ev=[];let from=null;
+  for(let k=E.a;k<=E.b;k++){if(E.del.has(k))continue;const g=E.gs[k];if(from==null)from=g.start;g.ev.forEach(([off,m,gt,v])=>ev.push([g.start-from+off,m,gt,v]))}
+  if(!ev.length){const i=$('tapeList').querySelector('.edinfo');if(i)i.textContent='😅 מחקת את כל התווים! צריך להשאיר לפחות תו אחד.';return}
   const all=loadTapes();
   if(asNew){const n=all.reduce((a,t)=>Math.max(a,t.n||0),0)+1;all.unshift({n,name:(E.t.name+' ✂️').slice(0,30),when:E.t.when,ev})}
   else if(all[E.i])all[E.i].ev=ev;
@@ -454,7 +455,7 @@ function buildPiano(){instEl.innerHTML='';
   for(let m=LO;m<=HI;m++)if(!isBlack(m))whites.push(m);
   const VIS=15;p.style.width=bigPiano?(whites.length/VIS*100)+'%':'100%';
   const oct=m=>Math.floor(m/12)-1;
-  whites.forEach(m=>{const k=document.createElement('div');k.className='wk'+(bigPiano&&m%12===0?' cnote':'');k.dataset.m=m;
+  whites.forEach(m=>{const k=document.createElement('div');k.className='wk';k.dataset.m=m;
     k.innerHTML=`<span>${nameOf(m)}<small>${EN[m%12]}${bigPiano?oct(m):''}</small></span>`;p.appendChild(k);keys[m]=k});
   const W=100/whites.length;
   for(let m=LO;m<=HI;m++)if(isBlack(m)){const i=whites.indexOf(m-1),k=document.createElement('div');k.className='bk';k.dataset.m=m;
