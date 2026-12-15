@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ציד האוצר – פינת המשחקים</title>
+<meta name="description" content="פותרים חידות, הולכים ממקום למקום על המפה, ומגלים בסוף את החפץ הסודי. 4 רמות, רמזים ומדף אוצרות.">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/treasure.html">
+<meta property="og:title" content="ציד האוצר – פינת המשחקים">
+<meta property="og:description" content="פותרים חידות, הולכים ממקום למקום על המפה, ומגלים בסוף את החפץ הסודי. 4 רמות, רמזים ומדף אוצרות.">
+<meta property="og:url" content="https://yakovega.github.io/pinat-hamischakim/treasure.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1a4a;--red:#ff4261;--sand:#ffe08a;--sea:#17a5c8;--deep:#0b7fa6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 18px/1.4 Rubik,Arial,sans-serif;overflow-x:clip}
+button{font:700 17px/1.2 Rubik,Arial,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation;min-height:48px;border-radius:16px;padding:8px 16px}
+button:focus-visible,.place:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:max(100%,600px);height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;max-width:1180px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font:400 clamp(23px,6vw,42px)/1.05 'Secular One',Rubik,Arial,sans-serif;margin:0;color:#fff;flex:1;white-space:nowrap}
+.lv{display:flex;gap:6px}
+.lv button,#snd{background:#fff}
+.lv button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:480px){.lv{order:3;width:100%}.lv button{flex:1;padding:8px 4px;min-height:44px}}
+#lives{margin-inline-start:auto;display:flex;gap:3px}#lives svg{width:25px;margin:0}#lives .off{opacity:.2}
+#snd{width:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+#snd[aria-pressed=true] .x,#snd[aria-pressed=false] .w{display:none}
+#stage{flex:1;min-height:280px;position:relative}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:24px;background:var(--sea)}
+.place{cursor:pointer}.place:focus:not(:focus-visible){outline:none}
+.place .s{transition:transform .15s;transform-box:fill-box;transform-origin:50% 100%}
+.place:hover .s{transform:scale(1.07)}
+.place.no .s{animation:shake .45s}
+.place.hint .ring{opacity:1;animation:pulse 1s infinite alternate}
+.ring{opacity:0;fill:none;stroke:#fff;stroke-width:9;stroke-dasharray:18 12}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes pulse{to{stroke:var(--red)}}
+#kid{transition:transform 1s ease-in-out;pointer-events:none}
+#kid.walk .b{animation:hop .25s infinite alternate}
+@keyframes hop{to{transform:translateY(-9px)}}
+#trail{fill:none;stroke:var(--red);stroke-width:8;stroke-linecap:round;stroke-dasharray:2 20;pointer-events:none}
+.lab{font:700 23px Rubik,Arial,sans-serif;text-anchor:middle;fill:var(--ink);stroke:#fff;stroke-width:7;paint-order:stroke}
+</style>
+<div id="app">
+<header><a href="index.html" aria-label="דף הבית" style="background:#fff;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:22px;text-decoration:none">🏠</a><h1>ציד האוצר</h1>
+<div class="lv" role="group" aria-label="רמה"><button data-l="0">קל</button><button data-l="1">בינוני</button><button data-l="2">קשה</button><button data-l="3">אלוף</button></div>
+<button id="snd" aria-label="צלילים והקראה" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v6h4l5 4V5L7 9Z" fill="currentColor" stroke-linejoin="round"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button></header>
+<div id="stage"><svg id="map" role="group" aria-label="מפת האי"></svg></div>
+<style>
+#card{background:#fff;border-radius:24px;padding:12px 16px;display:grid;gap:8px;box-shadow:0 6px 0 #0003}
+#steps{display:flex;gap:6px;align-items:center;font-weight:700;font-size:16px}
+#steps i{width:22px;height:22px;border-radius:50%;background:#e5deef;display:block}
+#steps i.ok{background:var(--red)}#steps i.now{box-shadow:inset 0 0 0 5px var(--red);background:#fff}
+#steps svg{width:30px;margin-inline-start:2px}
+#q{font:400 clamp(21px,4.6vw,28px)/1.3 'Secular One',Rubik,Arial,sans-serif;margin:0;min-height:2.6em}
+#msg{margin:0;font-weight:700;color:#b3153a;min-height:1.4em}
+#msg.good{color:#14703c}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pri{background:var(--red);color:#fff;background:#d81f45}.sec{background:var(--sand)}.sec:disabled{opacity:.45;cursor:default}
+@media(min-width:760px){#card{grid-template-columns:1fr auto;align-items:center}#card .row{grid-column:2;grid-row:1/4;flex-direction:column;flex-wrap:nowrap}#q{min-height:1.3em}}
+#end{position:fixed;inset:0;background:#2b1a4ae6;display:grid;place-items:center;padding:14px;overflow:auto;z-index:3}
+#box{background:#fff;border-radius:30px;padding:20px;width:min(560px,100%);text-align:center;display:grid;gap:12px}
+#box h2{font:400 clamp(30px,7vw,42px)/1.05 'Secular One',Rubik,Arial,sans-serif;margin:0}
+#box p{margin:0}
+#box .r{font:400 clamp(21px,5vw,27px)/1.3 'Secular One',Rubik,Arial,sans-serif}
+#things{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#things button{background:var(--sand);font-size:clamp(46px,14vw,70px);line-height:1;padding:14px 4px;border-radius:22px;box-shadow:0 5px 0 #d9ad3c}
+#things button.bad{opacity:.3;animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#big{font-size:clamp(90px,26vw,140px);line-height:1.1;animation:pop .6s}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.2)}}
+#shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:#7b4a21;padding:8px;border-radius:16px}
+#shelf span{background:#f7e2b8;border-radius:10px;font-size:clamp(22px,7vw,34px);line-height:1.5}
+#shelf span.q{filter:brightness(0);opacity:.22}
+#box .row{justify-content:center}
+.bit{position:fixed;top:-24px;width:13px;height:20px;border-radius:4px;animation:fall 2.8s linear both;pointer-events:none;z-index:4}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+</style>
+<section id="card"><div id="steps" aria-hidden="true"></div><p id="q"></p><p id="msg" aria-live="polite"></p>
+<div class="row"><button class="pri" id="say">🔊 להקריא לי</button><button class="sec" id="hint">💡 רמז</button></div></section>
+</div>
+<div id="end" role="dialog" aria-modal="true" aria-labelledby="et" hidden><div id="box"></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* name, [easy riddles], hard riddle, hint, landscape x y, portrait x y, drawing (centred on x=0, standing on y=0) */
+const P={
+castle:['הטירה',['יש לי מגדלים ודגלים, ומלך ומלכה גרים בי. מי אני?','אני בית ענק מאבן. פעם אבירים שמרו עליי. מי אני?'],'יש לי חומה ושער כבד, ובסיפורים שומר עליי דרקון. מי אני?','חפשו דגלים אדומים.',[150,205],[125,205],
+'<path d="M-72 0V-96h144V0Z" fill="#b9b2cf"/><path d="M20 0V-96h52V0Z" fill="#9a92b8"/><path d="M-84 0v-126h40V0ZM44 0v-126h40V0Z" fill="#cdc7de"/><path d="M66 0v-126h18V0Z" fill="#9a92b8"/><path d="M-90-124l26-42 26 42ZM38-124l26-42 26 42Z" fill="#6a3fb5"/><path d="M-64-166v-24l26 9-26 9M64-166v-24l26 9-26 9" fill="#ff4261" stroke="#2b1a4a" stroke-width="3"/><path d="M-44-96v-12h16v12h16v-12h16v12h16v-12h16v12h8" fill="#b9b2cf"/><path d="M-20 0v-38a20 20 0 0 1 40 0V0Z" fill="#5b3417"/><path d="M-69-80h10v20h-10ZM59-80h10v20H59Z" fill="#2b1a4a"/>'],
+cave:['המערה',['בתוכי חשוך מאוד, ועטלפים ישנים בי הפוך. מי אני?','אני חור גדול בתוך ההר. אם תצעקו לתוכי, אענה לכם בהד. מי אני?'],'יש לי פה גדול, אבל אני לא אוכלת. מי שנכנס אליי צריך פנס. מי אני?','חפשו הר עם פתח שחור.',[405,200],[510,205],
+'<path d="M-112 0C-92-60-60-96-34-132Q-6-172 22-130C50-96 88-66 112 0Z" fill="#a0765a"/><path d="M-2-153Q10-150 22-130C50-96 88-66 112 0H40C46-60 26-110-2-153Z" fill="#7f5a43"/><path d="M-30-128-2-153 24-127 10-112-4-124-16-110Z" fill="#fff"/><path d="M-44 0c-4-50 18-72 42-72S46-44 42 0Z" fill="#21142f"/><path d="M-14-40q7-9 14 0 7-9 14 0l-7 2-7 8-7-8Z" fill="#8d7aa8"/>'],
+mill:['טחנת הרוח',['יש לי כנפיים גדולות, אבל אני לא עפה. הרוח מסובבת אותי. מי אני?','כשיש רוח אני מסתובבת, וככה טוחנים אצלי חיטה לקמח. מי אני?'],'בלי רוח אני נחה. עם רוח אני עובדת, וארבע הידיים שלי מסתובבות. מי אני?','חפשו ארבע כנפיים לבנות.',[640,205],[315,190],
+'<path d="M-44 0-28-98h56L44 0Z" fill="#fff4dd"/><path d="M8-98h20L44 0H14Z" fill="#e3cda0"/><path d="M-36-96q36-52 72 0Z" fill="#d9452f"/><path d="M-12 0v-32h24V0Z" fill="#7b4a21"/><g class="wings" stroke="#7b4a21" stroke-width="4"><path d="M0-100-8-176h24Z M0-100 76-108v24Z M0-100 8-24h-24Z M0-100-76-92v-24Z" fill="#fff"/></g><circle cy="-100" r="8" fill="#7b4a21"/>'],
+tree:['העץ',['יש לי גזע וענפים, ואני נותן לכם צל בקיץ. מי אני?','ציפורים בונות בי קן, ויש לי המון עלים. מי אני?'],'אני גדל וגדל, אבל אף פעם לא הולך. גם כשאין לי רגליים, יש לי שורשים. מי אני?','חפשו משהו ירוק וגבוה.',[865,205],[100,400],
+'<path d="M-16 0q8-40 2-70h30q-4 40 6 70Z" fill="#8a5426"/><circle cx="-38" cy="-92" r="40" fill="#2f9e44"/><circle cx="38" cy="-94" r="42" fill="#237a35"/><circle cy="-124" r="48" fill="#38b24f"/><g fill="#ff4261"><circle cx="-42" cy="-84" r="8"/><circle cx="6" cy="-130" r="8"/><circle cx="42" cy="-98" r="8"/><circle cx="-8" cy="-88" r="8"/></g>'],
+bakery:['המאפייה',['בתוכי יש תנור חם, וממני יוצא ריח של לחם טרי. מי אני?','באים אליי בבוקר לקנות חלות, לחמניות ועוגיות. מי אני?'],'אצלי קמים עוד לפני השמש, כדי שהבצק יספיק לתפוח. מי אני?','חפשו שלט עם לחם.',[135,400],[320,400],
+'<path d="M-70 0v-84H70V0Z" fill="#ffb3c4"/><path d="M36 0v-84h34V0Z" fill="#ef8ba3"/><path d="M-80-84h160l-12 26H-68Z" fill="#fff"/><path d="M-80-84h32l-2 26h-18ZM-16-84h32l-2 26h-28ZM48-84h32l-12 26H50Z" fill="#e8364f"/><path d="M-54-92q-4-42 54-42t54 42Z" fill="#d98a35"/><path d="m-26-122 10 18M-2-128l8 20M22-124l8 18" stroke="#8a4d12" stroke-width="5" stroke-linecap="round"/><path d="M-52-8v-40h44v40Z" fill="#8fdcf2"/><path d="M14 0v-48h32V0Z" fill="#7b3a1c"/>'],
+tent:['האוהל',['ישנים בי בטיול, ויש לי רוכסן במקום דלת. מי אני?','אני בית קטן מבד. אפשר לקפל אותי ולשים בתיק. מי אני?'],'יש לי עמודים, אבל אני לא ספר. כשנגמר הטיול מקפלים אותי. מי אני?','חפשו משהו ליד מדורה.',[385,395],[170,585],
+'<path d="M-76 0 0-104 76 0Z" fill="#ff8a1f"/><path d="M0-104 76 0H26Z" fill="#d9660a"/><path d="M-24 0 0-84 24 0Z" fill="#4a2410"/><path d="M0-84 24 0H4Z" fill="#ffd08a"/><path d="m86 0 26-10M86-10l26 10" stroke="#7b4a21" stroke-width="8" stroke-linecap="round"/><path d="M99-10c-18-12-4-24-2-38 14 10 22 26 2 38Z" fill="#ff4261"/><path d="M99-10c-8-8-2-12 0-20 8 8 8 14 0 20Z" fill="#ffd84d"/>'],
+lake:['האגם',['אני מלא מים, וברווזים שטים בי. מי אני?','דגים גרים בתוכי, ואפשר לראות בי את השמיים כמו במראה. מי אני?'],'אם תזרקו אליי אבן, אעשה לכם עיגולים. מי אני?','חפשו ברווז צהוב.',[625,400],[455,585],
+'<ellipse cy="-36" rx="112" ry="44" fill="#d9b25f"/><ellipse cy="-38" rx="102" ry="36" fill="#35b9e6"/><ellipse cx="-18" cy="-48" rx="62" ry="13" fill="#8fe0fa"/><path d="M8-46q-4 26 32 24 26-2 24-26l-16 8q-14 2-16-8Z" fill="#ffd21f"/><circle cx="20" cy="-58" r="16" fill="#ffd21f"/><path d="M6-60-10-54 6-50Z" fill="#ff7a1a"/><circle cx="16" cy="-62" r="3" fill="#2b1a4a"/><path d="M76-30v-46M88-28v-38" stroke="#2f8f3a" stroke-width="5"/><path d="M76-76v-18M88-66v-16" stroke="#7b4a21" stroke-width="10" stroke-linecap="round"/>'],
+barn:['החווה',['פה גרות הפרה והתרנגולת, ושומעים מוּ וקוקוריקו. מה המקום?','מפה מגיעים החלב והביצים. מה המקום?'],'השעון המעורר פה לובש נוצות, ומצלצל בלי סוללות. מה המקום?','חפשו פרה.',[865,400],[518,400],
+'<path d="M-64 0v-70l22-42h60l22 42V0Z" fill="#d8342f"/><path d="M-64-70l22-42h60l22 42" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M-36 0v-50h48V0Z" fill="#8d1b1b" stroke="#fff" stroke-width="5"/><path d="m-36-50 48 50M12-50-36 0" stroke="#fff" stroke-width="5"/><path d="M-22-94h20v18h-20Z" fill="#4a1212"/><path d="M46-12v-30q0-10 12-10h28q14 0 14 14v26" fill="#fff"/><path d="M50-18V0M62-18V0M84-18V0M95-18V0" stroke="#fff" stroke-width="8"/><path d="M60-50q18 0 16 16-16 4-16-16ZM86-32q14-2 14 12-12 2-14-12Z" fill="#2b1a4a"/><rect x="32" y="-64" width="28" height="30" rx="10" fill="#fff"/><rect x="28" y="-46" width="26" height="15" rx="7" fill="#ffb3c4"/><circle cx="41" cy="-54" r="3" fill="#2b1a4a"/>'],
+light:['המגדלור',['אני גבוה ועומד ליד הים. בלילה אני מאיר לספינות את הדרך. מי אני?','יש לי אור חזק למעלה, והמלחים שמחים לראות אותי. מי אני?'],'יש לי עין אחת ענקית, והיא פקוחה דווקא בלילה. מי אני?','חפשו פסים אדומים ליד הים.',[235,595],[145,815],
+'<path d="M-80 4q10-34 48-30 34-18 60 2 40 0 48 28Z" fill="#8d7f78"/><path d="m16-122 130-26v52Z" fill="#fff6b0" opacity=".85"/><path d="M-30-16-18-108h36l12 92Z" fill="#fff"/><path d="m-27-38 3-24h48l3 24ZM-21-84l3-24h36l3 24Z" fill="#e8364f"/><path d="M4-108h14l12 92H8Z" fill="#2b1a4a" opacity=".15"/><path d="M-26-108h52v-6h-52Z" fill="#2b1a4a"/><path d="M-16-114h32v-24h-32Z" fill="#ffe45c"/><path d="M-22-138 0-162l22 24Z" fill="#e8364f"/>'],
+ship:['הספינה',['יש לי מפרשים ועוגן, ואני שטה על הגלים. מי אני?','אני נמצאת בים, אבל אני לא דג. קפטן נוהג בי. מי אני?'],'אני משאירה אחריי שביל, אבל אף אחד לא יכול ללכת עליו. מי אני?','חפשו מפרש לבן.',[690,600],[450,825],
+'<path d="M-3-40v-124h8v124Z" fill="#7b4a21"/><path d="M8-156q70 34 62 104H8Z" fill="#fff"/><path d="M-6-140q-50 40-54 88h54Z" fill="#ffe9c2"/><path d="m1-164-34-10 34-12Z" fill="#ff4261"/><path d="M-92-46H92L64 0H-64Z" fill="#9a5525"/><path d="M-84-32h168l-8 12H-76Z" fill="#ffd21f"/><g fill="#2b1a4a"><circle cx="-40" cy="-10" r="5"/><circle cx="0" cy="-10" r="5"/><circle cx="40" cy="-10" r="5"/></g><path d="M-104 2q13-14 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0v14h-208Z" fill="#17a5c8"/>']};
+const O=[['👑','כתר','מלכים ומלכות שמים אותי על הראש. מי אני?'],['🔑','מפתח','יש לי שיניים, אבל אני לא נושך. אני פותח דלתות. מי אני?'],['⏰','שעון מעורר','אני מתקתק, ובבוקר אני מעיר אתכם. מי אני?'],['🧭','מצפן','יש לי מחט, אבל אני לא תופר. אני מראה איפה הצפון. מי אני?'],['🔭','טלסקופ','מסתכלים דרכי בלילה, והכוכבים נראים קרובים. מי אני?'],['🥁','תוף','דופקים עליי עם מקלות, ואני עושה בום בום. מי אני?'],['⚽','כדור','אני עגול, ובועטים בי לתוך השער. מי אני?'],['📖','ספר','יש לי הרבה דפים, ובתוכי מתחבא סיפור. מי אני?'],['☂️','מטרייה','כשיורד גשם פותחים אותי. מי אני?'],['💎','יהלום','אני אבן יקרה ונוצצת. מי אני?'],['🔦','פנס','מדליקים אותי כשחשוך. אני לא שמש ולא נר. מי אני?'],['🎈','בלון','מנפחים אותי, קושרים לי חוט, ואני אוהב לרחף. מי אני?']];
+/* champion level: trickier riddles, three hearts, two hints */
+const HP={castle:'מחול הים הורס אותי. מאבן אני נשארת מאות שנים. מי אני?',cave:'תגידו לי שלום, ואחזיר לכם שלום, אבל אין לי לשון. מי אני?',mill:'כל היום אני מסתובבת, ואף פעם לא מתרחקת מהמקום. מי אני?',tree:'כל שנה נוספת לי טבעת, אבל אין לי אצבעות. מי אני?',bakery:'אליי נכנס משהו לבן ורך, וממני יוצא משהו חום ופריך. מי אני?',tent:'יש לי קירות, אבל אין בי לבנים. ביום אני בתיק, ובלילה אני בית. מי אני?',lake:'אני רטוב גם בקיץ. הים הוא הדוד הגדול והמלוח שלי. מי אני?',barn:'פה מתחילים הגבינה, החביתה והשוקו שלכם. מה המקום?',light:'אני אף פעם לא זז, אבל בלעדיי ספינות הולכות לאיבוד. מי אני?',ship:'אני שוקלת המון, ובכל זאת אני לא שוקעת. מי אני?'};
+const HO={'כתר':'אני יושב על ראש אחד, וכולם קדים לפניו. מי אני?','מפתח':'אני קטן, אבל בלעדיי בית גדול נשאר סגור. מי אני?','שעון מעורר':'אני רץ כל היום, אבל לא זז מהמקום. מי אני?','מצפן':'גם אם תסובבו אותי, תמיד אצביע לאותו כיוון. מי אני?','טלסקופ':'אני לוקח אתכם לירח, ואתם נשארים על כדור הארץ. מי אני?','תוף':'ככל שמרביצים לי חזק יותר, אני שר חזק יותר. מי אני?','כדור':'כולם רודפים אחריי, וכשמגיעים אליי בועטים בי. מי אני?','ספר':'אני מספר סיפורים, אבל אין לי קול. מי אני?','מטרייה':'כשאני נרטבת, אתם נשארים יבשים. מי אני?','יהלום':'אני קשה יותר מאבן, ובכל זאת שמים אותי על טבעת. מי אני?','פנס':'החושך בורח ממני, אבל בלי סוללה גם אני חשוך. מי אני?','בלון':'אני מלא באוויר, ומפחד מסיכות. מי אני?'};
+const LEN=[3,5,7,8],CH=[3,4,6,9];let lives=3,hints=2;
+let S={lv:0,snd:true,got:[]};
+try{const o=JSON.parse(localStorage.getItem('otzar')||'{}');if([0,1,2,3].includes(o.lv))S.lv=o.lv;if(o.snd===false)S.snd=false;if(Array.isArray(o.got))S.got=o.got.filter(x=>O.some(t=>t[1]===x))}catch(e){}
+const save=()=>{try{localStorage.setItem('otzar',JSON.stringify(S))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let path=[],qs=[],at=0,miss=0,busy=false,prize=null,opts=[],game=0,tall=null,kid=[0,0],auto=false,now='',ac,tts=null;
+
+/* ---- sound and reading aloud ---- */
+function tone(fs,d=.13){if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}}
+if(window.claude&&claude.use)claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+const heb=()=>window.speechSynthesis?speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang)):null;heb();
+function hush(){try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function device(t){const v=heb();if(!v)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u);return true}
+async function read(t,asked){
+ if(!S.snd&&!asked)return;
+ if(tts){try{await tts.speak(t,{language:'he',rate:.9});return}catch(e){if(['viewer_stopped','replaced','interrupted','aborted'].includes(e&&e.code)||now!==t)return}}
+ if(!device(t)&&asked)note('אין כאן קול בעברית. בקשו ממישהו לקרוא איתכם.',0);
+}
+const note=(t,good)=>{$('msg').textContent=t;$('msg').className=good?'good':''};
+
+/* ---- map ---- */
+const pos=k=>P[k][tall?5:4];
+function drawMap(){
+ const W=tall?640:1000,H=tall?860:630,s=tall?655:455;
+ const w=(y,a)=>{let d=`M0 ${y}`;for(let x=0;x<W;x+=W/8)d+=`q${W/32}-${a} ${W/16} 0t${W/16} 0`;return d+`V${H}H0Z`};
+ const tufts=Array.from({length:tall?26:34},(_,i)=>{const x=(i*197+60)%W,y=30+(i*131)%(s-70);return`M${x} ${y}q-5-10-9-13M${x} ${y}v-17M${x} ${y}q5-10 9-13`}).join('');
+ $('map').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ $('map').innerHTML=`<rect width="${W}" height="${H}" fill="#9bd853"/><path d="M0 0H${W}V70Q${W*.7} 130 ${W*.45} 60T0 110Z" fill="#b4e66d"/><path d="M0 ${s*.62}Q${W*.3} ${s*.5} ${W*.6} ${s*.66}T${W} ${s*.6}V${s}H0Z" fill="#84c640"/><path d="${tufts}" stroke="#5da529" stroke-width="4" stroke-linecap="round" fill="none"/>
+ <path d="${w(s,26)}" fill="#ffe08a"/><path d="${w(s+34,26)}" fill="#bff1f5"/><path d="${w(s+46,26)}" fill="#17a5c8"/><path d="${w(s+112,20)}" fill="#1193b5"/>
+ <polyline id="trail"/>`+Object.keys(P).sort((a,b)=>pos(a)[1]-pos(b)[1]).map(k=>{const[x,y]=pos(k);return`<g class="place" id="p-${k}" data-k="${k}" tabindex="0" role="button" aria-label="${P[k][0]}" transform="translate(${x} ${y})"><rect x="-92" y="-150" width="184" height="160" fill="transparent"/><ellipse rx="92" ry="13" fill="#2b1a4a" opacity="${k==='ship'||k==='lake'?0:.18}"/><g class="s">${P[k][6]}</g><ellipse class="ring" cy="-76" rx="112" ry="92"/><text class="lab" y="30"></text></g>`}).join('')+
+ `<g id="kid"><g class="b"><path d="M-13 0v-22M11 0v-22" stroke="#24508f" stroke-width="13" stroke-linecap="round"/><path d="M-24-22q-2-40 22-40t24 40Z" fill="#ff4261"/><path d="M-24-28q-14 4-16-12M22-28q14 4 16-12" stroke="#f3b98a" stroke-width="10" stroke-linecap="round" fill="none"/><circle cy="-80" r="24" fill="#f3b98a"/><path d="M-40-90q40-16 80 0-4 8-40 8t-40-8Z" fill="#c98b3c"/><path d="M-22-92q0-32 22-32t22 32Z" fill="#e0a550"/><path d="M-22-96q22-8 44 0v6q-22-8-44 0Z" fill="#2b1a4a"/><circle cx="-8" cy="-76" r="3.500" fill="#2b1a4a"/><circle cx="9" cy="-76" r="3.500" fill="#2b1a4a"/><path d="M-8-67q8 8 16 0" stroke="#2b1a4a" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>`;
+ place();
+}
+const spot=k=>{const[x,y]=pos(k);return k==='ship'?[x-125,y+6]:[x-(x<160?-92:88),y+12]};
+const home=()=>tall?[320,690]:[460,500];
+function place(){ // everything that depends on progress
+ const pts=[home(),...path.slice(0,at).map(spot)],k=$('kid');
+ $('trail').setAttribute('points',pts.map(p=>p.join()).join(' '));kid=pts[pts.length-1];
+ k.style.transform=`translate(${kid[0]}px,${kid[1]}px)`;
+ Object.keys(P).forEach(n=>{$('p-'+n).querySelector('.lab').textContent=path.slice(0,at).includes(n)?P[n][0]:''});
+}
+function shape(){const r=$('stage').getBoundingClientRect(),t=r.height>r.width*.95;if(t!==tall){tall=t;drawMap()}}
+
+/* ---- the hunt ---- */
+function start(){
+ game++;busy=false;hush();$('end').hidden=true;document.querySelectorAll('.bit').forEach(b=>b.remove());
+ const last=path[0];do path=mix(Object.keys(P)).slice(0,LEN[S.lv]);while(path[0]===last);
+ lives=3;hints=2;qs=path.map(k=>S.lv===3?HP[k]:S.lv===2?P[k][2]:P[k][1][Math.random()*2|0]);at=0;
+ const fresh=O.filter(o=>!S.got.includes(o[1]));prize=mix(fresh.length?fresh:O)[0];opts=mix([prize,...mix(O.filter(o=>o!==prize)).slice(0,CH[S.lv]-1)]);
+ document.querySelectorAll('.lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.lv));$('snd').setAttribute('aria-pressed',S.snd);
+ place();ask();
+}
+function ask(){
+ miss=0;document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+ now=$('q').textContent=qs[at];$('hint').disabled=S.lv===3&&!hints;$('hint').textContent='💡 רמז'+(S.lv===3?' ('+hints+')':'');
+ $('steps').innerHTML=path.map((_,i)=>`<i class="${i<at?'ok':i===at?'now':''}"></i>`).join('')+'<svg viewBox="0 0 40 32"><path d="M3 14Q4 2 20 2t17 12Z" fill="#c8741f"/><path d="M3 14h34v16H3Z" fill="#9a5525"/><path d="M15 11h10v10H15Z" fill="#ffd21f"/></svg>'+(S.lv===3?'<span id="lives"></span>':'');hearts();
+ note(at?'יופי! זאת החידה הבאה.':'חשבתי על חפץ סודי! פתרו חידות כדי להגיע אליו.',1);
+ if(auto)read(now);
+}
+const later=(f,ms)=>{const g=game;setTimeout(()=>{if(g===game)f()},ms)};
+function hearts(){const e=$('lives');if(e)e.innerHTML=[1,2,3].map(i=>`<svg class="${i>lives?'off':''}" viewBox="0 0 24 24"><path d="M12 21C2 14 1 9 3 6c3-4 7-2 9 1 2-3 6-5 9-1 2 3 1 8-9 15Z" fill="#ff4261"/></svg>`).join('')}
+// champion level: no hearts left means walking one place back
+function back(){busy=true;lives=3;at=Math.max(0,at-1);place();$('kid').classList.add('walk');tone([330,262,196],.2);later(()=>{$('kid').classList.remove('walk');busy=false;ask();note(at?'נגמרו הלבבות! חזרנו מקום אחד אחורה.':'נגמרו הלבבות! מנסים שוב מההתחלה.',0)},1200)}
+function go(k){
+ if(busy||!$('end').hidden)return;const el=$('p-'+k);
+ if(path.slice(0,at).includes(k)){note('ב'+P[k][0].replace(/^ה/,'')+' כבר היינו. לאן הולכים עכשיו?',0);tone([300]);return}
+ if(k!==path[at]){miss++;el.classList.remove('no');el.getBoundingClientRect();el.classList.add('no');tone([260,220]);
+  note(`${is(k)} ${P[k][0]}. כאן זה לא מתאים לחידה, נסו שוב!`,0);if(S.lv===3){lives--;hearts();if(!lives)back()}else if(miss===2)hint();return}
+ busy=true;hush();document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+ at++;place();$('kid').classList.add('walk');tone([392,440,392,440,392,440],.16);note('הולכים לשם...',1);
+ later(()=>{$('kid').classList.remove('walk');tone([523,659,784]);note(`נכון! ${is(k)} ${P[k][0]}.`,1);
+  later(()=>{busy=false;if(at<path.length)ask();else final()},1100)},1000);
+}
+const is=k=>['tree','lake','tent','light'].includes(k)?'זה':'זאת';
+function hint(){
+ const k=path[at];if(busy||!k||S.lv===3&&!hints)return;if(S.lv===3){hints--;$('hint').textContent='💡 רמז ('+hints+')'}$('hint').disabled=true;note(P[k][3],1);
+ mix([k,...mix(Object.keys(P).filter(x=>x!==k&&!path.slice(0,at).includes(x))).slice(0,2)]).forEach(x=>$('p-'+x).classList.add('hint'));
+ if(auto)read(P[k][3]);
+}
+function final(){
+ now=S.lv===3?HO[prize[1]]:prize[2];$('box').innerHTML=`<h2 id="et">מה החפץ הסודי?</h2><p class="r">${now}</p><p id="fm" aria-live="polite">לחצו על החפץ הנכון</p><div id="things">${opts.map((o,i)=>`<button data-i="${i}" aria-label="${o[1]}">${o[0]}</button>`).join('')}</div><div class="row"><button class="pri" id="say2">🔊 להקריא לי</button></div>`;
+ $('end').hidden=false;$('say2').onclick=()=>{auto=true;read(now,1)};$('say2').focus();tone([523,659,784,1047]);
+ $('things').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[+b.dataset.i];
+  if(o!==prize){tone([260,220]);if(S.lv===3){lives--;if(lives<1){$('end').hidden=true;back();return}}b.classList.add('bad');b.disabled=true;$('fm').textContent=o[1]+'? לא, נסו חפץ אחר!'+(S.lv===3?' נשארו לבבות: '+lives:'');return}
+  win()};
+ if(auto)read('הגעתם! מה החפץ הסודי? '+now);
+}
+function win(){
+ hush();const neu=!S.got.includes(prize[1]);if(neu)S.got.push(prize[1]);save();const all=S.got.length===O.length;
+ $('box').innerHTML=`<h2 id="et">${all&&neu?'אספתם את כל האוצרות!':'מצאתם את החפץ הסודי!'}</h2><div id="big">${prize[0]}</div><p class="r">${prize[1]}</p><p>${S.got.length} מתוך ${O.length} אוצרות על המדף שלכם</p><div id="shelf">${O.map(o=>`<span class="${S.got.includes(o[1])?'':'q'}">${o[0]}</span>`).join('')}</div><div class="row"><button class="pri" id="more">עוד הרפתקה!</button></div>`;
+ $('more').onclick=()=>{tone([520]);start()};$('more').focus();tone([523,659,784,1047,784,1047,1319],.14);
+ for(let i=0;i<40;i++){const b=document.createElement('span');b.className='bit';b.style.cssText=`left:${Math.random()*97}%;background:${['#ff4261','#ffd21f','#17a5c8','#38b24f','#fff'][i%5]};animation-delay:${Math.random()*1.2}s`;document.body.append(b)}
+}
+$('map').addEventListener('click',e=>{const p=e.target.closest('.place');if(p)go(p.dataset.k)});
+$('map').addEventListener('keydown',e=>{const p=e.target.closest('.place');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(p.dataset.k)}});
+document.querySelector('.lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lv=+b.dataset.l;save();tone([520]);start()});
+$('say').onclick=()=>{auto=true;read(now,1)};$('hint').onclick=hint;
+$('snd').onclick=()=>{S.snd=!S.snd;if(!S.snd)hush();save();$('snd').setAttribute('aria-pressed',S.snd);tone([600])};
+shape();start();
+const ro=new ResizeObserver(shape);ro.observe($('stage'));
+}
+</script>
+</body>
+</html>
