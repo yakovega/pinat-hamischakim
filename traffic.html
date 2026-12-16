@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פקק תנועה – פינת המשחקים</title>
+<meta name="description" content="מזיזים מכוניות ומשאיות ומפנים דרך עד שהמכונית האדומה יוצאת. 50 שלבים בחמש רמות, מקל ועד גאון.">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/traffic.html">
+<meta property="og:title" content="פקק תנועה – פינת המשחקים">
+<meta property="og:description" content="מזיזים מכוניות ומשאיות ומפנים דרך עד שהמכונית האדומה יוצאת. 50 שלבים בחמש רמות, מקל ועד גאון.">
+<meta property="og:url" content="https://yakovega.github.io/pinat-hamischakim/traffic.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#17233b;--bg:#22b8a6;--red:#e5232f;--yel:#ffd02e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.35 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Secular One',Rubik,Arial,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:700 17px/1.2 Rubik,Arial,sans-serif;color:inherit;border:0;border-radius:16px;min-height:48px;padding:8px 14px;background:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #0003}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 12px 18px;--w:min(calc(100vw - 24px),620px,max(300px,calc(100dvh - 285px)))}
+header,.bar{width:min(100%,640px);display:flex;align-items:center;gap:8px}
+h1{font-size:clamp(28px,7vw,42px);flex:1;color:#fff}
+#snd{width:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+#snd[aria-pressed=true] .x,#snd[aria-pressed=false] .wv{display:none}
+.bar{justify-content:space-between}
+#lv{font:400 23px/1.1 'Secular One',Rubik,Arial,sans-serif;text-align:center;flex:1}
+#lv small{display:block;font:700 15px/1.3 Rubik,Arial,sans-serif}
+#board{width:var(--w);height:var(--w);touch-action:none;display:block;overflow:visible}
+.car{cursor:grab;outline:none}.car:active{cursor:grabbing}
+.car .m *{pointer-events:none}.car .m>.hit{pointer-events:all}
+.car .m{transition:transform .16s}.car.drag .m{transition:none}
+.car:focus-visible .sel,.car.hint .sel{opacity:1}
+.sel{opacity:0;fill:none;stroke:#fff;stroke-width:5}
+.car.hint .sel{stroke:var(--yel);stroke-width:7;animation:bl .5s infinite alternate}
+@keyframes bl{to{opacity:.3}}
+#board.out .red .m{transition:transform .9s ease-in}
+#msg{min-height:1.4em;font-weight:700;text-align:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pri{background:var(--red);color:#fff}
+.ov{position:fixed;inset:0;background:#17233bd9;display:grid;place-items:center;padding:12px;overflow:auto;z-index:3}
+.box{background:#fff;border-radius:28px;padding:18px;width:min(520px,100%);text-align:center;display:grid;gap:12px}
+.box h2{font-size:36px}
+.stars svg{width:68px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tabs button{padding:6px 0;font-size:16px;box-shadow:none;background:#e6eef0}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#grid button{background:var(--yel);padding:8px 2px;font-size:24px;display:grid;gap:2px;justify-items:center}
+#grid button.now{outline:4px solid var(--red)}
+#grid i{display:flex}#grid i svg{width:15px}
+.bit{position:fixed;top:-24px;width:13px;height:20px;border-radius:4px;animation:fall 2.6s linear both;pointer-events:none;z-index:4}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+</style>
+<div id="app">
+<header><a href="index.html" aria-label="דף הבית" style="background:#fff;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:22px;text-decoration:none;flex:none;box-shadow:0 4px 0 #0003">🏠</a><h1>פקק תנועה</h1><button id="menu">כל השלבים</button><button id="snd" aria-label="צלילים" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v6h4l5 4V5L7 9Z" fill="currentColor" stroke-linejoin="round"/><path class="wv" d="M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button></header>
+<div class="bar"><button id="prev" aria-label="השלב הקודם">הקודם</button><div id="lv" aria-live="polite"></div><button id="next" aria-label="השלב הבא">הבא</button></div>
+<svg id="board" viewBox="0 0 660 660" role="group" aria-label="החניון"></svg>
+<div id="msg" aria-live="polite"></div>
+<div class="btns"><button id="undo">↩ לבטל</button><button id="again">מהתחלה</button><button id="hint" style="background:var(--yel)">💡 רמז</button></div>
+</div>
+<div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="כל השלבים" hidden><div class="box"><h2>בחרו שלב</h2><div class="tabs" id="tabs"></div><div id="grid"></div><button id="close">חזרה למשחק</button></div></div>
+<div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div class="box"><div class="stars" id="ws"></div><h2 id="wt"></h2><p id="wp" style="margin:0"></p><button class="pri" id="go"></button><button id="re">לשחק שוב בשלב הזה</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+// each car: h/v, length, its fixed row or column, its position. The first one is the red car. m = fewest moves
+const L=[{"m":2,"c":"h220h313v200v232"},{"m":2,"c":"h220v231v313h204"},{"m":3,"c":"h220h204v241v251"},{"m":3,"c":"h220h254h244h214v242"},{"m":4,"c":"h220v342v252v210h214v222"},{"m":4,"c":"h220v303v231v222v251h333"},{"m":5,"c":"h220h353h201v340v200v214v224"},{"m":5,"c":"h220v214h353v241v350h234"},{"m":6,"c":"h220h233v222h243h252v330"},{"m":6,"c":"h220h212h343h230v252v222h214h204h241"},{"m":7,"c":"h223v333v350h254v204v224"},{"m":7,"c":"h222v240v202v252h353h343v224v242"},{"m":8,"c":"h220v252h240v321v244h233h251h242"},{"m":8,"c":"h220h234v203h331h302h310h353v350v241"},{"m":9,"c":"h222h211v243h201v351v300h204h250v230v323h254v241"},{"m":9,"c":"h223v212h201h211v222h250v244v254v230v224v252h214"},{"m":10,"c":"h221h342h210v330v241h200v202v204v251v253h233"},{"m":10,"c":"h221v224h343v242v351h204h330"},{"m":11,"c":"h221v224v340v300v234v232h212v350h254h202v303v210"},{"m":12,"c":"h220v244h214h202h240v242v232h252v252h204v200v322h212"},{"m":13,"c":"h221h204v313v254v201h313h342v220v203v232"},{"m":14,"c":"h222v214v233h244v350h330v204h252h254v341"},{"m":14,"c":"h220v342h202h254v224v253h214h330h204v200"},{"m":15,"c":"h220h234h212v322v241v210v350h302h250h343v203v200"},{"m":16,"c":"h221h242v230v343h330v214v232v254v300v204h252"},{"m":16,"c":"h220v204h230h241v222v350v220v343h251"},{"m":17,"c":"h220h242v330v254h250v244h333v203v213v200h204h201h214"},{"m":18,"c":"h220h254h303v253h340v233h214h252v222h212v200h201v243"},{"m":19,"c":"h220h230h214h202h204v234h251v222h212v254v252v210v204"},{"m":20,"c":"h220v352v232h242h353v220v222v230v241v204v213v243h251"},{"m":21,"c":"h220v341v221v331h243h230v214v204v223h252"},{"m":22,"c":"h220v243h341v204h214v320h253h204v252v254h251v200"},{"m":23,"c":"h220h244h300v252h252h254v221h233v203h203v250h231v231"},{"m":24,"c":"h220h254h331h303v243v251h350h201v221h240v200v234v253"},{"m":25,"c":"h220v241h204h352h242v230v204v243v214v353v320"},{"m":26,"c":"h222h244v252v233v223v204h230h300h252h310v340h254v250"},{"m":28,"c":"h220v340h244v232v200h254v250v234v222h311v252"},{"m":29,"c":"h222h200v223h251h230v252h343v230v250v204v211v341v201"},{"m":30,"c":"h220h340h230v353v240v222h243h201h352v230v200h211h250"},{"m":35,"c":"h220h340v221v233h303h252v251h213h201h250h234v244v200"},{"m":40,"c":"h220h204h214h233h242h250h252h300v203v222v244v252v254v330"},{"m":40,"c":"h222h200h214h232h240h250h253v212v224v230v252v254v301v342"},{"m":41,"c":"h220h213h231h244h251h254h302v200v221v232v234v242v250v252"},{"m":41,"c":"h222h200h231h253v201v211v224v230v233v252v254v303v342"},{"m":42,"c":"h220h202h204h214h233h240h350v200v234v252v254v322"},{"m":44,"c":"h220h202h204h234h311h341h351v200v222v232v244v251v254"},{"m":44,"c":"h223h202h230h244h251h253v210v221v223v233v240v250v252v300"},{"m":44,"c":"h223h202h230h244h251h253v210v221v223v233v240v250v252v300"},{"m":45,"c":"h220h230h244h251h303h311v200v222v232v234v252v341"},{"m":49,"c":"h222h211h230h244h252h254h300v201v214v223v230v340v350"}];
+const T=['קל','בינוני','קשה','אלוף','גאון'],CO=[['#2f7de1','#1c57ab'],['#ffc21f','#d4930a'],['#8a4fd0','#6230a0'],['#3fae49','#27802f'],['#ff8a1f','#cf620a'],['#f27ab0','#c74b85'],['#38c3ea','#1791b5'],['#f4f1e6','#c4bfae'],['#9c6b43','#714825'],['#a4d42f','#76a114'],['#5c6fe0','#3c4bb0'],['#e9a3ff','#b568d1'],['#9fb0bf','#6f8292']];
+let S={at:0,best:{},snd:true};
+try{const o=JSON.parse(localStorage.getItem('pkak')||'{}');if(o.at>=0&&o.at<L.length)S.at=o.at|0;if(o.best&&typeof o.best==='object')for(const k in o.best)if(L[k]&&o.best[k]>0)S.best[k]=+o.best[k];if(o.snd===false)S.snd=false}catch(e){}
+const save=()=>{try{localStorage.setItem('pkak',JSON.stringify(S))}catch(e){}};
+const star=c=>`<svg viewBox="0 0 24 24"><path d="m12 2 3 6.600 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.200l1.400-7L2 9.400l7-.8Z" fill="${c}" stroke="${c}" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
+const rate=(i,n)=>!n?0:n<=L[i].m?3:n<=L[i].m*1.5+1?2:1;
+let cars=[],pos=[],hist=[],busy=false,drag=null,run=0,ac,help=false;
+function tone(fs,d=.1,v=.15){if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}}
+
+/* ---- drawing: every car is drawn facing right, then turned ---- */
+const X=i=>30+i*100;
+function car(c,i){
+ const w=c.l*100,red=i===0,[a,b]=red?['#ee2533','#ad0f1c']:CO[(i-1)%CO.length],t=c.l===3,k=12,W=w-2*k,H=76;
+ const wheel=x=>`<rect x="${x}" y="6" width="24" height="88" rx="7" fill="#151a26"/>`;
+ const body=t?`<rect x="${k}" y="16" width="${W-74}" height="68" rx="9" fill="${a}"/><path d="M${k} 60h${W-74}v15q0 9-9 9H${k+9}q-9 0-9-9Z" fill="${b}"/><path d="M${k+38} 18v64M${k+76} 18v64M${k+114} 18v64" stroke="${b}" stroke-width="4"/><rect x="${w-k-70}" y="13" width="70" height="74" rx="20" fill="${a}"/><path d="M${w-k-70} 62h70v5q0 20-20 20h-50Z" fill="${b}"/><path d="M${w-k-40} 22q18 28 0 56l-13-5V27Z" fill="#bfeaf7"/>`
+ :`<rect x="${k}" y="12" width="${W}" height="${H}" rx="28" fill="${a}"/><path d="M${k} 60h${W}q0 28-28 28H${k+28}q-28 0-28-28Z" fill="${b}"/><rect x="${k+38}" y="22" width="82" height="56" rx="16" fill="#bfeaf7"/><rect x="${k+54}" y="20" width="46" height="60" rx="10" fill="${a}"/>${red?`<path d="m${k+77} 33 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#fff"/>`:`<path d="M${k+60} 40h34M${k+60} 60h34" stroke="${b}" stroke-width="5" stroke-linecap="round"/>`}`;
+ const g=wheel(k+20)+wheel(w-k-46)+body+`<path d="M${w-k-9} 25q7 4 7 13M${w-k-9} 75q7-4 7-13" stroke="#fff3a3" stroke-width="8" stroke-linecap="round" fill="none"/><rect class="sel" x="5" y="5" width="${w-10}" height="90" rx="24"/>`;
+ return `<g class="car${red?' red':''}" data-i="${i}" tabindex="0" role="button" aria-label="${red?'המכונית האדומה':t?'משאית':'מכונית'}"><g class="m"><rect class="hit" x="4" y="4" width="${c.h?w-8:92}" height="${c.h?92:w-8}" fill="transparent"/><g ${c.h?'':`transform="translate(0 ${w}) rotate(-90)"`}><rect x="${k-3}" y="17" width="${W+2}" height="78" rx="24" fill="#000" opacity=".22"/>${g}</g></g></g>`;
+}
+const at=i=>cars[i].h?[X(pos[i]),X(cars[i].f)]:[X(cars[i].f),X(pos[i])];
+function put(i,off=0){const[x,y]=at(i),c=cars[i];$('board').querySelectorAll('.car')[i].firstChild.style.transform=`translate(${x+(c.h?off:0)}px,${y+(c.h?0:off)}px)`}
+function draw(){
+ let g='';for(let r=0;r<6;r++)for(let k=0;k<6;k++)g+=`<rect x="${X(k)+5}" y="${X(r)+5}" width="90" height="90" rx="10" fill="#4d5468"/>`;
+ $('board').innerHTML=`<rect x="4" y="8" width="652" height="652" rx="34" fill="#000" opacity=".2"/><rect width="660" height="652" rx="34" fill="#f5efe0"/><rect x="22" y="22" width="616" height="616" rx="16" fill="#3a4052"/>${g}<path d="M636 232h40v96h-40Z" fill="#4d5468"/><path d="M638 228h22M638 332h22" stroke="var(--yel)" stroke-width="9"/><path d="M556 280h52m-18-18 20 18-20 18" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`+cars.map(car).join('');
+ cars.forEach((_,i)=>put(i));
+}
+
+/* ---- rules ---- */
+function grid(p){const g=Array(36).fill(-1);cars.forEach((c,i)=>{for(let k=0;k<c.l;k++)g[c.h?c.f*6+p[i]+k:(p[i]+k)*6+c.f]=i});return g}
+function range(i,p=pos){const g=grid(p),c=cars[i],cell=q=>c.h?g[c.f*6+q]:g[q*6+c.f];let a=p[i],b=p[i];while(a>0&&cell(a-1)<0)a--;while(b+c.l<6&&cell(b+c.l)<0)b++;return[a,b]}
+function hud(){
+ const t=S.at/10|0,b=S.best[S.at];
+ $('lv').innerHTML=`שלב ${S.at%10+1} · ${T[t]}<small>מהלכים: ${hist.length}${b?' · השיא שלכם: '+b:''}</small>`;
+ $('undo').disabled=$('again').disabled=!hist.length;$('prev').disabled=S.at===0;$('next').disabled=S.at===L.length-1;
+}
+const note=t=>{$('msg').textContent=t};
+function load(i){
+ run++;S.at=i;save();busy=false;drag=null;hist=[];help=false;
+ cars=L[i].c.match(/..../g).map(s=>({h:s[0]==='h',l:+s[1],f:+s[2],p:+s[3]}));pos=cars.map(c=>c.p);
+ $('board').classList.remove('out');$('win').hidden=$('lev').hidden=true;draw();hud();
+ note(i===0?'גררו את המכוניות ופנו דרך לאדומה!':'');
+}
+// sliding the same car again continues the same move
+function move(i,to){
+ const from=pos[i];if(to===from)return;pos[i]=to;const h=hist[hist.length-1];
+ if(h&&h.i===i){h.to=to;if(h.from===to)hist.pop()}else hist.push({i,from,to});
+ document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));put(i);hud();note('');tone([cars[i].l===3?150:210],.09);
+ if(i===0&&to===4)win();
+}
+function win(){
+ busy=true;const me=run,n=hist.length,i=S.at,s=help?Math.min(2,rate(i,n)):rate(i,n);
+ if(!S.best[i]||n<S.best[i])if(!help)S.best[i]=n;else S.best[i]=S.best[i]||Math.max(n,L[i].m+1);save();
+ $('board').classList.add('out');$('board').getBoundingClientRect();put(0,420);tone([262,330,392,523],.12);
+ setTimeout(()=>{if(me!==run)return;
+  $('ws').innerHTML=[1,2,3].map(k=>star(k<=s?'#ffc21f':'#dde3e6')).join('');
+  $('wt').textContent=s===3?'מושלם!':'יצאנו מהפקק!';$('wp').textContent=`עשיתם ${n} מהלכים. `+(s===3?'אי אפשר בפחות!':help?'נסו בלי רמזים כדי לקבל 3 כוכבים.':`אפשר גם ב־${L[i].m}.`);
+  const last=i===L.length-1;$('go').textContent=last?'לכל השלבים':'לשלב הבא';$('go').onclick=()=>last?levels(T.length-1):load(i+1);$('win').hidden=false;$('go').focus();tone([523,659,784,1047],.13);
+  for(let k=0;k<34;k++){const b=document.createElement('span');b.className='bit';b.style.cssText=`left:${Math.random()*97}%;background:${['#e5232f','#ffd02e','#2f7de1','#3fae49','#fff'][k%5]};animation-delay:${Math.random()}s`;document.body.append(b);setTimeout(()=>b.remove(),3800)}
+ },950);
+}
+/* shortest way out from here: breadth-first search, returns the first move */
+function solve(){
+ const key=p=>p.join(''),q=[pos.slice()],from=new Map([[key(pos),null]]);
+ for(let n=0;n<q.length;n++){const p=q[n];
+  if(p[0]===4){let k=key(p),v;while((v=from.get(k))&&v[0]!==key(pos))k=v[0];return v&&{i:v[1],to:v[2]}}
+  for(let i=0;i<cars.length;i++){const[a,b]=range(i,p);for(let t=a;t<=b;t++)if(t!==p[i]){const x=p.slice();x[i]=t;const k=key(x);if(!from.has(k)){from.set(k,[key(p),i,t]);q.push(x)}}}}
+}
+function hint(){
+ if(busy)return;const m=solve();if(!m)return;help=true;const c=cars[m.i],d=m.to>pos[m.i];
+ document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));document.querySelectorAll('.car')[m.i].classList.add('hint');
+ note(`הזיזו את ${m.i===0?'המכונית האדומה':c.l===3?'המשאית המהבהבת':'המכונית המהבהבת'} ${c.h?(d?'ימינה':'שמאלה'):(d?'למטה':'למעלה')}`);tone([660,880]);
+}
+
+/* ---- dragging, and arrow keys on a focused car ---- */
+const B=$('board');
+B.addEventListener('pointerdown',e=>{const g=e.target.closest('.car');if(drag)letGo();if(!g||busy)return;e.preventDefault();const i=+g.dataset.i;
+ drag={i,g,id:e.pointerId,x:e.clientX,y:e.clientY,r:range(i),k:660/B.getBoundingClientRect().width,o:0};g.classList.add('drag');try{B.setPointerCapture(e.pointerId)}catch(x){}});
+B.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){letGo();return}const c=cars[drag.i],d=(c.h?e.clientX-drag.x:e.clientY-drag.y)*drag.k;
+ drag.o=Math.max((drag.r[0]-pos[drag.i])*100,Math.min((drag.r[1]-pos[drag.i])*100,d));put(drag.i,drag.o)});
+function letGo(){if(!drag)return;const{i,g,o}=drag;drag=null;g.classList.remove('drag');g.getBoundingClientRect();const to=pos[i]+Math.round(o/100);if(to===pos[i])put(i);else move(i,to)}
+const drop=e=>{if(drag&&e.pointerId===drag.id)letGo()};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);B.addEventListener('lostpointercapture',drop);addEventListener('blur',letGo);
+B.addEventListener('keydown',e=>{const g=e.target.closest('.car');if(!g||busy)return;const i=+g.dataset.i,c=cars[i],d=(c.h?{ArrowRight:1,ArrowLeft:-1}:{ArrowDown:1,ArrowUp:-1})[e.key];if(!d)return;e.preventDefault();const r=range(i),t=pos[i]+d;if(t>=r[0]&&t<=r[1])move(i,t)});
+
+/* ---- buttons ---- */
+let tab=0;
+function levels(t){tab=t;$('win').hidden=true;$('lev').hidden=false;
+ $('tabs').innerHTML=T.map((n,i)=>`<button data-t="${i}" aria-pressed="${i===t}">${n}</button>`).join('');
+ $('grid').innerHTML=Array.from({length:10},(_,k)=>{const i=t*10+k,s=rate(i,S.best[i]);return`<button data-l="${i}" class="${i===S.at?'now':''}" aria-label="שלב ${k+1}, ${s} כוכבים">${k+1}<i>${[1,2,3].map(x=>star(x<=s?'#e5232f':'#e0ac10')).join('')}</i></button>`}).join('')}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)levels(+b.dataset.t)};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b){tone([520]);load(+b.dataset.l)}};
+$('menu').onclick=()=>{if(!busy)levels(S.at/10|0)};$('close').onclick=()=>{if(busy)load(S.at);else $('lev').hidden=true};
+$('prev').onclick=()=>{if(S.at)load(S.at-1)};$('next').onclick=()=>{if(S.at<L.length-1)load(S.at+1)};
+$('again').onclick=$('re').onclick=()=>load(S.at);$('hint').onclick=hint;
+$('undo').onclick=()=>{const h=hist.pop();if(busy||!h)return;pos[h.i]=h.from;put(h.i);hud();note('');tone([300])};
+$('snd').setAttribute('aria-pressed',S.snd);$('snd').onclick=()=>{S.snd=!S.snd;save();$('snd').setAttribute('aria-pressed',S.snd);tone([600])};
+load(S.at);
+}
+</script>
+</body>
+</html>
