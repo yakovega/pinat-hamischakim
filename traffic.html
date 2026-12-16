@@ -68,8 +68,7 @@ h1{font-size:clamp(28px,7vw,42px);flex:1;color:#fff}
 <svg id="board" viewBox="0 0 660 660" role="group" aria-label="החניון"></svg>
 <div id="msg" aria-live="polite"></div>
 <div class="btns"><button id="undo">↩ לבטל</button><button id="again">מהתחלה</button><button id="hint" style="background:var(--yel)">💡 רמז</button></div>
-<div class="jump"><a id="cool" href="https://claude.ai/artifact/SZMkyKs4gUPoWNRfmp8dh5" style="background:#e5232f" hidden>😎 למשחקים המגניבים</a></div>
-<script>/* arriving from the family's private games page turns on the way back, in this browser only */try{if(new URLSearchParams(location.search).get('cool')==='1')localStorage.setItem('cool-link','1')}catch(e){}</script><script>try{if(localStorage.getItem('cool-link')==='1')document.getElementById('cool').hidden=false}catch(e){}</script>
+<div class="jump"><a id="cool" href="https://claude.ai/artifact/SZMkyKs4gUPoWNRfmp8dh5" style="background:#e5232f">😎 למשחקים המגניבים</a></div>
 </div>
 <div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="כל השלבים" hidden><div class="box"><h2>בחרו שלב</h2><div class="tabs" id="tabs"></div><div id="grid"></div><button id="close">חזרה למשחק</button></div></div>
 <div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div class="box"><div class="stars" id="ws"></div><h2 id="wt"></h2><p id="wp" style="margin:0"></p><button class="pri" id="go"></button><button id="re">לשחק שוב בשלב הזה</button></div></div>
