@@ -45,6 +45,7 @@ h1{font-size:clamp(28px,7vw,42px);flex:1;color:#fff}
 #board.out .red .m{transition:transform .9s ease-in}
 #msg{min-height:1.4em;font-weight:700;text-align:center}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.jump a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #0003}.jump a:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .pri{background:var(--red);color:#fff}
 .ov{position:fixed;inset:0;background:#17233bd9;display:grid;place-items:center;padding:12px;overflow:auto;z-index:3}
 .box{background:#fff;border-radius:28px;padding:18px;width:min(520px,100%);text-align:center;display:grid;gap:12px}
@@ -65,6 +66,7 @@ h1{font-size:clamp(28px,7vw,42px);flex:1;color:#fff}
 <svg id="board" viewBox="0 0 660 660" role="group" aria-label="החניון"></svg>
 <div id="msg" aria-live="polite"></div>
 <div class="btns"><button id="undo">↩ לבטל</button><button id="again">מהתחלה</button><button id="hint" style="background:var(--yel)">💡 רמז</button></div>
+<div class="jump"><a href="index.html">🚀 לכל המשחקים</a></div>
 </div>
 <div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="כל השלבים" hidden><div class="box"><h2>בחרו שלב</h2><div class="tabs" id="tabs"></div><div id="grid"></div><button id="close">חזרה למשחק</button></div></div>
 <div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div class="box"><div class="stars" id="ws"></div><h2 id="wt"></h2><p id="wp" style="margin:0"></p><button class="pri" id="go"></button><button id="re">לשחק שוב בשלב הזה</button></div></div>
