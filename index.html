@@ -784,7 +784,7 @@ canvas{display:block}
 (function(){
   const q=document.getElementById('q'),qx=document.getElementById('qx'),res=document.getElementById('sres'),none=document.getElementById('none');
   const doors=[...document.querySelectorAll('.door')],cats=[...document.querySelectorAll('.cat')];
-  const EXTRA={'robots.html':'רובוטים קרב אסטרטגיה מגדלים קלפים חפיסה מעבדה קלאש','story.html':'סיפור','music.html':'מוזיקה נגינה פסנתר גיטרה שירים תווים הקלטה אקורדים','handai.html':'בינה מלאכותית ai מצלמה יד אצבעות אבן נייר מספריים','drill.html':'חשבון תרגילים כפל חיבור','guess.html':'חשבון מספרים','dots.html':'חשבון','qr.html':'ברקוד קיו אר qr','chess.html':'שחמט שח','checkers.html':'דמקה','connect4.html':'ארבע בשורה','traffic.html':'מכוניות חניון מכונית אדומה חשיבה',
+  const EXTRA={'robots.html':'רובוטים קרב אסטרטגיה מגדלים קלפים חפיסה מעבדה קלאש','story.html':'סיפור','codestats.html':'קוד שורות תווים','music.html':'מוזיקה נגינה פסנתר גיטרה שירים תווים הקלטה אקורדים','handai.html':'בינה מלאכותית ai מצלמה יד אצבעות אבן נייר מספריים','drill.html':'חשבון תרגילים כפל חיבור','guess.html':'חשבון מספרים','dots.html':'חשבון','qr.html':'ברקוד קיו אר qr','chess.html':'שחמט שח','checkers.html':'דמקה','connect4.html':'ארבע בשורה','traffic.html':'מכוניות חניון מכונית אדומה חשיבה',
 'treasure.html':'אוצר חידות מפה הרפתקה','flappy.html':'ציפור','race.html':'מרוץ מכוניות','tanks.html':'טנקים מלחמה','spell.html':'כתיב איות','english.html':'אנגלית english','wheel.html':'גלגל מזל הגרלה','timer.html':'טיימר שעון','certificate.html':'תעודה','comic.html':'ציור קומיקס חוברת','madlibs.html':'סיפור מילים מצחיק','about.html':'אודות מי אני איתן'};
   const norm=t=>t.toLowerCase().replace(/[\u0591-\u05C7"'׳״`.,!?:\-–()]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ').replace(/\s+/g,' ').trim();
   const info=doors.map(d=>{const h=d.querySelector('h2'),t=norm(d.textContent+' '+(EXTRA[d.getAttribute('href')]||''));return {d,title:norm(h?h.textContent:''),text:t,words:t.split(' ')}});
@@ -851,7 +851,7 @@ canvas{display:block}
   if(v)document.querySelectorAll('a.door[href]').forEach(a=>{const h=a.getAttribute('href');if(!/^https?:/.test(h))a.setAttribute('href',h+(h.includes('?')?'&':'?')+'v='+v)});
   go.onclick=async()=>{go.disabled=true;
     const pages=['./','index.html',...new Set([...document.querySelectorAll('a.door[href]')].map(a=>a.getAttribute('href').split('?')[0]))]
-      .concat(['champs.js','chess-online.js','qrcode.js','lame.min.js','sitemap.xml']);
+      .concat(['champs.js','chess-online.js','balls-online.js','qrcode.js','lame.min.js','story.html','ideas.html','codestats.html','sitemap.xml']);
     let n=0;msg.textContent='⏳ מעדכן… 0 / '+pages.length;
     await Promise.all(pages.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}).finally(()=>{n++;msg.textContent='⏳ מעדכן… '+n+' / '+pages.length})));
     try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}

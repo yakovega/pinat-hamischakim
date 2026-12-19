@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>כמה קוד יש בפינת המשחקים?</title>
+<meta name="description" content="כמה שורות קוד וכמה תווים יש בכל משחק בפינת המשחקים – נספר עכשיו, ישר מהקבצים.">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/codestats.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Counts every file of the site live (fetches them and counts), so the numbers are always up to date. */
+:root{--ground:#141C30;--panel:#1F2A44;--paper:#FFF8EC;--ink:#1F2A44;--sun:#FFC94A;--orange:#F28C28;--green:#2BB673;--blue:#3EA6FF;--violet:#8B6CFF;--muted:#5b6478;
+  --display:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;--body:'Rubik',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#22305c,var(--ground) 70%);color:var(--paper);font:17px/1.5 var(--body);min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
+a{color:inherit}
+.top{width:min(900px,100%);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btn{background:var(--sun);color:var(--ink);padding:8px 12px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
+.btn.alt{background:var(--panel);color:var(--paper)}
+h1{font-family:var(--display);color:var(--sun);font-size:clamp(28px,6vw,44px);margin:14px 0 4px;text-align:center;line-height:1.1}
+.sub{color:#C9D2E6;text-align:center;margin:0 0 16px;max-width:640px}
+.wrap{width:min(900px,100%);display:flex;flex-direction:column;gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 20px #0006}
+.card .l{font-size:14px;color:var(--muted);font-weight:600}
+.card b{font:700 clamp(28px,5vw,40px) var(--display);color:var(--orange);font-variant-numeric:tabular-nums;line-height:1.1}
+.card .n{font-size:13px;color:var(--muted)}
+.box{background:var(--paper);color:var(--ink);border-radius:20px;padding:16px clamp(12px,3vw,22px);box-shadow:0 6px 20px #0006}
+.box h2{font-family:var(--display);margin:0 0 8px;font-size:24px;color:var(--ink)}
+.seg{display:flex;gap:4px;background:#e9e1d1;padding:4px;border-radius:12px;flex-wrap:wrap;margin-bottom:10px;width:max-content;max-width:100%}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;font:600 15px var(--body);cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:minmax(110px,30%) 1fr;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border-radius:8px;padding:1px 4px}
+.bar:hover{background:#f1e6d2}
+.bar .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{display:flex;align-items:center;gap:6px;min-width:0}
+.bar .fill{height:18px;border-radius:5px;min-width:3px}
+.bar .v{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid #e3d8c3;text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+th[aria-sort]::after{content:' ▾'}th[aria-sort=ascending]::after{content:' ▴'}
+td.num{font-variant-numeric:tabular-nums;text-align:left}
+td.f{color:var(--muted);direction:ltr;text-align:right;font-size:13px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.status{color:#C9D2E6;text-align:center;margin:0}
+.fun{background:#F28C28}.learn{background:#2BB673}.help{background:#8B6CFF}.hid{background:#9AA7C7}
+.compare{font-size:15px;line-height:1.6}
+.compare b{color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="top"><a class="btn" href="index.html">🏠 דף הבית</a><a class="btn alt" href="story.html">📖 איך נבנה האתר</a></div>
+<h1>💻 כמה קוד יש בפינת המשחקים?</h1>
+<p class="sub">הדף הזה סופר עכשיו, ישר מהקבצים של האתר, כמה <b>שורות</b> וכמה <b>תווים</b> יש בכל משחק. שורה היא כמו שורה במחברת, ותו הוא כל אות, מספר או סימן.</p>
+<p class="status" id="status" aria-live="polite">⏳ סופרים…</p>
+
+<div class="wrap" id="wrap" hidden>
+  <div class="cards">
+    <div class="card"><span class="l">📄 כל שורות הקוד</span><b id="tL">—</b><span class="n">בכל הקבצים ביחד</span></div>
+    <div class="card"><span class="l">🔤 כל התווים</span><b id="tC">—</b><span class="n">אותיות, מספרים וסימנים</span></div>
+    <div class="card"><span class="l">🗂️ כמה קבצים</span><b id="tF">—</b><span class="n" id="tFn">משחקים ודפים</span></div>
+  </div>
+
+  <div class="box" id="chartBox">
+    <h2>📊 כל קובץ, מהגדול לקטן</h2>
+    <div class="seg" role="group" aria-label="מה להראות בגרף"><button type="button" data-m="lines" aria-pressed="true">שורות</button><button type="button" data-m="chars" aria-pressed="false">תווים</button></div>
+    <div class="legend"><span><i class="fun"></i>משחק כיף</span><span><i class="learn"></i>משחק לימודי</span><span><i class="help"></i>דף או קובץ עזר</span><span><i class="hid"></i>לא בדף הבית</span></div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="box">
+    <h2>📋 הטבלה המלאה</h2>
+    <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">לוחצים על כותרת של עמודה כדי למיין.</p>
+    <div class="tw"><table>
+      <thead><tr><th data-k="name">שם</th><th data-k="kind">סוג</th><th data-k="file">קובץ</th><th data-k="lines" aria-sort="descending">שורות</th><th data-k="chars">תווים</th></tr></thead>
+      <tbody id="tb"></tbody>
+      <tfoot><tr><td>סך הכול</td><td></td><td></td><td class="num" id="fL"></td><td class="num" id="fC"></td></tr></tfoot>
+    </table></div>
+  </div>
+
+  <div class="box compare">
+    <h2>🌍 וכמה קוד יש בתוכנות ענקיות?</h2>
+    <p>פינת המשחקים היא כבר הרבה קוד: אם מדפיסים אותה, יוצא ספר של מאות עמודים! אבל יש תוכנות שבנו מאות ואלפי מתכנתים במשך שנים:</p>
+    <ul>
+      <li>🌐 <b>הדפדפן Chrome</b> בנוי מבערך <b>עשרות מיליוני שורות קוד</b>. זה יותר מאלף פעמים פינת המשחקים!</li>
+      <li>🐧 <b>מערכת ההפעלה Linux</b> גם היא בנויה מעשרות מיליוני שורות.</li>
+    </ul>
+    <p>המספרים של התוכנות האלה הם הערכות, והם משתנים כל הזמן. אבל כולן התחילו בדיוק כמו פינת המשחקים: מהשורה הראשונה. 🚀</p>
+  </div>
+</div>
+
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const HELP={'index.html':'דף הבית','story.html':'איך נבנה האתר','ideas.html':'רעיונות לאיתן','codestats.html':'כמה קוד יש (הדף הזה)','champs.js':'טבלאות אלופים (משותף)','chess-online.js':'שחמט ברשת','balls-online.js':'מרוץ הכדורים ברשת'};
+const HIDDEN={'hockey.html':'הוקי אוויר','pong.html':'פונג'};
+const KIND={fun:'משחק כיף',learn:'משחק לימודי',help:'דף או קובץ עזר',hid:'לא בדף הבית'};
+const v=new URLSearchParams(location.search).get('v');
+const get=async u=>{const r=await fetch(u+(v?'?v='+v:''),{cache:'no-cache'});if(!r.ok)throw 0;return r.text()};
+let rows=[];
+try{
+  const idx=await get('index.html'),doc=new DOMParser().parseFromString(idx,'text/html');
+  const list=[];
+  doc.querySelectorAll('section.cat').forEach(sec=>{const k=sec.id==='learn'?'learn':'fun';
+    sec.querySelectorAll('a.door[href]').forEach(a=>{const h=a.getAttribute('href').split('?')[0];if(!/^https?:/.test(h))list.push({file:h,name:(a.querySelector('h2')||{}).textContent||h,kind:k})})});
+  Object.entries(HIDDEN).forEach(([f,n])=>list.push({file:f,name:n,kind:'hid'}));
+  Object.entries(HELP).forEach(([f,n])=>list.push({file:f,name:n,kind:'help'}));
+  const seen=new Set(),todo=list.filter(x=>!seen.has(x.file)&&seen.add(x.file));
+  let done=0;
+  rows=(await Promise.all(todo.map(async x=>{try{const t=x.file==='index.html'?idx:await get(x.file);done++;$('status').textContent='⏳ סופרים… '+done+' / '+todo.length;
+      return {...x,lines:t.split('\n').length-(t.endsWith('\n')?1:0),chars:t.length}}catch(e){done++;return null}}))).filter(Boolean);
+}catch(e){$('status').textContent='😕 לא הצלחתי לספור. בודקים אינטרנט ומרעננים.';return}
+
+const games=rows.filter(r=>r.kind==='fun'||r.kind==='learn').length;
+const tl=rows.reduce((a,r)=>a+r.lines,0),tc=rows.reduce((a,r)=>a+r.chars,0);
+$('tL').textContent=fmt(tl);$('tC').textContent=fmt(tc);$('tF').textContent=fmt(rows.length);$('tFn').textContent=games+' משחקים בדף הבית, ועוד דפים וקבצי עזר';
+$('fL').textContent=fmt(tl);$('fC').textContent=fmt(tc);
+$('status').hidden=true;$('wrap').hidden=false;
+
+let mode='lines';
+function drawBars(){const el=$('bars');el.replaceChildren();const s=rows.slice().sort((a,b)=>b[mode]-a[mode]),max=s[0][mode];
+  s.forEach(r=>{const a=document.createElement('a');a.className='bar';a.href=r.file.endsWith('.html')?r.file:'#';if(!r.file.endsWith('.html'))a.removeAttribute('href');
+    a.title=r.name+' · '+fmt(r.lines)+' שורות · '+fmt(r.chars)+' תווים';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=r.name;
+    const tr=document.createElement('span');tr.className='tr';const f=document.createElement('span');f.className='fill '+r.kind;f.style.width=Math.max(.5,r[mode]/max*82)+'%';
+    const vv=document.createElement('span');vv.className='v';vv.textContent=fmt(r[mode]);tr.append(f,vv);a.append(nm,tr);el.appendChild(a)})}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBars()});
+
+let sortK='lines',asc=false;
+function drawTable(){const tb=$('tb');tb.replaceChildren();
+  rows.slice().sort((a,b)=>{const x=a[sortK],y=b[sortK];const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'he');return asc?c:-c})
+    .forEach(r=>{const tr=tb.insertRow();[[r.name,''],[KIND[r.kind],''],[r.file,'f'],[fmt(r.lines),'num'],[fmt(r.chars),'num']].forEach(([t,c])=>{const td=tr.insertCell();td.textContent=t;if(c)td.className=c})});
+  document.querySelectorAll('th[data-k]').forEach(th=>{if(th.dataset.k===sortK)th.setAttribute('aria-sort',asc?'ascending':'descending');else th.removeAttribute('aria-sort')})}
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{if(sortK===th.dataset.k)asc=!asc;else{sortK=th.dataset.k;asc=sortK==='name'||sortK==='kind'||sortK==='file'}drawTable()});
+drawBars();drawTable();
+})();
+</script>
+</body>
+</html>

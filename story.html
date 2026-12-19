@@ -57,6 +57,7 @@ h1{font-family:var(--display);color:var(--sun);font-size:clamp(30px,6vw,48px);ma
 .nav .b{background:var(--sun);color:var(--ink);font-family:var(--display);font-weight:700;font-size:20px;border-radius:14px;padding:10px 20px;min-height:52px;box-shadow:0 4px 0 #b8861d}
 .nav .b:disabled{opacity:.35;box-shadow:none}
 .nav .g{background:var(--panel);color:var(--paper);box-shadow:none;font-size:16px}
+.nav a.b.code{background:var(--violet,#8B6CFF);color:#fff;text-decoration:none;display:inline-flex;align-items:center;box-shadow:0 4px 0 #5940b8;font-size:17px}
 .dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .dots button{width:14px;height:14px;border-radius:50%;background:#ffffff33;padding:0}
 .dots button[aria-current=true]{background:var(--sun);transform:scale(1.25)}
@@ -74,6 +75,7 @@ h1{font-family:var(--display);color:var(--sun);font-size:clamp(30px,6vw,48px);ma
     <button class="len" type="button" data-len="mid"><span class="e">📘</span><b>בינוני</b><span>5 עמודים</span><i>3 דקות</i></button>
     <button class="len" type="button" data-len="long"><span class="e">📚</span><b>ארוך</b><span>10 עמודים, עם כל הפרטים</span><i>7 דקות</i></button>
   </div>
+  <p style="text-align:center;margin:16px 0 0"><a href="codestats.html" style="color:#FFC94A;font-weight:700">📊 כמה שורות ותווים יש בכל משחק?</a></p>
 </section>
 
 <section class="book" id="book" hidden>
@@ -83,7 +85,7 @@ h1{font-family:var(--display);color:var(--sun);font-size:clamp(30px,6vw,48px);ma
     <div class="dots" id="dots"></div>
     <button class="b" type="button" id="next" aria-label="העמוד הבא">←</button>
   </div>
-  <div class="nav" style="justify-content:center"><button class="b g" type="button" id="again">🔁 לבחור אורך אחר</button></div>
+  <div class="nav" style="justify-content:center;flex-wrap:wrap"><a class="b code" href="codestats.html">📊 כמה שורות ותווים יש בכל משחק?</a><button class="b g" type="button" id="again">🔁 לבחור אורך אחר</button></div>
 </section>
 
 <script>
