@@ -69,12 +69,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
   <div class="overlay" id="ov">
     <div class="card">
       <h2 id="cardT">מרוץ הכדורים</h2>
-      <p id="cardP">לכל שחקן יש מסך וכדור משלו. מגלגלים את הכדור דרך המכשולים, ומי שמגיע ראשון לקו הסיום מנצח! כשנתקעים במכשול, הכדור נזרק קצת אחורה.</p>
+      <p id="cardP">לכל שחקן יש מסך וכדור משלו. מגלגלים את הכדור דרך המכשולים, ומי שמגיע ראשון לקו הסיום מנצח! אי אפשר לעבור דרך מכשול: כשנוגעים בו, הכדור מחליק באלכסון אל הפתח הכי קרוב.</p>
       <div class="how" dir="rtl">
         <div class="b"><b>🔵 שחקן כחול (מסך שמאל)</b><kbd>W</kbd> מהר · <kbd>S</kbd> לאט<br><kbd>A</kbd> שמאלה · <kbd>D</kbd> ימינה</div>
         <div class="r"><b>🔴 שחקן אדום (מסך ימין)</b><kbd>↑</kbd> מהר · <kbd>↓</kbd> לאט<br><kbd>←</kbd> שמאלה · <kbd>→</kbd> ימינה</div>
       </div>
-      <div class="legend"><span>⭐ כוכב = טורבו</span><span>🟥 מכשול = אחורה</span><span>📱 בטלפון: גוררים באצבע במסך שלכם</span></div>
+      <div class="legend"><span>⭐ כוכב = טורבו</span><span>🟥 מכשול = מחליקים הצידה</span><span>📱 בטלפון: גוררים באצבע במסך שלכם</span></div>
       <span class="label">אורך המסלול</span>
       <div class="seg" id="lenSeg" role="group" aria-label="אורך המסלול">
         <button type="button" data-v="short" aria-pressed="false">קצר</button>
@@ -108,7 +108,7 @@ let FIN=LENS[len],course=[],running=false,paused=false,countdown=0,frame=0,t0=0,
 /* ---------- players: 0 = blue (WASD, left screen), 1 = red (arrows, right screen) ---------- */
 const P=[{name:'כחול',col:'#3ec7ff',dark:'#1a6f95',bg:'#14324a',keys:['KeyW','KeyS','KeyA','KeyD']},
          {name:'אדום',col:'#ff5a3c',dark:'#a3311d',bg:'#4a1d1a',keys:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']}];
-function resetPlayers(){P.forEach(p=>Object.assign(p,{x:VW/2,s:0,v:3,stun:0,boost:0,got:new Set(),done:false,time:0,hits:0,touchX:null,trail:[],shake:0,kb:0,ghost:0}))}
+function resetPlayers(){P.forEach(p=>Object.assign(p,{x:VW/2,s:0,v:3,stun:0,slide:0,touch:false,boost:0,got:new Set(),done:false,time:0,hits:0,touchX:null,trail:[],shake:0,kb:0,ghost:0}))}
 // no shaking or blinking at all: when a ball hits something it just glides back smoothly
 P.forEach(p=>{p.shakeOn=false});
 
@@ -179,17 +179,27 @@ function step(){
     p.s+=p.v;
     if(p.kb>0){const d=p.shakeOn?Math.max(2,p.kb*.35):Math.max(1,p.kb*.12);p.s-=Math.min(d,p.kb);p.kb-=Math.min(d,p.kb)}
     if(!still){p.trail.push({x:p.x,s:p.s});if(p.trail.length>8)p.trail.shift()}
-    // collisions
-    if(p.ghost>0&&p.stun===0)p.ghost--;
-    if(p.stun===0&&p.ghost===0)for(const o of course){
+    // collisions: the ball can't pass through an obstacle – it is not thrown back,
+    // it slides diagonally toward the nearest way out and keeps going
+    let touching=false;
+    for(const o of course){
       if(Math.abs(o.y-p.s)>220)continue;
       if(o.t==='star'){if(!p.got.has(o.id)&&Math.hypot(o.x-p.x,o.y-p.s)<R+16){p.got.add(o.id);p.boost=120;sfx('star',i)}continue}
-      const sh=shapes(o,frame);let hit=false;
-      if(sh.rects)hit=sh.rects.some(rc=>hitRect(p.x,p.s,rc));
-      if(sh.seg)hit=hitSeg(p.x,p.s,sh.seg)||Math.hypot(p.x-sh.hub[0],p.s-sh.hub[1])<R+12;
-      if(hit){let bottom=o.y;if(sh.rects)bottom=Math.min(...sh.rects.map(([x,ry,w,h])=>ry-h/2));if(sh.seg)bottom=Math.min(sh.seg[1],sh.seg[3],o.y-o.len/2);
-        p.kb=Math.max(40,p.s-(bottom-R-30));p.stun=40;p.ghost=70;p.v=0;p.hits++;p.boost=0;if(p.shakeOn&&!still)p.shake=22;sfx('hit',i);break}
+      const sh=shapes(o,frame);
+      if(sh.rects)for(const [x,y,w,h] of sh.rects){
+        const cx=Math.max(x,Math.min(p.x,x+w)),cy=Math.max(y-h/2,Math.min(p.s,y+h/2));let dx=p.x-cx,dy=p.s-cy,d=Math.hypot(dx,dy);
+        if(d>=R)continue;touching=true;
+        if(d<.01){p.s=y-h/2-R;dx=0;dy=-1}else{p.x=cx+dx/d*R;p.s=cy+dy/d*R}
+        if(d<.01||Math.abs(dy)>=Math.abs(dx)){const lo=x>R*2.2,ro=x+w<VW-R*2.2;p.slide=lo&&ro?(p.x-x<x+w-p.x?-1:1):lo?-1:1}
+      }
+      if(sh.seg){const[x1,y1,x2,y2]=sh.seg,ex=x2-x1,ey=y2-y1,l=ex*ex+ey*ey,t=Math.max(0,Math.min(1,((p.x-x1)*ex+(p.s-y1)*ey)/l));
+        const pts=[[x1+t*ex,y1+t*ey,R+6],[sh.hub[0],sh.hub[1],R+12]];
+        for(const [qx,qy,m] of pts){let dx=p.x-qx,dy=p.s-qy,d=Math.hypot(dx,dy);if(d>=m)continue;touching=true;
+          if(d<.01){dx=0;dy=-1;d=1}p.x=qx+dx/d*m;p.s=qy+dy/d*m;p.slide=dx<0?-1:dx>0?1:(p.x<VW/2?1:-1)}}
     }
+    if(touching){if(!p.touch&&frame-(p.lastT||-99)>40){p.hits++;sfx('hit',i)}p.lastT=frame;p.touch=true;p.v=Math.min(p.v,2.2);p.x+=p.slide*4.6}
+    else{p.touch=false;p.slide=0}
+    p.x=Math.max(R,Math.min(VW-R,p.x));
     if(p.s>=FIN){p.done=true;p.time=performance.now()-t0;sfx('fin',i);if(winner<0){winner=i;setTimeout(finish,1600)}}
   });
 }
@@ -236,7 +246,6 @@ function drawView(i){
     g.fillStyle=gr;g.beginPath();g.arc(p.x,BALL_Y,R,0,7);g.fill();
     g.globalAlpha=1;
   }
-  if(p.stun>0){g.font='22px sans-serif';g.textAlign='center';g.fillText('💫',p.x,BALL_Y-28)}
   // top bar: name + progress
   g.fillStyle='#0008';g.fillRect(0,0,VW,46);
   g.fillStyle=p.col;g.font='700 20px Rubik, sans-serif';g.textAlign='right';g.fillText((i===0?'🔵 ':'🔴 ')+p.name,VW-12,30);
@@ -281,7 +290,7 @@ function finish(){
   running=false;$('pauseBtn').hidden=true;
   const w=P[winner],l=P[1-winner],sec=ms=>(ms/1000).toFixed(1);
   $('cardT').textContent=`${winner===0?'🔵':'🔴'} ה${w.name} ניצח! 🏆`;
-  $('cardP').textContent=`ה${w.name} הגיע ב־${sec(w.time)} שניות (${w.hits} התנגשויות). ה${l.name}: ${l.done?sec(l.time)+' שניות':'עוד בדרך'} (${l.hits} התנגשויות).`;
+  $('cardP').textContent=`ה${w.name} הגיע ב־${sec(w.time)} שניות (${w.hits===1?'נגיעה אחת':w.hits+' נגיעות'}). ה${l.name}: ${l.done?sec(l.time)+' שניות':'עוד בדרך'} (${l.hits===1?'נגיעה אחת':l.hits+' נגיעות'}).`;
   $('go').textContent='מרוץ חדש';$('resume').hidden=true;$('ov').hidden=false;$('go').focus({preventScroll:true});
   [523,659,784,1046].forEach((f,k)=>tone(f,k*.12,.35));
 }
