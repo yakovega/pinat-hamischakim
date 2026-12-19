@@ -28,8 +28,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset
 .homelink{background:var(--sun);color:var(--ink);padding:8px 12px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
 h1{font-family:var(--display);color:var(--sun);font-size:clamp(30px,6vw,48px);margin:14px 0 4px;text-align:center;line-height:1.1}
 .sub{color:#C9D2E6;text-align:center;margin:0 0 18px}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(860px,100%)}
-@media (max-width:640px){.pick{grid-template-columns:1fr}}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:min(960px,100%)}
+@media (max-width:860px){.pick{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.pick{grid-template-columns:1fr}}
 .len{background:var(--panel);border:3px solid #34437A;border-radius:20px;padding:18px 14px;color:var(--paper);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .15s}
 .len:hover{transform:translateY(-3px);border-color:var(--sun)}
 .len .e{font-size:44px;line-height:1}
@@ -68,6 +69,7 @@ h1{font-family:var(--display);color:var(--sun);font-size:clamp(30px,6vw,48px);ma
   <h1>📖 איך נבנתה פינת המשחקים?</h1>
   <p class="sub">הסיפור של האתר, מהרעיון הראשון ועד המשחקים ברשת. כמה זמן יש לכם?</p>
   <div class="pick">
+    <button class="len" type="button" data-len="tiny"><span class="e">💬</span><b>ממש קצר</b><span>כמה משפטים</span><i>15 שניות</i></button>
     <button class="len" type="button" data-len="short"><span class="e">⚡</span><b>קצר</b><span>הכול בעמוד אחד</span><i>דקה</i></button>
     <button class="len" type="button" data-len="mid"><span class="e">📘</span><b>בינוני</b><span>5 עמודים</span><i>3 דקות</i></button>
     <button class="len" type="button" data-len="long"><span class="e">📚</span><b>ארוך</b><span>10 עמודים, עם כל הפרטים</span><i>7 דקות</i></button>
@@ -133,7 +135,8 @@ const MID=[
  {e:'⭐',t:'המשחקים הכי מושקעים',b:P.best.b+`<p>ולא הכול עבד מהפעם הראשונה: תיקנתי צליל שלא עבד בטאבלט, שיאים שנמחקו, ומקשים קטנים מדי.</p>`},
  {e:'📊',t:'במספרים, ומה הלאה',b:STATS+P.next.b},
 ];
-const BOOKS={short:[SHORT],mid:MID,long:[P.hi,P.start,P.ai,P.code,P.server,P.games,P.best,P.fix,P.nums,P.next]};
+const TINY={e:'💬',t:'בקצרה',b:`<p><b>פינת המשחקים</b> היא אתר של <b>איתן וגה</b> עם 39 משחקים לילדים, בחינם ובלי פרסומות. איתן ממציא את המשחקים, מחליט איך הם ייראו ובודק אותם, והבינה המלאכותית Claude כותב את הקוד. בזכות שרת של גוגל יש באתר טבלאות אלופים של כל העולם, שחמט ומרוץ ברשת, והמשחק הכי מושקע הוא 🎹 כלי נגינה.</p>`};
+const BOOKS={tiny:[TINY],short:[SHORT],mid:MID,long:[P.hi,P.start,P.ai,P.code,P.server,P.games,P.best,P.fix,P.nums,P.next]};
 
 let pages=[],i=0;
 function open(len){pages=BOOKS[len];i=0;$('choose').hidden=true;$('book').hidden=false;
