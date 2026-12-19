@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>רעיונות לאיתן – פינת המשחקים</title>
+<meta name="description" content="יש לכם רעיון למשחק חדש או לשינוי במשחק? כתבו לאיתן, היוצר של פינת המשחקים.">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/ideas.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* An idea box: anyone can drop a note (5 a day), only Eitan can open the box with his admin password. */
+:root{--ground:#141C30;--panel:#1F2A44;--paper:#FFF8EC;--ink:#1F2A44;--sun:#FFC94A;--orange:#F28C28;--green:#2BB673;--blue:#3EA6FF;--red:#e2574c;--muted:#5b6478;
+  --display:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;--body:'Rubik',Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0,#2b2f5c,var(--ground) 70%);color:var(--paper);font:17px/1.5 var(--body);min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{width:min(680px,100%);display:flex;justify-content:space-between;align-items:center}
+.homelink{background:var(--sun);color:var(--ink);padding:8px 12px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
+h1{font-family:var(--display);color:var(--sun);font-size:clamp(30px,6vw,46px);margin:12px 0 2px;text-align:center;line-height:1.1}
+.sub{color:#C9D2E6;text-align:center;margin:0 0 16px;max-width:560px}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:clamp(16px,4vw,28px);width:min(680px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px #0008}
+label.l{font-weight:700;font-size:15px}
+.in{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #d8ccb4;background:#fff;color:var(--ink);font-size:18px}
+textarea.in{min-height:130px;resize:vertical;line-height:1.5}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:520px){.kinds{grid-template-columns:1fr}}
+.kind{background:#f1e6d2;border:3px solid transparent;border-radius:14px;padding:10px;color:var(--ink);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:70px}
+.kind span{font-size:26px;line-height:1}
+.kind[aria-pressed=true]{border-color:var(--orange);background:#ffe3c4}
+.big{background:var(--green);color:#fff;font-family:var(--display);font-weight:700;font-size:22px;border-radius:16px;padding:12px 20px;box-shadow:0 5px 0 #17774a;min-height:56px}
+.big:disabled{opacity:.5}
+.count{font-size:14px;color:var(--muted);text-align:center;margin:0}
+.msg{font-weight:700;min-height:1.4em;margin:0;text-align:center}
+.msg.bad{color:#c0392b}.msg.ok{color:#17774a}
+.chars{font-size:13px;color:var(--muted);text-align:left;margin-top:-8px}
+.adminbtn{margin-top:18px;background:transparent;color:#8792b0;font-size:14px;text-decoration:underline}
+.idea{background:#f6efe2;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;border-inline-start:6px solid var(--orange)}
+.idea.new{border-color:var(--green)}.idea.other{border-color:var(--blue)}
+.idea .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.idea .h b{font-size:18px}
+.idea .h small{color:var(--muted)}
+.idea .tx{white-space:pre-wrap;word-break:break-word;font-size:17px}
+.idea .ok{align-self:flex-start;background:var(--green);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.tag{font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:#ffe3c4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ghost{background:#e9e1d1;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:600}
+.sent{font-size:56px;text-align:center;line-height:1}
+</style>
+</head>
+<body>
+<div class="top"><a class="homelink" href="index.html">🏠 דף הבית</a></div>
+<h1>💡 רעיונות לאיתן</h1>
+<p class="sub">רוצים משחק חדש? משהו לשנות במשחק? כתבו לי! את ההודעות רואה רק אני, איתן.</p>
+
+<!-- send an idea -->
+<section class="card" id="send">
+  <label class="l" for="name">1. איך קוראים לך? (כינוי, בלי שם משפחה)</label>
+  <input class="in" id="name" maxlength="20" autocomplete="nickname" placeholder="למשל: נועה">
+  <span class="l">2. על מה הרעיון?</span>
+  <div class="kinds" role="group" aria-label="סוג הרעיון">
+    <button class="kind" type="button" data-k="new" aria-pressed="false"><span>🎮</span>משחק חדש</button>
+    <button class="kind" type="button" data-k="change" aria-pressed="false"><span>🔧</span>לשנות משחק</button>
+    <button class="kind" type="button" data-k="other" aria-pressed="false"><span>💬</span>משהו אחר</button>
+  </div>
+  <label class="l" for="text">3. מה הרעיון?</label>
+  <textarea class="in" id="text" maxlength="500" placeholder="כתבו כאן…"></textarea>
+  <div class="chars" id="chars">0 / 500</div>
+  <button class="big" type="button" id="go">📨 לשלוח לאיתן</button>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <p class="count" id="left"></p>
+</section>
+
+<section class="card" id="thanks" hidden>
+  <div class="sent">📬</div>
+  <h2 style="font-family:var(--display);margin:0;text-align:center;color:var(--orange)">תודה! הרעיון נשלח לאיתן</h2>
+  <p style="margin:0;text-align:center">איתן יקרא אותו בקרוב. אולי הרעיון שלך יהיה המשחק הבא! 💛</p>
+  <div class="row" style="justify-content:center"><button class="ghost" type="button" id="more">✏️ לשלוח עוד רעיון</button><a class="homelink" href="index.html">🎮 לשחק</a></div>
+</section>
+
+<button class="adminbtn" type="button" id="adminOpen">🔑 אני איתן – לקרוא את הרעיונות</button>
+
+<!-- Eitan's inbox -->
+<section class="card" id="login" hidden style="margin-top:12px">
+  <label class="l" for="pw">🔑 סיסמת המנהל</label>
+  <input class="in" id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button class="big" type="button" id="enter" style="flex:1">לפתוח את תיבת הרעיונות</button><button class="ghost" type="button" id="loginBack">ביטול</button></div>
+  <p class="msg" id="lmsg" aria-live="polite"></p>
+</section>
+<section class="card" id="inbox" hidden style="margin-top:12px">
+  <div class="row"><h2 style="font-family:var(--display);margin:0;color:var(--orange);flex:1">📬 הרעיונות שקיבלת</h2><button class="ghost" type="button" id="logout">🔒 לנעול</button></div>
+  <p style="margin:0;color:var(--muted);font-size:14px">לוחצים "✅ קראתי" והרעיון נמחק. רעיון שלא נקרא תוך 5 ימים נמחק לבד.</p>
+  <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const CFG={apiKey:'AIzaSyAEzeKtx_O0sMlCNdEYCHK7vjwhIo04EXU',authDomain:'pinat-hamischakim.firebaseapp.com',projectId:'pinat-hamischakim',appId:'1:588809490877:web:0d514b89c8a2bf64f4c2d4'};
+const ADMIN_EMAIL='admin@pinat-hamischakim.com',PER_DAY=5,KEEP=5*24*3600*1000;
+const KIND={new:'🎮 משחק חדש',change:'🔧 לשנות משחק',other:'💬 משהו אחר'};
+let A=null,F=null,auth=null,db=null,kind='';
+
+async function sdk(){if(db)return true;
+  try{const appM=await import(SDK+'firebase-app.js');A=await import(SDK+'firebase-auth.js');F=await import(SDK+'firebase-firestore.js');
+    const app=appM.initializeApp(CFG,'ideas');auth=A.getAuth(app);db=F.getFirestore(app);return true}catch(e){return false}}
+const today=()=>new Date().toISOString().slice(0,10);
+function used(){try{const v=JSON.parse(localStorage.getItem('ideas-day')||'{}');return v.d===today()?v.n:0}catch(e){return 0}}
+function use(){try{localStorage.setItem('ideas-day',JSON.stringify({d:today(),n:used()+1}))}catch(e){}}
+function showLeft(){const l=PER_DAY-used();$('left').textContent=l>0?'אפשר לשלוח עוד '+(l===1?'רעיון אחד':l+' רעיונות')+' היום.':'שלחת היום 5 רעיונות, וזה המקסימום. אפשר לשלוח עוד מחר! 🙂';$('go').disabled=l<=0}
+function say(t,cls){const m=$('msg');m.textContent=t;m.className='msg '+(cls||'')}
+
+/* ---------- sending ---------- */
+try{$('name').value=localStorage.getItem('ideas-name')||''}catch(e){}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('text').addEventListener('input',()=>{$('chars').textContent=$('text').value.length+' / 500'});
+showLeft();
+$('go').onclick=async()=>{
+  const n=$('name').value.trim(),m=$('text').value.trim();
+  if(!n){say('קודם כותבים איך קוראים לך 🙂','bad');$('name').focus();return}
+  if(!kind){say('בוחרים על מה הרעיון: משחק חדש, לשנות משחק, או משהו אחר.','bad');return}
+  if(m.length<3){say('כותבים את הרעיון 🙂','bad');$('text').focus();return}
+  if(used()>=PER_DAY){showLeft();return}
+  $('go').disabled=true;say('⏳ שולחים…');
+  if(!await sdk()){say('😕 אין חיבור. בודקים אינטרנט ומנסים שוב.','bad');$('go').disabled=false;return}
+  try{const u=auth.currentUser||(await A.signInAnonymously(auth)).user;
+    await F.addDoc(F.collection(db,'ideas'),{n:n.slice(0,20),k:kind,m:m.slice(0,500),t:F.serverTimestamp(),u:u.uid});
+    use();try{localStorage.setItem('ideas-name',n)}catch(e){}
+    $('send').hidden=true;$('thanks').hidden=false;say('')}
+  catch(e){say('😕 לא הצלחתי לשלוח. מנסים שוב עוד מעט.','bad')}
+  showLeft()};
+$('more').onclick=()=>{$('text').value='';$('chars').textContent='0 / 500';$('thanks').hidden=true;$('send').hidden=false;showLeft()};
+
+/* ---------- Eitan's inbox ---------- */
+$('adminOpen').onclick=()=>{$('login').hidden=false;$('adminOpen').hidden=true;$('pw').focus()};
+$('loginBack').onclick=()=>{$('login').hidden=true;$('adminOpen').hidden=false;$('pw').value='';$('lmsg').textContent=''};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
+$('enter').onclick=async()=>{const pw=$('pw').value;if(!pw)return;const lm=$('lmsg');lm.className='msg';lm.textContent='⏳ בודקים…';
+  if(!await sdk()){lm.className='msg bad';lm.textContent='😕 אין חיבור.';return}
+  try{await A.signInWithEmailAndPassword(auth,ADMIN_EMAIL,pw);$('pw').value='';$('login').hidden=true;$('inbox').hidden=false;loadInbox()}
+  catch(e){lm.className='msg bad';lm.textContent=/wrong-password|invalid-credential|invalid-login/.test(e.code||'')?'❌ הסיסמה לא נכונה.':'😕 לא הצלחתי להיכנס ('+(e.code||'שגיאה')+')'}};
+$('logout').onclick=async()=>{try{await A.signOut(auth)}catch(e){}$('inbox').hidden=true;$('adminOpen').hidden=false;$('list').innerHTML=''};
+async function loadInbox(){const list=$('list');list.textContent='⏳ טוען…';
+  try{const s=await F.getDocs(F.query(F.collection(db,'ideas'),F.orderBy('t','desc'),F.limit(200)));
+    const now=Date.now(),keep=[];
+    for(const d of s.docs){const x=d.data(),ms=x.t?x.t.toMillis():now;if(now-ms>KEEP)F.deleteDoc(d.ref).catch(()=>{});else keep.push({id:d.id,ref:d.ref,...x,ms})}
+    list.innerHTML='';
+    if(!keep.length){list.innerHTML='<p style="margin:0;text-align:center">📭 אין רעיונות חדשים כרגע.</p>';return}
+    keep.forEach(x=>{const el=document.createElement('div');el.className='idea '+(x.k||'');
+      const h=document.createElement('div');h.className='h';const b=document.createElement('b');b.textContent=x.n||'בלי שם';
+      const tg=document.createElement('span');tg.className='tag';tg.textContent=KIND[x.k]||'💬';
+      const sm=document.createElement('small');const left=Math.max(0,Math.ceil((KEEP-(now-x.ms))/86400000));
+      sm.textContent=new Date(x.ms).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+' · יימחק בעוד '+(left===1?'יום אחד':left+' ימים');
+      h.append(b,tg,sm);const tx=document.createElement('div');tx.className='tx';tx.textContent=x.m||'';
+      const ok=document.createElement('button');ok.type='button';ok.className='ok';ok.textContent='✅ קראתי';
+      ok.onclick=async()=>{ok.disabled=true;try{await F.deleteDoc(x.ref);el.remove();if(!list.children.length)list.innerHTML='<p style="margin:0;text-align:center">📭 קראת הכול! 🎉</p>'}catch(e){ok.disabled=false;ok.textContent='😕 נסו שוב'}};
+      el.append(h,tx,ok);list.appendChild(el)})}
+  catch(e){list.innerHTML='';const p=document.createElement('p');p.style.margin='0';p.textContent='😕 לא הצלחתי לפתוח את התיבה. אולי צריך לעדכן את כללי השמירה ב-Firebase.';list.appendChild(p)}}
+</script>
+</body>
+</html>
