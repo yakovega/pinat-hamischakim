@@ -773,12 +773,20 @@ canvas{display:block}
     const v=norm(q.value),ws=v?v.split(' '):[];qx.hidden=!q.value;
     let n=0;
     info.forEach(g=>{const ok=!ws.length||ws.every(w=>hit(g,w));g.d.hidden=!ok;if(ok)n++});
+    // nothing matched? never say "not found" – show the 3 games whose letters are closest to what was typed
+    let close=false;
+    if(ws.length&&!n){close=true;const qs=ws.join('');
+      const score=g=>{let sc=0;const cnt=t=>{const m={};for(const ch of t)m[ch]=(m[ch]||0)+1;return m},tm=cnt(g.title),xm=cnt(g.text);
+        for(const [ch,k] of Object.entries(cnt(qs))){sc+=Math.min(k,tm[ch]||0)*3+Math.min(k,xm[ch]||0)}
+        for(let i=0;i<qs.length-1;i++){const bg=qs.slice(i,i+2);if(g.title.includes(bg))sc+=4;else if(g.text.includes(bg))sc+=1.5}
+        return sc};
+      info.map((g,i)=>({g,i,sc:score(g)})).sort((a,b)=>b.sc-a.sc||a.i-b.i).slice(0,3).forEach(x=>{x.g.d.hidden=false;n++})}
     cats.forEach(c=>{const vis=[...c.querySelectorAll('.door')].filter(d=>!d.hidden).length,cn=c.querySelector('.cat-n');c.hidden=!vis;if(cn){cn.dataset.all=cn.dataset.all||cn.textContent;cn.textContent=ws.length?vis+' / '+cn.dataset.all:cn.dataset.all}});
-    none.hidden=!(ws.length&&!n);
-    res.textContent=!ws.length?'':n===1?'נמצא משחק אחד · לוחצים Enter כדי לפתוח אותו':n?'נמצאו '+n+' משחקים':'';
+    none.hidden=true;
+    res.textContent=!ws.length?'':close?'🤔 לא מצאנו בדיוק את זה, אבל אלה המשחקים הכי קרובים:':n===1?'נמצא משחק אחד · לוחצים Enter כדי לפתוח אותו':n?'נמצאו '+n+' משחקים':'';
   }
   q.addEventListener('input',run);
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=doors.filter(d=>!d.hidden);if(q.value&&v.length===1)location.href=v[0].href}if(e.key==='Escape'){q.value='';run()}});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=doors.filter(d=>!d.hidden);if(q.value&&v.length>=1&&(v.length===1||res.textContent.startsWith('🤔')))location.href=v[0].href}if(e.key==='Escape'){q.value='';run()}});
   const clear=()=>{q.value='';run();q.focus()};qx.onclick=clear;document.getElementById('noneClear').onclick=clear;
   document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
 })();
