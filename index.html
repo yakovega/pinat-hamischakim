@@ -15,14 +15,11 @@
 
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}.ideabtn{display:inline-block;margin-top:10px;background:linear-gradient(90deg,#5E3FD3,#F28C28);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:9px 18px;border-radius:99px;box-shadow:0 4px 0 #3d2a8f}
 .ideabtn:hover{filter:brightness(1.08)}.ideabtn:focus-visible{outline:3px solid #FFC94A;outline-offset:3px}
-.storycorner{position:absolute;top:0;right:0;width:150px;height:150px;overflow:hidden;z-index:50;pointer-events:none}
-.storyribbon{pointer-events:auto;position:absolute;top:44px;right:-60px;width:240px;transform:rotate(45deg);background:#3EA6FF;color:#fff;text-decoration:none;
-  font:700 14px var(--body,Arial);padding:7px 0;text-align:center;box-shadow:0 3px 10px #0007;white-space:nowrap;outline:2px dashed #ffffffaa;outline-offset:-5px}
-.storyribbon:hover{background:#1f86e0}.storyribbon:focus-visible{outline:3px solid #FFC94A}
-.fixcorner{position:absolute;top:0;left:0;width:150px;height:150px;overflow:hidden;z-index:50;pointer-events:none}
-.fixribbon{pointer-events:auto;position:absolute;top:44px;left:-60px;width:240px;z-index:50;transform:rotate(-45deg);background:#e53935;color:#fff;border:0;cursor:pointer;
-  font:700 14px var(--body,Arial);padding:7px 0;text-align:center;box-shadow:0 3px 10px #0007;white-space:nowrap;outline:2px dashed #ffffffaa;outline-offset:-5px}
-.fixribbon:hover{background:#c62828}.fixribbon:focus-visible{outline:3px solid #FFC94A}
+.topbtns{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px 0;max-width:1200px;margin:0 auto;position:relative;z-index:5}
+.topbtn{border:0;border-radius:99px;padding:8px 14px;font:700 14px var(--body,Arial);cursor:pointer;text-decoration:none;color:#fff;box-shadow:0 3px 0 #0004;white-space:nowrap}
+.topbtn.story{background:#3EA6FF}.topbtn.story:hover{background:#1f86e0}
+.topbtn.fix{background:#e53935}.topbtn.fix:hover{background:#c62828}
+.topbtn:focus-visible{outline:3px solid #FFC94A;outline-offset:2px}
 .fixbox{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .fixbox[hidden]{display:none}
 .fixbox>div{background:#FFF8EC;color:#1F2A44;border-radius:20px;padding:22px 24px;max-width:460px;position:relative;display:flex;flex-direction:column;gap:12px;text-align:center}
@@ -41,8 +38,7 @@
 </script>
 </head>
 <body>
-<div class="storycorner"><a class="storyribbon" href="story.html">📖 איך נבנה האתר?</a></div>
-<div class="fixcorner"><button type="button" class="fixribbon" id="fixBtn" aria-haspopup="dialog">🔧 משהו לא עובד?</button></div>
+<div class="topbtns"><a class="topbtn story" href="story.html">📖 איך נבנה האתר?</a><button type="button" class="topbtn fix" id="fixBtn" aria-haspopup="dialog">🔧 משהו לא עובד?</button></div>
 <div class="fixbox" id="fixBox" role="dialog" aria-modal="true" aria-labelledby="fixT" hidden><div>
   <button type="button" class="fixx" id="fixClose" aria-label="סגירה">✖</button>
   <h2 id="fixT">🔄 לעדכן את פינת המשחקים</h2>
