@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>קלאש התרנגולות – פינת המשחקים</title>
+<meta name="description" content="התרנגולות נגד השועלים! שולחים לוחמים מהחווה, מרוויחים מטבעות ויהלומים, משדרגים קלפים ועוברים 10 שלבים כדי להציל את תרנגולת הזהב.">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/chicken.html">
+<meta property="og:title" content="קלאש התרנגולות – פינת המשחקים">
+<meta property="og:description" content="התרנגולות נגד השועלים! 10 שלבים, קלפים שמשדרגים, ותרנגולת הזהב שצריך להציל.">
+<meta property="og:url" content="https://yakovega.github.io/pinat-hamischakim/chicken.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* A farm-themed arena for tablets: map of levels, a coop to upgrade cards, and a portrait battlefield with the hand under it. */
+:root{
+  --sky:#8ed8ff; --grass:#6cc04a; --dark:#24411a; --panel:#fff8ec; --ink:#2b2414; --wood:#8a5a2b; --wood2:#6a421d;
+  --sun:#FFC94A; --orange:#F28C28; --green:#2BB673; --red:#e2574c; --blue:#3EA6FF; --violet:#8B6CFF; --muted:#6b5d45;
+  --display:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif; --body:'Rubik',Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(#8ed8ff,#c9f0ff 40%,#8fd16a 40%,#6cc04a);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.4;
+  height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid #1F2A44;outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;padding:10px 14px}
+.homelink{background:var(--sun);color:#1F2A44;padding:8px 12px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.wallet{display:flex;gap:8px}
+.money{background:#fff8ecee;border:3px solid var(--wood);border-radius:999px;padding:4px 14px;font:700 19px var(--display);white-space:nowrap}
+.big{background:var(--sun);color:#1F2A44;font-family:var(--display);font-weight:700;font-size:22px;padding:12px 20px;border-radius:16px;box-shadow:0 5px 0 #b8861d;min-height:56px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8861d}
+.big.g{background:var(--green);color:#fff;box-shadow:0 5px 0 #17774a}
+.big.o{background:var(--orange);color:#fff;box-shadow:0 5px 0 #a85a12}
+.big:disabled{opacity:.5}
+.act{background:var(--panel);border:3px solid var(--wood);color:var(--ink);padding:7px 14px;border-radius:12px;font-weight:700;min-height:44px}
+.act[aria-pressed=true]{background:var(--sun)}
+/* map */
+#map h1{font-size:clamp(36px,7vw,58px);color:#fff;text-shadow:0 4px 0 var(--wood2),0 0 14px #0004;text-align:center;margin:6px 0 0}
+.tag{text-align:center;font-weight:700;color:#1F2A44;margin:2px 0 10px}
+.path{position:relative;width:min(560px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 10px;padding:16px;background:#fff8ec99;border-radius:24px;border:4px dashed #ffffffaa}
+.lvl{aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff,#ffe7b0);border:5px solid var(--wood);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 clamp(18px,4vw,26px) var(--display);position:relative;box-shadow:0 5px 0 var(--wood2)}
+.lvl small{font-size:clamp(10px,2vw,13px);letter-spacing:1px;line-height:1}
+.lvl.lock{filter:grayscale(1) brightness(.85);cursor:not-allowed}
+.lvl.cur{animation:bob 1.2s infinite}
+.lvl.boss{background:linear-gradient(#fff6c8,#FFC94A);border-color:#b8861d}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.mapbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.story{width:min(560px,100%);margin:8px auto 0;background:#fff8ecee;border-radius:16px;padding:10px 14px;font-size:15px}
+/* coop */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:6px 0 90px}
+.ccard{background:var(--panel);border:4px solid var(--wood);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;text-align:center}
+.ccard.in{border-color:var(--green);box-shadow:0 0 0 3px #2BB67355}
+.ccard.locked{filter:grayscale(1);opacity:.7}
+.ccard .em{font-size:46px;line-height:1.1}
+.ccard b{font-family:var(--display);font-size:18px}
+.ccard .lv{font-size:13px;font-weight:700;color:var(--muted)}
+.ccard .ds{font-size:12px;color:var(--muted);min-height:2.6em}
+.ccard .cost{position:absolute;top:-10px;inset-inline-start:-10px;background:var(--violet);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font:700 17px var(--display);border:2px solid #fff}
+.ccard .row{display:flex;gap:6px;width:100%}
+.ccard .row button{flex:1;font-size:13px;padding:6px 4px;border-radius:10px;font-weight:700;min-height:40px}
+.up{background:var(--orange);color:#fff}.up:disabled{background:#cbbfa8}
+.tog{background:#e9e1d1}.tog.on{background:var(--green);color:#fff}
+.coopbar{position:sticky;bottom:0;background:#fff8ecee;border-top:4px solid var(--wood);padding:10px;margin:0 -14px -10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.msg{font-weight:700;min-height:1.3em}
+/* battle */
+#battle{padding:6px 8px;gap:6px;overflow:hidden;align-items:center;background:linear-gradient(#5aa63c,#4e9333)}
+.hud{display:flex;align-items:center;gap:8px;width:100%;max-width:760px}
+.chip{font:700 20px var(--display);background:var(--panel);border-radius:12px;padding:4px 12px;white-space:nowrap;border:3px solid var(--wood)}
+.chip.me{color:#1f6fb3}.chip.ai{color:#b8321f}
+.clock.x2{background:var(--sun)}
+.arena{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;position:relative}
+#cv{display:block;touch-action:none;border-radius:16px;box-shadow:0 8px 24px #0007;border:4px solid var(--wood)}
+.banner{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font:700 clamp(26px,6vw,46px) var(--display);color:#fff;text-shadow:0 4px 0 #0008,0 0 18px #000;pointer-events:none;white-space:nowrap;animation:pop .5s;text-align:center}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
+.energy{width:100%;max-width:760px;height:26px;background:#3b2a12;border-radius:13px;position:relative;overflow:hidden;border:3px solid var(--wood)}
+.energy i{position:absolute;inset:0 0 0 auto;background:linear-gradient(90deg,#ffd23a,#ff9a1a);border-radius:10px;transition:width .1s linear}
+.energy span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 16px var(--display);color:#fff;text-shadow:0 1px 2px #000}
+.handrow{display:flex;gap:8px;align-items:flex-end;width:100%;max-width:760px}
+.hand{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hcard{position:relative;background:var(--panel);border:4px solid var(--wood);border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:2px 2px 4px;touch-action:manipulation;cursor:pointer;width:100%}
+.hcard:active{transform:scale(.95)}
+.hcard .em{font-size:clamp(30px,6vh,48px);line-height:1.15}
+.hcard .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hcard .cost{position:absolute;top:-8px;inset-inline-start:-8px;background:var(--violet);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font:700 16px var(--display);border:2px solid #fff}
+.hcard.sel{transform:translateY(-10px);border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
+.hcard.poor{filter:grayscale(.85) brightness(.8)}
+.next{width:62px;text-align:center;font-size:12px;font-weight:700;color:#fff}
+.next .hcard{transform:scale(.8)}
+.ghost{position:fixed;pointer-events:none;z-index:30;font-size:56px;transform:translate(-50%,-70%)}
+.endbox{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.endbox>div{background:var(--panel);border:5px solid var(--wood);border-radius:24px;padding:20px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:92vw}
+.endbox h2{font-size:36px}
+.endbox .st{font-size:46px;letter-spacing:4px}
+.bar,.hud{padding-inline-end:54px}
+.mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0));left:8px;z-index:40;background:var(--panel);border:3px solid var(--wood);border-radius:10px;width:44px;height:44px;font-size:20px}
+@media (prefers-reduced-motion:reduce){.lvl.cur{animation:none}.banner{animation:none}}
+</style>
+</head>
+<body>
+<button class="mute" id="mute" type="button" aria-label="צליל">🔊</button>
+
+<!-- MAP -->
+<section class="screen" id="map">
+  <div class="bar"><a class="homelink" href="index.html">🏠 דף הבית</a><span class="sp"></span><div class="wallet"><span class="money" id="coins">🪙 0</span><span class="money" id="gems">💎 0</span></div></div>
+  <h1>🐔 קלאש התרנגולות</h1>
+  <p class="tag">השועלים חטפו את <b>תרנגולת הזהב</b>! עוברים 10 שלבים ומצילים אותה.</p>
+  <div class="path" id="path"></div>
+  <div class="mapbtns"><button class="big o" type="button" id="goCoop">🏠 הלול – לשדרג ולבחור לוחמים</button></div>
+  <div class="story" id="howto">
+    <b>איך משחקים?</b> יש לך <b>מפלצת תרנגולת</b> 🐔 שיורה ביצים, ולשועלים יש <b>מפלצת שועל</b> 🦊. נוגעים בקלף, והלוחם יוצא מהמפלצת שלך ורץ קדימה. מפילים את מפלצת השועלים = ניצחון! קלף של ביצת נפץ או תירס: נוגעים בקלף ואז בשדה.
+    בכל ניצחון מקבלים 🪙 מטבעות ו־💎 יהלומים, ומשדרגים את הלוחמים בלול.
+  </div>
+</section>
+
+<!-- COOP -->
+<section class="screen" id="coop" hidden>
+  <div class="bar"><button class="act" type="button" data-back>→ למפה</button><h2 style="font-size:28px">🏠 הלול</h2><span class="sp"></span><div class="wallet"><span class="money" data-coins>🪙 0</span><span class="money" data-gems>💎 0</span></div></div>
+  <p style="margin:6px 0;font-weight:600">כל שדרוג נותן ללוחם עוד חיים ועוד כוח. שדרוג לרמה 4 ו־5 צריך גם 💎. לוחמים חדשים נפתחים כשעוברים שלבים.</p>
+  <div class="cards" id="cards"></div>
+  <div class="coopbar"><b id="deckInfo"></b><span class="msg" id="coopMsg" aria-live="polite"></span><span class="sp"></span><button class="big g" type="button" id="coopPlay">⚔️ לשלב הבא</button></div>
+</section>
+
+<!-- BATTLE -->
+<section class="screen" id="battle" hidden>
+  <div class="hud">
+    <button class="act" type="button" id="quit" aria-label="לצאת">✖</button>
+    <span class="chip ai" id="aiCr">🦊 100%</span><span class="sp"></span>
+    <span class="chip clock" id="clock">3:00</span><span class="sp"></span>
+    <span class="chip me" id="meCr">🐔 100%</span>
+  </div>
+  <div class="arena" id="arena"><canvas id="cv"></canvas><div class="banner" id="banner" hidden></div></div>
+  <div class="energy" aria-label="תירס"><i id="enBar"></i><span id="enTxt">🌽 5</span></div>
+  <div class="handrow"><div class="hand" id="hand"></div><div class="next"><div>הבא</div><div id="next"></div></div></div>
+  <div class="endbox" id="end" hidden><div><h2 id="endT"></h2><div class="st" id="endS"></div><p id="endP" style="margin:0;font-weight:600"></p>
+    <div class="bar" style="justify-content:center"><button class="big g" type="button" id="endNext">➡️ לשלב הבא</button><button class="big" type="button" id="endAgain">🔁 שוב</button><button class="big o" type="button" id="endMap">🗺️ מפה</button></div></div></div>
+</section>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= cards ================= */
+// type: unit | spell. Player = farm animals, enemy = foxes and friends (same kinds, different look).
+const CARDS={
+  chicks:{e:'🐣',n:'אפרוחים',d:'4 אפרוחים קטנים ומהירים',cost:2,hp:95,dmg:32,rate:.8,range:6,spd:52,count:4,r:9},
+  hen:{e:'🐔',n:'תרנגולת קרב',d:'מנקרת חזק מקרוב',cost:3,hp:560,dmg:110,rate:1.1,range:8,spd:38,r:13},
+  egger:{e:'🐓',n:'תרנגול ביצים',d:'זורק ביצים מרחוק, גם על מעופפים',cost:3,hp:300,dmg:72,rate:1.2,range:110,spd:36,r:12,canAir:true,proj:'🥚'},
+  duck:{e:'🦆',n:'ברווז מעופף',d:'עף מעל הנחל ויורה מלמעלה',cost:4,hp:330,dmg:62,rate:1,range:90,spd:44,r:12,air:true,canAir:true,proj:'💧'},
+  dog:{e:'🐕',n:'כלב שמירה',d:'מהיר וחזק, תופס שועלים',cost:4,hp:720,dmg:95,rate:.9,range:8,spd:50,r:13},
+  goat:{e:'🐐',n:'תיש מנגח',d:'הנגיחה הראשונה כפולה!',cost:4,hp:640,dmg:190,rate:1.6,range:8,spd:56,r:13,charge:true},
+  turkey:{e:'🦃',n:'הודו ענק',d:'תוקף רק מאורות, וקשה מאוד להפיל אותו',cost:5,hp:1600,dmg:150,rate:1.5,range:8,spd:26,r:17,buildings:true},
+  cow:{e:'🐄',n:'פרה טנק',d:'ענקית, ובועטת בכמה אויבים ביחד',cost:7,hp:2500,dmg:125,rate:1.8,range:10,spd:20,r:19,splash:34},
+  bomb:{e:'🥚',n:'ביצת נפץ',d:'פיצוץ שפוגע בכל מי שבאזור',cost:3,spell:'bomb',dmg:260,rad:56},
+  corn:{e:'🌽',n:'גשם תירס',d:'מרפא את הלוחמים שלך באזור',cost:2,spell:'heal',dmg:320,rad:72},
+};
+const ORDER=['chicks','hen','egger','bomb','duck','dog','goat','corn','turkey','cow'];
+const START=['chicks','hen','egger','bomb'];
+const UNLOCK={1:'duck',2:'dog',3:'goat',4:'corn',5:'turkey',6:'cow'}; // beating level N unlocks
+const FOE={chicks:{e:'🐀',n:'עכברושים'},hen:{e:'🦊',n:'שועל'},egger:{e:'🦝',n:'דביבון זורק'},duck:{e:'🦅',n:'נשר'},dog:{e:'🐺',n:'זאב'},goat:{e:'🐗',n:'חזיר בר'},
+  turkey:{e:'🐻',n:'דוב'},cow:{e:'🦬',n:'ביזון'},bomb:{e:'💣',n:'פצצת בוץ'},corn:{e:'🍖',n:'נקניקיות'}};
+const LEVELS=[
+  {n:'השדה הירוק',foes:['chicks','hen','egger','bomb'],lv:1,ai:.7},
+  {n:'ליד הבאר',foes:['chicks','hen','egger','bomb','duck'],lv:1,ai:.78},
+  {n:'שדה התירס',foes:['chicks','hen','egger','bomb','duck','dog'],lv:2,ai:.85},
+  {n:'הגבעה',foes:['hen','egger','bomb','duck','dog','goat'],lv:2,ai:.9},
+  {n:'הנחל',foes:['chicks','egger','duck','dog','goat','corn','hen'],lv:3,ai:.95},
+  {n:'היער',foes:['chicks','hen','egger','duck','dog','goat','turkey','bomb'],lv:3,ai:1},
+  {n:'מערת השועלים',foes:['chicks','egger','duck','dog','goat','turkey','bomb','corn'],lv:4,ai:1.05},
+  {n:'ההר הגבוה',foes:['chicks','hen','egger','duck','goat','turkey','cow','bomb'],lv:4,ai:1.1},
+  {n:'מבצר הזאבים',foes:['chicks','egger','duck','dog','goat','turkey','cow','bomb'],lv:5,ai:1.15},
+  {n:'מאורת המלך השועל',foes:['chicks','egger','duck','dog','goat','turkey','cow','bomb'],lv:5,ai:1.25,boss:true},
+];
+const S=()=>LS.get('chk-save',null)||{coins:60,gems:0,stars:[],lv:{chicks:1,hen:1,egger:1,bomb:1},deck:START.slice(),golden:false};
+let save=S();
+const store=()=>LS.set('chk-save',save);
+const unlocked=()=>ORDER.filter(k=>save.lv[k]);
+const mult=l=>1+(l-1)*.12;
+const upCost=l=>({coins:[0,40,90,160,260][l]||0,gems:l>=3?[0,0,0,2,4][l]:0});
+function statsOf(key,level){const c=CARDS[key],m=mult(level);return {...c,hp:Math.round((c.hp||0)*m),dmg:Math.round(c.dmg*m)}}
+
+/* ================= sound ================= */
+let AC=null,muted=LS.get('chk-mute',false);
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const a=ac();if(a){try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}}}
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,unlock,true));
+let busy=0;
+function tone(f,d,type='square',v=.05,sl=0,delay=0){if(muted)return;const a=ac();if(!a||busy>14)return;busy++;setTimeout(()=>busy--,(d+delay)*1000);
+  const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.12,lp=900){if(muted)return;const a=ac();if(!a||busy>14)return;busy++;setTimeout(()=>busy--,d*1000);
+  const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+const SFX={place:()=>{tone(520,.08,'square',.05,300);tone(780,.1,'square',.04,0,.07)},cluck:()=>{tone(900,.05,'square',.03,-400);tone(700,.06,'square',.03,-300,.06)},
+  peck:()=>noise(.07,.08,1400),thud:()=>noise(.14,.12,400),boom:()=>{noise(.6,.25,500);tone(90,.5,'sine',.18,-40)},heal:()=>[660,880,990].forEach((f,i)=>tone(f,.12,'triangle',.05,0,i*.08)),
+  coin:()=>{tone(988,.08,'square',.04);tone(1318,.15,'square',.04,0,.08)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'square',.06,0,i*.15)),lose:()=>[400,330,262].forEach((f,i)=>tone(f,.3,'triangle',.07,0,i*.2))};
+$('mute').textContent=muted?'🔇':'🔊';$('mute').onclick=()=>{muted=!muted;LS.set('chk-mute',muted);$('mute').textContent=muted?'🔇':'🔊'};
+
+/* ================= screens ================= */
+function show(id){['map','coop','battle'].forEach(s=>$(s).hidden=s!==id);if(id==='map')drawMap();if(id==='coop')drawCoop()}
+function wallet(){$('coins').textContent='🪙 '+save.coins;$('gems').textContent='💎 '+save.gems;document.querySelectorAll('[data-coins]').forEach(e=>e.textContent='🪙 '+save.coins);document.querySelectorAll('[data-gems]').forEach(e=>e.textContent='💎 '+save.gems)}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('map'));
+$('goCoop').onclick=()=>show('coop');
+const nextLevel=()=>{const i=save.stars.findIndex(s=>!s);return i<0?Math.min(save.stars.length,LEVELS.length-1):i};
+$('coopPlay').onclick=()=>startBattle(nextLevel());
+function drawMap(){wallet();const p=$('path');p.innerHTML='';const nx=nextLevel();
+  LEVELS.forEach((L,i)=>{const b=document.createElement('button');b.type='button';const open=i<=save.stars.length&&i<LEVELS.length;const st=save.stars[i]||0;
+    b.className='lvl'+(open?'':' lock')+(i===nx&&open&&!(L.boss&&save.golden)?' cur':'')+(L.boss?' boss':'');
+    b.innerHTML=`<span>${L.boss?'🐔✨':i+1}</span><small>${open?'⭐'.repeat(st)+'☆'.repeat(3-st):'🔒'}</small>`;
+    b.setAttribute('aria-label','שלב '+(i+1)+': '+L.n+(open?'':' (נעול)'));b.title=L.n;
+    b.onclick=()=>{if(open)startBattle(i)};p.appendChild(b)});
+  if(save.golden)$('howto').innerHTML='<b>🏆 הצלת את תרנגולת הזהב!</b> אפשר לשחק שוב בכל שלב כדי להרוויח עוד מטבעות ולשדרג את כל הלוחמים.'}
+
+/* ---------- coop ---------- */
+function drawCoop(){wallet();const g=$('cards');g.innerHTML='';
+  ORDER.forEach(k=>{const c=CARDS[k],lv=save.lv[k],el=document.createElement('div');el.className='ccard'+(lv?'':' locked')+(save.deck.includes(k)?' in':'');
+    const unlockAt=Object.entries(UNLOCK).find(([,v])=>v===k);
+    el.innerHTML=`<span class="cost">${c.cost}</span><span class="em">${c.e}</span><b></b><span class="lv"></span><span class="ds"></span>`;
+    el.querySelector('b').textContent=c.n;el.querySelector('.lv').textContent=lv?'רמה '+lv+(lv>=5?' (מקסימום)':''):'🔒 נפתח בשלב '+(+unlockAt[0]+1);
+    const st=lv?statsOf(k,lv):null;el.querySelector('.ds').textContent=c.d+(st?(c.spell?` · כוח ${st.dmg}`:` · ❤️${st.hp} 💥${st.dmg}`):'');
+    if(lv){const row=document.createElement('div');row.className='row';
+      const cost=upCost(lv),up=document.createElement('button');up.type='button';up.className='up';
+      up.textContent=lv>=5?'⭐ מקסימום':`⬆️ ${cost.coins}🪙${cost.gems?' '+cost.gems+'💎':''}`;up.disabled=lv>=5||save.coins<cost.coins||save.gems<cost.gems;
+      up.onclick=()=>{if(lv>=5||save.coins<cost.coins||save.gems<cost.gems)return;save.coins-=cost.coins;save.gems-=cost.gems;save.lv[k]=lv+1;store();SFX.coin();$('coopMsg').textContent='✨ '+c.n+' עלה לרמה '+(lv+1)+'!';drawCoop()};
+      const t=document.createElement('button');t.type='button';t.className='tog'+(save.deck.includes(k)?' on':'');t.textContent=save.deck.includes(k)?'✅ בחפיסה':'➕ לחפיסה';
+      t.onclick=()=>{if(save.deck.includes(k)){if(save.deck.length<=4){$('coopMsg').textContent='בחפיסה צריכים להיות לפחות 4 לוחמים.';return}save.deck=save.deck.filter(x=>x!==k)}
+        else{if(save.deck.length>=8){$('coopMsg').textContent='בחפיסה יש מקום ל־8 לוחמים. קודם מוציאים אחד.';return}save.deck.push(k)}store();drawCoop()};
+      row.append(up,t);el.appendChild(row)}
+    g.appendChild(el)});
+  $('deckInfo').textContent='🃏 בחפיסה: '+save.deck.length+' / 8'}
+
+/* ================= battle: side view, one lane, one monster for each team ================= */
+const W=960,H=420,GROUND=340,SKY=250,MX=[78,W-78];
+let G=null,raf=0;const cv=$('cv'),cx=cv.getContext('2d');
+function fit(){const r=$('arena').getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),dpr=Math.min(2,devicePixelRatio||1);if(s<=0)return;
+  cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=Math.round(W*s*dpr);cv.height=Math.round(H*s*dpr);if(G){G.s=s;G.dpr=dpr}}
+addEventListener('resize',()=>{if(!$('battle').hidden)fit()});
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!$('battle').hidden)fit()}).observe($('arena'));
+function monster(team,li){const L=LEVELS[li],hp=team?Math.round(1500*(1+li*.12)):2000;
+  return {team,x:MX[team],y:GROUND-70,hp,max:hp,r:64,range:230,dmg:team?38+li*6:50,rate:team?1.3:1.15,cd:1,mouth:0,hit:0,dead:false,b:true,boss:team&&L.boss}}
+function startBattle(li){const L=LEVELS[li];show('battle');
+  G={li,L,t:0,time:180,over:false,en:[5,5],units:[],shots:[],fx:[],texts:[],sel:-1,aiT:2.5,s:1,dpr:1,shake:0,
+    mon:[monster(0,li),monster(1,li)],deck:[save.deck.slice().sort(()=>Math.random()-.5),L.foes.slice().sort(()=>Math.random()-.5)],hand:[[],[]]};
+  for(const s of[0,1])G.hand[s]=G.deck[s].splice(0,4);
+  $('end').hidden=true;drawHand();hpChips();fit();requestAnimationFrame(fit);
+  banner((L.boss?'🦊👑 ':'')+'שלב '+(li+1)+': '+L.n,1600);SFX.cluck();
+  cancelAnimationFrame(raf);let last=performance.now();
+  const loop=ts=>{if($('battle').hidden||!G)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!G.over)update(dt);render();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+let quitArm=0;$('quit').onclick=()=>{if(G&&!G.over&&Date.now()-quitArm>2500){quitArm=Date.now();banner('לצאת? לוחצים שוב על ✖',1500);return}G=null;show('map')};
+function banner(t,ms){const b=$('banner');b.textContent=t;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(banner.t);banner.t=setTimeout(()=>b.hidden=true,ms)}
+function hpChips(){const p=m=>Math.max(0,Math.ceil(m.hp/m.max*100));$('meCr').textContent='🐔 '+p(G.mon[0])+'%';$('aiCr').textContent='🦊 '+p(G.mon[1])+'%'}
+
+/* ---------- hand: tap a fighter to send it; a spell is tapped, then aimed on the field ---------- */
+function cardFor(team,key){const c=CARDS[key];return team?{...c,...FOE[key],key}:{...c,key}}
+function hcard(key){const c=CARDS[key],el=document.createElement('button');el.type='button';el.className='hcard';el.innerHTML=`<span class="cost">${c.cost}</span><span class="em">${c.e}</span><span class="nm"></span>`;el.querySelector('.nm').textContent=c.n;return el}
+function drawHand(){const h=$('hand');h.innerHTML='';G.hand[0].forEach((k,i)=>{const el=hcard(k);el.dataset.i=i;if(i===G.sel)el.classList.add('sel');el.onclick=()=>tapCard(i);h.appendChild(el)});
+  const n=$('next');n.innerHTML='';if(G.deck[0][0]){const e=hcard(G.deck[0][0]);e.disabled=true;n.appendChild(e)}energy()}
+function energy(){const e=G.en[0];$('enBar').style.width=e*10+'%';$('enTxt').textContent='🌽 '+Math.floor(e);
+  document.querySelectorAll('#hand .hcard').forEach(el=>el.classList.toggle('poor',CARDS[G.hand[0][+el.dataset.i]].cost>e))}
+function tapCard(i){if(!G||G.over)return;unlock();const k=G.hand[0][i],c=CARDS[k];
+  if(G.en[0]<c.cost){banner('צריך 🌽'+c.cost,700);return}
+  if(c.spell){G.sel=G.sel===i?-1:i;drawHand();if(G.sel>=0)banner('👆 נוגעים בשדה איפה לזרוק',1000);return}
+  G.en[0]-=c.cost;spawn(0,k,save.lv[k]||1);cycle(0,i);G.sel=-1;drawHand()}
+function world(px,py){const r=cv.getBoundingClientRect();return {x:(px-r.left)/r.width*W,y:(py-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{if(!G||G.over||G.sel<0)return;e.preventDefault();const k=G.hand[0][G.sel],c=CARDS[k];if(G.en[0]<c.cost){G.sel=-1;drawHand();return}
+  const w=world(e.clientX,e.clientY);G.en[0]-=c.cost;cast(0,k,save.lv[k]||1,clamp(w.x,40,W-40));cycle(0,G.sel);G.sel=-1;drawHand()});
+cv.addEventListener('pointermove',e=>{if(G&&G.sel>=0)G.hover=world(e.clientX,e.clientY)});
+function cycle(s,i){const u=G.hand[s][i];G.deck[s].push(u);G.hand[s][i]=G.deck[s].shift()}
+
+/* ---------- spawning ---------- */
+function spawn(team,key,lvl){const c=cardFor(team,key),st=statsOf(key,lvl),pw=team?.65+G.li*.07:1,dir=team?-1:1,x0=MX[team]+dir*70,n=c.count||1;
+  for(let k=0;k<n;k++)G.units.push({team,c,key,dir,x:x0-dir*k*16,y:c.air?SKY:GROUND,hp:Math.round(st.hp*pw),max:Math.round(st.hp*pw),r:c.r,spd:c.spd*1.25,air:!!c.air,dmg:Math.round(st.dmg*pw),rate:c.rate,range:c.range,
+    splash:c.splash||0,canAir:!!c.canAir,buildings:!!c.buildings,charge:!!c.charge,cd:.3,born:G.t+k*.2,hit:0,dead:false,bump:0,wait:k*.25});
+  G.fx.push({k:'ring',x:x0,y:c.air?SKY:GROUND,t:0,team});if(team===0)SFX.place()}
+function cast(team,key,lvl,x){const c=cardFor(team,key),st=statsOf(key,lvl);G.fx.push({k:'warn',x,y:GROUND-10,t:0,r:c.rad,heal:c.spell==='heal'});
+  setTimeout(()=>{if(!G||G.over)return;if(c.spell==='bomb'){SFX.boom();G.shake=.35;G.fx.push({k:'boom',x,y:GROUND-10,t:0,r:c.rad,life:.7});
+      for(const u of G.units)if(u.team!==team&&!u.dead&&Math.abs(u.x-x)<c.rad+u.r)hurt(u,st.dmg);
+      const m=G.mon[1-team];if(Math.abs(m.x-x)<c.rad+m.r)hurt(m,Math.round(st.dmg*.4))}
+    else{SFX.heal();G.fx.push({k:'heal',x,y:GROUND-10,t:0,r:c.rad,life:1});for(const u of G.units)if(u.team===team&&!u.dead&&Math.abs(u.x-x)<c.rad+u.r){u.hp=Math.min(u.max,u.hp+st.dmg);text('+'+st.dmg,u.x,u.y-24,'#7CFC7C')}}},400);
+  if(team===0)SFX.place()}
+
+/* ---------- update ---------- */
+const foes=t=>G.units.filter(u=>u.team!==t&&!u.dead);
+function update(dt){G.t+=dt;G.time-=dt;G.shake=Math.max(0,G.shake-dt);const x2=G.time<=60;
+  for(const s of[0,1])G.en[s]=Math.min(10,G.en[s]+dt*(x2?2:1)/2.6*(s?G.L.ai:1));
+  if(G.time<=0)return endGame();
+  const tt=Math.max(0,Math.ceil(G.time));$('clock').textContent=Math.floor(tt/60)+':'+String(tt%60).padStart(2,'0');$('clock').classList.toggle('x2',x2);
+  for(const u of G.units){if(u.dead)continue;u.hit=Math.max(0,u.hit-dt);u.bump=Math.max(0,u.bump-dt*4);if(u.wait>0){u.wait-=dt;continue}
+    // the closest enemy ahead of me (units this kind can hit), else the enemy monster
+    let tgt=null,bd=1e9;
+    if(!u.buildings)for(const e of foes(u.team)){if(e.air&&!u.canAir)continue;const d=(e.x-u.x)*u.dir;if(d>-e.r&&d<bd){bd=d;tgt=e}}
+    const m=G.mon[1-u.team],dm=(m.x-u.x)*u.dir-m.r;
+    if(!tgt||dm<bd){tgt=m;bd=dm}
+    const reach=u.range+u.r+(tgt.b?0:tgt.r)+(u.range<20?8:0);
+    if(bd<=reach){u.cd-=dt;if(u.cd<=0){u.cd=u.rate;fire(u,tgt)}}
+    else{u.cd=Math.min(u.cd,u.rate*.5);u.x+=u.dir*u.spd*dt}}
+  // keep a little gap between friends so they don't stack on one spot
+  for(const t of[0,1]){const line=G.units.filter(u=>u.team===t&&!u.dead&&!u.air).sort((a,b)=>(b.x-a.x)*a.dir);for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],gap=(a.x-b.x)*b.dir;if(gap<5)b.x=a.x-b.dir*5}}
+  for(const m of G.mon){m.hit=Math.max(0,m.hit-dt);m.mouth=Math.max(0,m.mouth-dt*3);if(m.dead)continue;m.cd-=dt;if(m.cd>0)continue;
+    let best=null,bd=1e9;for(const u of foes(m.team)){const d=Math.abs(u.x-m.x);if(d<m.range&&d<bd){bd=d;best=u}}
+    if(best){m.cd=m.rate;m.mouth=1;const sy=m.y-20;G.shots.push({k:m.team?'🪨':'🥚',x:m.x+(m.team?-40:40),y:sy,tgt:best,spd:420,dmg:m.dmg,arc:true,sx:m.x,sy,t:0});if(!m.team&&Math.random()<.4)SFX.cluck()}}
+  for(const s of G.shots){const t=s.tgt;if(t&&!t.dead){s.tx=t.x;s.ty=t.y}const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy),st=s.spd*dt;s.t+=dt;
+    if(d<=st+4){s.done=true;if(t&&!t.dead)hurt(t,s.dmg);G.fx.push({k:'hit',x:s.tx,y:s.ty-6,t:0})}else{s.x+=dx/d*st;s.y+=dy/d*st}}
+  G.shots=G.shots.filter(s=>!s.done);G.units=G.units.filter(u=>!u.dead);
+  for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<(f.life||.6));for(const t of G.texts){t.t+=dt;t.y-=dt*28}G.texts=G.texts.filter(t=>t.t<1);
+  ai(dt);energy()}
+function fire(u,t){u.bump=1;let dmg=u.dmg;if(u.charge){dmg*=2;u.charge=false}
+  if(u.c.proj){G.shots.push({k:u.team&&u.c.proj==='🥚'?'🌰':u.c.proj,x:u.x+u.dir*10,y:u.y-10,tgt:t,spd:300,dmg});if(Math.random()<.3)SFX.cluck();return}
+  if(u.splash){SFX.thud();G.fx.push({k:'boom',x:t.x,y:GROUND-6,t:0,r:u.splash,life:.4});for(const e of foes(u.team)){if(e.air)continue;if(Math.abs(e.x-t.x)<u.splash+e.r)hurt(e,dmg)}if(t.b)hurt(t,dmg);return}
+  hurt(t,dmg);SFX.peck();G.fx.push({k:'hit',x:t.b?t.x-u.dir*t.r*.6:t.x,y:(t.b?t.y:t.y)-8,t:0})}
+function hurt(o,dmg){if(o.dead)return;o.hp-=dmg;o.hit=.12;
+  if(o.b){hpChips();if(o.hp<=0){o.hp=0;o.dead=true;SFX.boom();G.shake=.6;G.fx.push({k:'big',x:o.x,y:o.y,t:0,life:1.3});
+      banner(o.team?(o.boss?'🐔✨ תרנגולת הזהב חופשייה!':'🎉 הפלת את מפלצת השועלים!'):'😱 השועלים הפילו את המפלצת שלך',1800);setTimeout(endGame,o.boss?1800:1000)}}
+  else if(o.hp<=0){o.dead=true;G.fx.push({k:'puff',x:o.x,y:o.y,t:0,team:o.team})}}
+function endGame(){if(!G||G.over)return;G.over=true;const me=G.mon[0],foe=G.mon[1],pm=me.hp/me.max,pf=foe.hp/foe.max;
+  const w=foe.dead?0:me.dead?1:Math.abs(pm-pf)<.005?-1:pm>pf?0:1;
+  const li=G.li,L=G.L,first=!save.stars[li];let coins=0,gems=0,stars=0,unlockedNew=null;
+  if(w===0){stars=1+(pm>.5?1:0)+(pm>.8?1:0);const old=save.stars[li]||0;gems=Math.max(0,stars-old);coins=(first?2:1)*(30+li*12)+(foe.dead?10:0);
+    save.stars[li]=Math.max(old,stars);if(UNLOCK[li+1]&&!save.lv[UNLOCK[li+1]]){unlockedNew=UNLOCK[li+1];save.lv[unlockedNew]=1;if(save.deck.length<8)save.deck.push(unlockedNew)}
+    if(L.boss)save.golden=true}
+  else coins=8+Math.round((1-pf)*20);
+  save.coins+=coins;save.gems+=gems;store();
+  $('endT').textContent=w===0?(L.boss?'🐔✨ הצלת את תרנגולת הזהב!':'🎉 ניצחון!'):w===1?'🦊 השועלים ניצחו':'🤝 תיקו';
+  $('endS').textContent=w===0?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'';
+  $('endP').textContent='+'+coins+' 🪙'+(gems?'  +'+gems+' 💎':'')+(unlockedNew?' · 🎁 לוחם חדש: '+CARDS[unlockedNew].e+' '+CARDS[unlockedNew].n+'!':'')+(w===1?' · משדרגים לוחמים בלול ומנסים שוב!':'')+(w===0&&stars<3?' · ⭐ נוסף: לשמור על המפלצת שלך עם יותר חיים.':'');
+  $('endNext').hidden=!(w===0&&li<LEVELS.length-1);
+  setTimeout(()=>{$('end').hidden=false;(w===0?SFX.win:SFX.lose)();if(coins)setTimeout(SFX.coin,700)},800)}
+$('endNext').onclick=()=>startBattle(G.li+1);$('endAgain').onclick=()=>startBattle(G.li);$('endMap').onclick=()=>{G=null;show('map')};
+function text(s,x,y,col='#fff59a'){G.texts.push({s,x,y,t:0,col})}
+
+/* ---------- computer (the foxes) ---------- */
+function ai(dt){G.aiT-=dt;if(G.aiT>0)return;G.aiT=1.8/G.L.ai+Math.random()*.6;const lvl=G.L.lv;
+  const hand=G.hand[1].map((k,i)=>({k,i,c:CARDS[k]})).filter(h=>h.c.cost<=G.en[1]);if(!hand.length)return;
+  const mine=G.units.filter(u=>u.team===0&&!u.dead),close=mine.filter(u=>u.x>W*.45);
+  const bomb=hand.find(h=>h.c.spell==='bomb');
+  if(bomb&&close.length>=3){const xs=close.map(u=>u.x).sort((a,b)=>a-b);put(bomb,xs[Math.floor(xs.length/2)],lvl);return}
+  let units=hand.filter(h=>!h.c.spell);if(!units.length)return;
+  if(close.length){if(close.some(u=>u.air)){const aa=units.filter(h=>h.c.canAir);if(aa.length)units=aa}units.sort(()=>Math.random()-.5);put(units[0],0,lvl);return}
+  if(G.en[1]>=7.5||(G.time<60&&G.en[1]>=5)){units.sort((a,b)=>(b.c.hp||0)*(b.c.count||1)-(a.c.hp||0)*(a.c.count||1));put(units[0],0,lvl)}}
+function put(h,x,lvl){G.en[1]-=h.c.cost;if(h.c.spell)cast(1,h.k,lvl,x);else spawn(1,h.k,lvl);cycle(1,h.i)}
+
+/* ---------- render ---------- */
+function render(){const s=G.s*G.dpr,c=cx;c.setTransform(s,0,0,s,0,0);if(G.shake>0)c.translate((Math.random()-.5)*G.shake*12,(Math.random()-.5)*G.shake*12);
+  const sky=c.createLinearGradient(0,0,0,GROUND);sky.addColorStop(0,'#7fd0ff');sky.addColorStop(1,'#d8f3ff');c.fillStyle=sky;c.fillRect(-20,-20,W+40,GROUND+20);
+  c.fillStyle='#fff';for(let i=0;i<5;i++){const x=((i*230+G.t*8)%(W+200))-100,y=50+(i%3)*30;c.globalAlpha=.85;c.beginPath();c.arc(x,y,22,0,7);c.arc(x+24,y-8,26,0,7);c.arc(x+50,y,20,0,7);c.fill()}c.globalAlpha=1;
+  c.fillStyle='#8fd16a';c.beginPath();c.moveTo(0,GROUND-40);for(let x=0;x<=W;x+=60)c.quadraticCurveTo(x+30,GROUND-70-(x%120?0:20),x+60,GROUND-40);c.lineTo(W,GROUND);c.lineTo(0,GROUND);c.fill();
+  c.fillStyle='#6cc04a';c.fillRect(-20,GROUND,W+40,H-GROUND+20);c.fillStyle='#8a5a2b';c.fillRect(-20,GROUND+18,W+40,H);
+  c.fillStyle='#a0703a';for(let x=10;x<W;x+=48){c.fillRect(x,GROUND+24,30,6)}
+  // fence posts in the middle of the field
+  c.fillStyle='#c9a46a';for(let x=W/2-60;x<=W/2+60;x+=30){c.fillRect(x-3,GROUND-30,6,34)}c.fillRect(W/2-64,GROUND-22,128,5);
+  if(G.sel>=0){const k=CARDS[G.hand[0][G.sel]];if(k&&k.spell&&G.hover){c.globalAlpha=.6;c.strokeStyle=k.spell==='heal'?'#2BB673':'#ff7a1a';c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.ellipse(G.hover.x,GROUND-10,k.rad,24,0,0,7);c.stroke();c.setLineDash([]);emoji(c,k.e,G.hover.x,GROUND-50,30);c.globalAlpha=1}}
+  for(const m of G.mon)drawMonster(c,m);
+  const list=G.units.slice().sort((a,b)=>a.air-b.air);
+  for(const u of list){if(u.wait>0)continue;const fly=u.air?Math.sin(G.t*4+u.born)*6:0,hop=u.air?0:Math.abs(Math.sin((G.t+u.born)*9))*4,lunge=u.bump*u.dir*6,sz=u.r*2.6;
+    c.fillStyle='#0003';c.beginPath();c.ellipse(u.x,GROUND+4,u.r*1.1,4,0,0,7);c.fill();
+    c.globalAlpha=u.hit>0?.55:1;emoji(c,u.c.e,u.x+lunge,u.y-sz*.42-hop+fly,sz,u.team===0);c.globalAlpha=1;
+    c.fillStyle=u.team?'#e2574c':'#3ea6ff';c.beginPath();c.moveTo(u.x-5,u.y-sz*.95+fly);c.lineTo(u.x+5,u.y-sz*.95+fly);c.lineTo(u.x,u.y-sz*.95+6+fly);c.fill();
+    if(u.hp<u.max)hp(c,u.x,u.y-sz*1.05+fly,u.r*2,u.hp/u.max,u.team)}
+  for(const sh of G.shots)emoji(c,sh.k,sh.x,sh.y,18);
+  for(const f of G.fx){const p=f.t/(f.life||.6);c.save();
+    if(f.k==='hit'){c.globalAlpha=1-p;emoji(c,'💥',f.x,f.y-p*10,22)}
+    else if(f.k==='puff'){c.globalAlpha=1-p;for(let i=0;i<6;i++){const a=i/6*6.28;emoji(c,f.team?'🟤':'🪶',f.x+Math.cos(a)*p*30,f.y-20+Math.sin(a)*p*30,12)}}
+    else if(f.k==='ring'){c.globalAlpha=1-p;c.strokeStyle=f.team?'#e2574c':'#3ea6ff';c.lineWidth=3;c.beginPath();c.ellipse(f.x,f.y,14+p*30,6+p*8,0,0,7);c.stroke()}
+    else if(f.k==='warn'){c.globalAlpha=.7;c.strokeStyle=f.heal?'#2BB673':'#ff7a1a';c.setLineDash([6,5]);c.lineWidth=3;c.beginPath();c.ellipse(f.x,f.y,f.r,22,0,0,7);c.stroke()}
+    else if(f.k==='boom'){c.globalAlpha=1-p;c.fillStyle='#ffb02e';c.beginPath();c.ellipse(f.x,f.y,(f.r||30)*(.4+p),(f.r||30)*(.25+p*.5),0,0,7);c.fill();emoji(c,'💥',f.x,f.y-10,34*(1-p)+12)}
+    else if(f.k==='heal'){c.globalAlpha=1-p;c.fillStyle='#7CFC7C44';c.beginPath();c.ellipse(f.x,f.y,f.r,26,0,0,7);c.fill();for(let i=0;i<8;i++)emoji(c,'🌽',f.x+(i-3.5)*f.r/4,f.y-70+p*60+(i%2)*10,16)}
+    else if(f.k==='big'){c.globalAlpha=1-p;for(let i=0;i<14;i++){const a=i/14*6.28;emoji(c,i%2?'⭐':'💥',f.x+Math.cos(a)*p*120,f.y+Math.sin(a)*p*90,22)}}
+    c.restore()}
+  for(const t of G.texts){c.globalAlpha=1-t.t;c.font='bold 18px Rubik,Arial';c.textAlign='center';c.strokeStyle='#000';c.lineWidth=3;c.strokeText(t.s,t.x,t.y);c.fillStyle=t.col;c.fillText(t.s,t.x,t.y);c.globalAlpha=1}}
+function emoji(c,e,x,y,size,flip){c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.font=`${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,0,0);c.restore()}
+function hp(c,x,y,w,f,team){c.fillStyle='#000a';c.fillRect(x-w/2-1,y-1,w+2,7);c.fillStyle=team?'#e2574c':'#3ea6ff';c.fillRect(x-w/2,y,w*clamp(f,0,1),5)}
+// the two monsters: a big friendly chicken-monster (mine) and a big fox-monster (theirs), drawn with shapes
+function drawMonster(c,m){const t=G.t,f=m.team?-1:1,bob=m.dead?0:Math.sin(t*2+m.team)*4,R=m.r;c.save();c.translate(m.x,m.y+bob);
+  c.fillStyle='#0003';c.beginPath();c.ellipse(0,R+6-bob,R*1.1,12,0,0,7);c.fill();
+  if(m.dead){c.globalAlpha=.6;c.rotate(f*-.5);c.translate(0,24)}
+  const body=m.hit>0?'#ffffff':m.team?(m.boss?'#c97a1a':'#e8772a'):'#ffd23a',dark=m.team?'#9b4a12':'#d79b00';
+  // feet
+  c.fillStyle=m.team?'#2b2414':'#f28c28';c.beginPath();c.ellipse(-R*.4,R*.95,R*.28,R*.12,0,0,7);c.ellipse(R*.4,R*.95,R*.28,R*.12,0,0,7);c.fill();
+  // body
+  const g=c.createRadialGradient(-R*.3*f,-R*.4,R*.2,0,0,R*1.1);g.addColorStop(0,m.hit>0?'#fff':m.team?'#ffb36b':'#fff1a8');g.addColorStop(1,body);c.fillStyle=g;
+  c.beginPath();c.ellipse(0,0,R,R*1.02,0,0,7);c.fill();c.lineWidth=4;c.strokeStyle=dark;c.stroke();
+  if(m.team){// fox ears + white muzzle
+    c.fillStyle=body;for(const s of[-1,1]){c.beginPath();c.moveTo(s*R*.25,-R*.85);c.lineTo(s*R*.75,-R*1.35);c.lineTo(s*R*.85,-R*.55);c.closePath();c.fill();c.stroke()}
+    c.fillStyle='#fff8ec';c.beginPath();c.ellipse(f*R*.25,R*.25,R*.55,R*.45,0,0,7);c.fill()}
+  else{// comb + wings
+    c.fillStyle='#e2574c';for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*R*.22,-R*1.02-(i?0:6),R*.2,0,7);c.fill()}
+    c.fillStyle='#ffe27a';c.beginPath();c.ellipse(-f*R*.9,R*.1,R*.28,R*.45,f*.4+Math.sin(t*6)*.15,0,7);c.fill();c.stroke()}
+  // eyes
+  const look=f*6;for(const s of[-1,1]){c.fillStyle='#fff';c.beginPath();c.ellipse(s*R*.32+look,-R*.28,R*.2,R*.24,0,0,7);c.fill();c.strokeStyle=dark;c.lineWidth=2;c.stroke();
+    c.fillStyle='#1F2A44';c.beginPath();c.arc(s*R*.32+look*1.6,-R*.24,R*.1,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(s*R*.32+look*1.6+3,-R*.29,R*.035,0,7);c.fill()}
+  if(m.team){c.strokeStyle='#2b2414';c.lineWidth=4;for(const s of[-1,1]){c.beginPath();c.moveTo(s*R*.5+look,-R*.62);c.lineTo(s*R*.14+look,-R*.48);c.stroke()}}
+  // mouth / beak (opens when shooting)
+  const open=m.mouth*R*.22;
+  if(m.team){c.fillStyle='#2b2414';c.beginPath();c.ellipse(f*R*.35,R*.12,R*.12,R*.09,0,0,7);c.fill();c.fillStyle='#7a1f1f';c.beginPath();c.ellipse(f*R*.2,R*.4,R*.25,R*.06+open,0,0,7);c.fill()}
+  else{c.fillStyle='#f28c28';c.beginPath();c.moveTo(f*R*.15,R*.02-open);c.lineTo(f*R*.62,R*.12);c.lineTo(f*R*.15,R*.22);c.closePath();c.fill();
+    if(open){c.fillStyle='#e05a0f';c.beginPath();c.moveTo(f*R*.15,R*.2);c.lineTo(f*R*.55,R*.2+open*.4);c.lineTo(f*R*.15,R*.3+open);c.fill()}
+    c.fillStyle='#e2574c';c.beginPath();c.ellipse(f*R*.28,R*.38,R*.08,R*.13,0,0,7);c.fill()}
+  // the golden chicken caged on the boss fox's back
+  if(m.boss&&!m.dead){c.save();c.translate(-f*R*.55,-R*1.05);c.fillStyle='#ffe66b';c.beginPath();c.arc(0,0,R*.28,0,7);c.fill();emoji(c,'🐔',0,2,R*.42);
+    c.strokeStyle='#6b5d45';c.lineWidth=3;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*R*.11,-R*.3);c.lineTo(i*R*.11,R*.3);c.stroke()}c.restore()}
+  c.restore();
+  if(!m.dead)hp(c,m.x,m.y-R*1.55,R*2.1,m.hp/m.max,m.team);
+  c.fillStyle='#fff';c.font='bold 13px Rubik,Arial';c.textAlign='center';c.strokeStyle='#000';c.lineWidth=3;const lbl=Math.ceil(m.hp)+'';c.strokeText(lbl,m.x,m.y-R*1.62);c.fillText(lbl,m.x,m.y-R*1.62)}
+
+show('map');
+})();
+</script>
+</body>
+</html>
