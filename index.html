@@ -32,6 +32,9 @@
 .fixtip ol{margin:4px 0;padding-inline-start:22px}
 .fixtip span{color:#5b6478;font-size:14px}
 .fixmsg{font-weight:700;min-height:1.5em}
+
+.door .art{overflow:hidden}
+.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#141C30}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"פינת המשחקים","alternateName":"פינת המשחקים – משחקים לילדים בעברית","url":"https://yakovega.github.io/pinat-hamischakim/","inLanguage":"he","description":"41 משחקים וכלים לילדים בעברית שעובדים בדפדפן בלי התקנה.","author":{"@type":"Person","name":"איתן וגה"}}
@@ -873,6 +876,16 @@ canvas{display:block}
     try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
     msg.textContent='✅ הכול מעודכן! טוען מחדש…';
     setTimeout(()=>location.replace(location.pathname+'?v='+Date.now().toString(36)),600)};
+})();
+</script>
+<script>
+/* hover a game card to watch a 3-second clip of the game, without opening it */
+(()=>{const PREV=new Set(['about','balls','breakout','bubbles','certificate','characters','checkers','chess','chicken','code','comic','connect4','dots','drill','english','flappy','gifted','guess','handai','kaduraish','madlibs','memory','music','qr','race','riddles','robots','runner','sequence','shop','simon','snow','spell','stars','tanks','timer','traffic','treasure','trivia','wheel','word']);
+  document.querySelectorAll('a.door[href]').forEach(d=>{const f=d.getAttribute('href').split('?')[0].replace(/\.html$/,'');if(!PREV.has(f))return;const art=d.querySelector('.art');if(!art)return;
+    const play=()=>{if(art.querySelector('video.pv'))return;const v=document.createElement('video');v.className='pv';v.src='previews/'+f+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.setAttribute('aria-hidden','true');art.appendChild(v);v.play().catch(()=>{})};
+    const stop=()=>{const v=art.querySelector('video.pv');if(v){v.pause();v.remove()}};
+    if(matchMedia('(hover:hover)').matches){d.addEventListener('mouseenter',play);d.addEventListener('mouseleave',stop)}
+    d.addEventListener('focus',play);d.addEventListener('blur',stop)});
 })();
 </script>
 </body>
