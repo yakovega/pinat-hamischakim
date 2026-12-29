@@ -239,6 +239,7 @@ kbd{display:inline-block;background:#FFF8EC;color:#1F2A44;border-radius:6px;padd
     <span class="r2" id="rot2"><button class="tb" id="rotL" title="לסובב שמאלה">↺ לסובב</button><button class="tb" id="rotR" title="לסובב ימינה">↻</button></span>
     <button class="tb" id="front">⬆️ קדימה</button>
     <button class="tb" id="faceTo" title="מעמיד את מה שבחרתם על אותה רצפה כמו הדמות הכי קרובה">🎯 לשים מול השני</button>
+    <button class="tb" id="toBg" hidden title="התמונה תמלא את כל המשבצת שהיא נמצאת בה">🖼️ לשים כרקע</button>
     <button class="tb" id="editChar" hidden>✏️ לערוך דמות</button>
     <button class="tb" id="editText" hidden>✏️ לשנות טקסט</button>
     <button class="tb" id="delSel">🗑️ למחוק</button>
@@ -657,6 +658,7 @@ function drawOverlay0(c,it){
   if(it.kind==='obj3d'){draw3d(c,it);c.restore();return}
   if(flat&&it.rot){c.translate(it.x,it.y);c.rotate(it.rot*Math.PI/180);c.translate(-it.x,-it.y)}
   if(it.flip&&flat){c.translate(it.x,it.y);c.scale(-1,1);c.translate(-it.x,-it.y)}
+  const sx=flat?(it.sx||1):1,sy=flat?(it.sy||1):1;if(sx!==1||sy!==1){c.translate(it.x,it.y);c.scale(sx,sy);c.translate(-it.x,-it.y)}
   if(it.kind==='emoji'){c.font=`${it.s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(it.ch,it.x,it.y);it.bb=[it.x-it.s*.55,it.y-it.s*.55,it.s*1.1,it.s*1.1]}
   else if(it.kind==='fig'){figure(c,it.x,it.y,it.s,it.pose,it.color);const wf=it.pose==='two'?.5:.32;it.bb=[it.x-it.s*wf,it.y-it.s*.52,it.s*wf*2,it.s*1.04]}
   else if(it.kind==='char'){character(c,it.x,it.y,it.s,it.o);it.bb=[it.x-it.s*.34,it.y-it.s*.55,it.s*.68,it.s*1.08]}
@@ -668,7 +670,9 @@ function drawOverlay0(c,it){
     if(im&&im.complete&&im.naturalWidth){w=h*im.naturalWidth/im.naturalHeight;c.drawImage(im,it.x-w/2,it.y-h/2,w,h)}
     else{c.fillStyle='#E9EEF5';c.fillRect(it.x-w/2,it.y-h/2,w,h)}
     it.bb=[it.x-w/2,it.y-h/2,w,h]}
-  else{
+  if(flat&&(sx!==1||sy!==1)&&it.bb){const[bx,by,bw,bh]=it.bb;it.bb=[it.x+(bx-it.x)*sx,it.y+(by-it.y)*sy,bw*sx,bh*sy]}
+  if(flat){c.restore();return}
+  {
     const st=it.style||(it.kind==='thought'?'thought':'speech');
     const bold=st==='shout'?700:600, fs=st==='whisper'?it.fs*.9:it.fs;
     c.font=`${st==='whisper'?'italic ':''}${bold} ${fs}px Fredoka, Rubik, Arial, sans-serif`;c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
@@ -684,6 +688,7 @@ function drawOverlay0(c,it){
 }
 let layer=null;
 function drawBg(c,b,p){
+  if(b&&b.startsWith('ph:')){const im=photoImage(b.slice(3));if(im&&im.complete&&im.naturalWidth){const k=Math.max(p.w/im.naturalWidth,p.h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.drawImage(im,p.x+(p.w-iw)/2,p.y+(p.h-ih)/2,iw,ih)}else{c.fillStyle='#EEF2F7';c.fillRect(p.x,p.y,p.w,p.h)}return}
   if(b&&b.startsWith('ai:')){const im=aiImage(b.slice(3));if(im&&im.complete&&im.naturalWidth){const k=Math.max(p.w/im.naturalWidth,p.h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.drawImage(im,p.x+(p.w-iw)/2,p.y+(p.h-ih)/2,iw,ih)}else{c.fillStyle='#EEF2F7';c.fillRect(p.x,p.y,p.w,p.h)}return}
   if(b&&BG[b])BG[b].draw(c,p.x,p.y,p.w,p.h);
 }
@@ -708,6 +713,7 @@ function renderPage(c,pg,live,scale=SC){
     if(rulerOn)drawCross(c,sel.bb);
     if(sel.kind==='obj3d'){const[hx,hy]=rot3Handle(sel);c.save();c.fillStyle='#22AA55';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(hx,hy,16,0,Math.PI*2);c.fill();c.stroke();
       c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(hx,hy,8,-.3,Math.PI*1.35);c.stroke();c.beginPath();c.moveTo(hx+8,hy-6);c.lineTo(hx+8,hy+1);c.lineTo(hx+2,hy-2);c.stroke();c.restore()}
+    handles(sel).forEach(([hx,hy,k])=>{c.save();c.fillStyle='#fff';c.strokeStyle='#2B7DE9';c.lineWidth=4;c.beginPath();c.arc(hx,hy,k.length===2?13:10,0,Math.PI*2);c.fill();c.stroke();c.restore()});
     if(isBubble(sel)&&sel.tail){const tx=sel.x+sel.tail[0],ty=sel.y+sel.tail[1];c.save();c.fillStyle='#2B7DE9';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(tx,ty,11,0,Math.PI*2);c.fill();c.stroke();c.restore()}
   }
 }
@@ -830,8 +836,8 @@ function refresh(){
   document.querySelectorAll('[data-layout]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.layout===page().layout));
   const showSel=!!(sel&&items().includes(sel));
   $('selbar').hidden=!showSel;
-  if(showSel){$('editChar').hidden=sel.kind!=='char';$('editText').hidden=!(isBubble(sel)||sel.kind==='text');$('flip').hidden=isBubble(sel)||sel.kind==='text';$('rot3').hidden=sel.kind!=='obj3d';$('rotL').hidden=$('rotR').hidden=isBubble(sel)||sel.kind==='text'||sel.kind==='obj3d';
-    $('selHint').textContent=isBubble(sel)&&sel.tail?'💡 גררו את העיגול הכחול כדי לכוון את החץ של הבועה.':sel.kind==='obj3d'?'💡 גררו את העיגול הירוק 🔄 כדי לסובב בתלת־ממד.':''}
+  if(showSel){$('editChar').hidden=sel.kind!=='char';$('toBg').hidden=sel.kind!=='photo';$('editText').hidden=!(isBubble(sel)||sel.kind==='text');$('flip').hidden=isBubble(sel)||sel.kind==='text';$('rot3').hidden=sel.kind!=='obj3d';$('rotL').hidden=$('rotR').hidden=isBubble(sel)||sel.kind==='text'||sel.kind==='obj3d';
+    $('selHint').textContent=isBubble(sel)&&sel.tail?'💡 גררו את העיגול הכחול כדי לכוון את החץ של הבועה.':sel.kind==='obj3d'?'💡 גררו את העיגול הירוק 🔄 כדי לסובב בתלת־ממד.':canStretch(sel)?'💡 גררו עיגול בפינה כדי להגדיל או להקטין, ועיגול בצד כדי למתוח לרוחב או לגובה.':''}
   updateRulerBar();
   persist();
 }
@@ -883,12 +889,27 @@ function manualFix(kind){
 
 /* ---------- pointer ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+/* ---------- resize handles: corners keep the shape, sides stretch it wider or taller ---------- */
+const canStretch=it=>it&&!isBubble(it)&&it.kind!=='text'&&it.kind!=='obj3d';
+function handles(it){if(!it||!it.bb)return[];const[x,y,w,h]=it.bb,x0=x-6,y0=y-6,x1=x+w+6,y1=y+h+6,mx=(x0+x1)/2,my=(y0+y1)/2;
+  const hs=[[x0,y0,'nw'],[x1,y0,'ne'],[x0,y1,'sw'],[x1,y1,'se']];if(canStretch(it))hs.push([mx,y0,'n'],[mx,y1,'s'],[x0,my,'w'],[x1,my,'e']);return hs}
+function handleAt(p){if(!sel||!items().includes(sel))return null;for(const h of handles(sel))if(dist(p,h)<22)return h;return null}
+const CURSOR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize'};
+function startResize(p,h){const[x,y,w,hh]=sel.bb;const c=[x+w/2,y+hh/2];
+  drag={resize:h[2],c,start:p,d0:Math.max(8,dist(p,c)),s0:sel.s,fs0:sel.fs,tail0:sel.tail&&sel.tail.slice(),sx0:sel.sx||1,sy0:sel.sy||1,dx0:Math.max(8,Math.abs(p[0]-c[0])),dy0:Math.max(8,Math.abs(p[1]-c[1])),moved:false}}
+function doResize(p){const d=drag,k=d.resize;
+  if(k.length===2){const f=dist(p,d.c)/d.d0;
+    if(d.fs0){const fs=Math.max(12,Math.min(80,d.fs0*f)),r=fs/d.fs0;sel.fs=fs;if(d.tail0)sel.tail=d.tail0.map(v=>v*r)}else sel.s=Math.max(20,Math.min(900,d.s0*f))}
+  else if(k==='e'||k==='w')sel.sx=Math.max(.2,Math.min(5,d.sx0*Math.abs(p[0]-d.c[0])/d.dx0));
+  else sel.sy=Math.max(.2,Math.min(5,d.sy0*Math.abs(p[1]-d.c[1])/d.dy0));
+  d.moved=true;refresh()}
 function hit(p){const arr=items();for(let i=arr.length-1;i>=0;i--){const it=arr[i];if(OVER.has(it.kind)&&it.bb){const[x,y,w,h]=it.bb;if(p[0]>=x&&p[0]<=x+w&&p[1]>=y&&p[1]<=y+h)return it}}return null}
 let drag=null;
 cv.addEventListener('pointerdown',e=>{
   const p=pos(e);closeTyper();
   // grab a selected bubble's tail handle, whatever the tool
   if(sel&&sel.kind==='obj3d'&&sel.bb&&items().includes(sel)&&dist(p,rot3Handle(sel))<22){snap();drag={rot3:true,last:p,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(!(rulerOn&&markMode)){const hh=handleAt(p);if(hh){snap();startResize(p,hh);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}}
   if(sel&&isBubble(sel)&&sel.tail&&dist(p,[sel.x+sel.tail[0],sel.y+sel.tail[1]])<22){snap();drag={tail:true,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   if(rulerOn&&markMode){
     const h=hit(p);
@@ -917,6 +938,8 @@ cv.addEventListener('pointermove',e=>{
   const p=pos(e);
   if(marquee){marquee[1]=p;refresh();return}
   if(drag&&drag.mark&&!drag.moved&&dist(p,drag.start)<6)return;
+  if(!drag&&!current){const hh=handleAt(p);cv.style.cursor=hh?CURSOR[hh[2]]:''}
+  if(drag&&drag.resize&&sel){doResize(p);return}
   if(drag&&drag.rot3&&sel){sel.yaw=((sel.yaw||0)+(p[0]-drag.last[0])*0.7)%360;sel.pitch=Math.max(-90,Math.min(90,(sel.pitch||0)+(p[1]-drag.last[1])*0.7));drag.last=p;drag.moved=true;refresh();return}
   if(drag&&sel){if(drag.tail){sel.tail=[p[0]-sel.x,p[1]-sel.y]}else{const[nx,ny]=alignSnap(p[0]-drag.dx,p[1]-drag.dy,e.altKey);sel.x=nx;sel.y=ny}drag.moved=true;refresh();return}
   if(!current)return;const l=current.pts[current.pts.length-1];if(dist(p,l)>1.2){current.pts.push(p);refresh()}
@@ -1009,6 +1032,7 @@ $('paint3').onclick=()=>{if(!sel||sel.kind!=='obj3d')return;snap();sel.color=S.c
 $('front').onclick=()=>{if(!sel)return;snap();const a=items();a.splice(a.indexOf(sel),1);a.push(sel);refresh()};
 $('delSel').onclick=()=>{if(!sel)return;snap();const a=items();a.splice(a.indexOf(sel),1);sel=null;refresh();setStatus('🗑️ נמחק. התחרטתם? לחצו "ביטול".')};
 $('unsel').onclick=()=>{sel=null;refresh()};
+$('toBg').onclick=()=>{if(!sel||sel.kind!=='photo')return;let i=panelAt(sel.x,sel.y);if(i<0)i=0;snap();const pg=page();pg.bgs=pg.bgs||[];pg.bgs[i]='ph:'+sel.id;const a=items();a.splice(a.indexOf(sel),1);sel=null;refresh();setStatus('🖼️ התמונה הפכה לרקע של המשבצת! התחרטתם? לחצו "ביטול".')};
 $('editText').onclick=()=>{if(sel)openTyper(null,null,sel)};
 $('editChar').onclick=()=>{if(sel&&sel.kind==='char')openBuilder(sel)};
 
@@ -1299,7 +1323,7 @@ const aiImgs={};
 function svgUrl(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function aiFind(id){return book.aiBgs.find(z=>z.id===id)||book.aiChars.find(z=>z.id===id)||book.aiStick.find(z=>z.id===id)}
 function aiImage(id){if(aiImgs[id])return aiImgs[id];const a=aiFind(id);if(!a)return null;const im=new Image();im.onload=()=>refresh();im.src=svgUrl(a.svg);aiImgs[id]=im;return im}
-function bgName(k){if(k&&k.startsWith('ai:')){const a=book.aiBgs.find(z=>z.id===k.slice(3));return a?a.prompt:'AI'}return BG[k]?BG[k].name:''}
+function bgName(k){if(k&&k.startsWith('ph:'))return 'התמונה שלי';if(k&&k.startsWith('ai:')){const a=book.aiBgs.find(z=>z.id===k.slice(3));return a?a.prompt:'AI'}return BG[k]?BG[k].name:''}
 function cleanSvg(text){
   const m=String(text).match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;
   let s=m[0].replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/<image[\s\S]*?>/gi,'')
