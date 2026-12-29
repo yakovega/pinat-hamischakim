@@ -40,6 +40,10 @@
 .pwfield{background:#FFF8EC;color:#1F2A44;border-radius:10px;padding:7px 10px;font-weight:700;font-size:15px;direction:ltr;text-align:left;border:3px solid #FFC94A}
 .pwrule{border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
 .pwrule.ok{background:#2fbf71;color:#0f2a20}.pwrule.bad{background:#ff5a3c;color:#2a0d08}
+h1 .hopper{display:inline-block}
+h1 .hopper.hop{animation:hop 1.1s cubic-bezier(.3,.7,.4,1)}
+@keyframes hop{0%{transform:none}25%{transform:translateY(-60px) rotate(0)}70%{transform:translateY(-60px) rotate(360deg)}88%{transform:translateY(6px) rotate(360deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){h1 .hopper.hop{animation:none}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"פינת המשחקים","url":"https://yakovega.github.io/pinat-hamischakim/","inLanguage":"he","description":"עשרות משחקים וכלים לילדים בעברית שעובדים בדפדפן בלי התקנה.","author":{"@type":"Person","name":"איתן וגה"}}
@@ -325,7 +329,7 @@ canvas{display:block}
 
 <main dir="rtl">
   <header>
-    <h1>פינת המשחקים</h1>
+    <h1><span class="hopper">פינת המשחקים</span></h1>
     <p class="by">יוצר: <b>איתן וגה</b></p>
     <p>בחרו משחק ולחצו כדי להתחיל</p>
     <a class="ideabtn" href="ideas.html">💡 יש לך רעיון? ספרו לאיתן</a>
@@ -908,6 +912,12 @@ canvas{display:block}
 /* a game shows "חדש!" for 5 days after it was added (data-added on its card) */
 document.querySelectorAll('a.door[data-added]').forEach(d=>{const t=new Date(d.dataset.added+'T00:00:00');const days=(Date.now()-t)/864e5;
   if(days>=0&&days<5){const tag=d.querySelector('.tag');if(tag)tag.textContent='חדש! · '+tag.textContent}});
+</script>
+<script>
+/* click the big title 3 times: it jumps, spins and lands back */
+(()=>{const h=document.querySelector('h1 .hopper');if(!h)return;let n=0,t=0;h.style.cursor='default';
+  h.addEventListener('click',()=>{const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=3){n=0;h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')}});
+  h.addEventListener('animationend',()=>h.classList.remove('hop'))})();
 </script>
 </body>
 </html>
