@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מעבדת ההצפנות – פינת המשחקים</title>
+<meta name="description" content="מעבדת ההצפנות: כותבים מילה או מספר, ומצפינים אותם ב־10 סוגי הצפנות, מהקל לקשה: אתב״ש, אלב״ם, גימטריה, מורס, צופן קיסר ועוד. אפשר לשרשר כמה הצפנות, לפענח בחזרה, ולשחק באתגר הבלשים.">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/cipher.html">
+<meta property="og:title" content="מעבדת ההצפנות – פינת המשחקים">
+<meta property="og:description" content="10 סוגי הצפנות בעברית, מהקל לקשה. מצפינים, משרשרים, מפענחים, ומשחקים באתגר הבלשים.">
+<meta property="og:url" content="https://yakovega.github.io/pinat-hamischakim/cipher.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@400;600;800&display=swap">
+<style>
+/* Layout: a tab bar (lab / detective challenge). The lab: text box, a grid of 10 cipher cards (easy to hard),
+   the chain of chosen ciphers with every step's result, and the final result. Same toy-box look as the hub. */
+:root{color-scheme:dark;--ground:#141C30;--card:#1F2A44;--card2:#26345a;--paper:#FFF8EC;--sun:#FFC94A;--orange:#F28C28;--green:#2fbf71;--red:#ff6b52;--muted:#C9D2E6;--line:#33416A;
+  --display:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;--body:'Rubik',Arial,sans-serif;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--ground);color:var(--paper);font-family:var(--body);min-height:100vh;padding:14px max(16px,env(safe-area-inset-left,0px)) 40px}
+[hidden]{display:none!important}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:clamp(26px,5vw,40px);margin:0;color:var(--sun)}
+.homelink{background:var(--sun);color:#1F2A44;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
+.intro{color:var(--muted);margin:0;line-height:1.5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--paper);border-radius:99px;padding:10px 20px;font:700 17px var(--body);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--sun);color:#1F2A44;border-color:var(--sun)}
+.box{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0;font:700 20px var(--display);color:var(--sun)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea,input[type=text],input[type=number]{background:var(--paper);color:#1F2A44;border:3px solid var(--line);border-radius:14px;padding:10px 14px;font:600 20px var(--body)}
+textarea{width:100%;min-height:60px;resize:vertical;}
+textarea:focus,input:focus{outline:none;border-color:var(--sun)}
+.mode{display:flex;gap:6px}
+.mode button{border:2px solid var(--line);background:var(--card2);color:var(--paper);border-radius:12px;padding:8px 14px;font:600 15px var(--body);cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#0f2a20}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cip{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:10px 12px;text-align:right;color:var(--paper);cursor:pointer;display:flex;flex-direction:column;gap:4px;font-family:var(--body)}
+.cip:hover{border-color:var(--sun)}
+.cip{position:relative}
+.cip[aria-pressed="true"]{border-color:var(--orange);background:#4a3418}
+.cip .badge{position:absolute;top:-10px;left:-10px;min-width:34px;height:34px;border-radius:99px;background:var(--orange);color:#1F2A44;font:700 19px var(--display);display:grid;place-items:center;border:3px solid var(--ground)}
+.cip b{font:700 17px var(--display)}
+.cip .lv{font-size:12px;color:var(--sun);letter-spacing:1px}
+.cip small{color:var(--muted);font-size:13px;line-height:1.35}
+.chain{display:flex;flex-direction:column;gap:8px}
+.step{background:var(--card2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;border-inline-start:5px solid var(--orange)}
+.step .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step .head b{font-family:var(--display);font-size:16px}
+.step.dragging{opacity:.95;box-shadow:0 10px 30px #000a;transform:scale(1.02);border-inline-start-color:var(--sun);position:relative;z-index:5}
+.step.holding{outline:3px dashed var(--sun)}
+.grip{cursor:grab;touch-action:none;user-select:none;font-size:22px;line-height:1;padding:2px 6px;border-radius:8px;color:var(--muted)}
+.grip:hover{color:var(--sun)}
+.step{user-select:none;-webkit-user-select:none}
+.step .out{font:600 18px/1.45 var(--body);word-break:break-word;unicode-bidi:plaintext;background:#ffffff10;border-radius:10px;padding:6px 10px}
+.mini{border:2px solid var(--line);background:transparent;color:var(--paper);border-radius:99px;padding:4px 12px;font:600 14px var(--body);cursor:pointer}
+.mini:hover{border-color:var(--sun)}
+.step input{font-size:16px;padding:4px 10px;width:110px;border-width:2px}
+.result{background:var(--paper);color:#1F2A44;border-radius:16px;padding:14px 16px;font:800 26px/1.4 var(--body);word-break:break-word;unicode-bidi:plaintext;min-height:60px}
+.empty{color:var(--muted);text-align:center;padding:8px}
+.big{font-family:var(--display);font-weight:700;font-size:19px;border:0;border-radius:99px;padding:10px 26px;background:var(--orange);color:#1F2A44;cursor:pointer;box-shadow:0 4px 0 #a85c12}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #a85c12}
+.big.alt{background:var(--sun);box-shadow:0 4px 0 #b88a1c}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lvl{border:2px solid var(--line);background:var(--card2);color:var(--paper);border-radius:14px;padding:10px 4px;font:700 18px var(--display);cursor:pointer}
+.lvl[aria-pressed="true"]{border-color:var(--sun);background:#3a3a20}
+.lvl:disabled{opacity:.4;cursor:not-allowed}
+.lvl .st{display:block;font-size:13px}
+.secret{background:var(--paper);color:#1F2A44;border-radius:16px;padding:16px;font:800 30px/1.4 var(--body);text-align:center;word-break:break-word;}
+.help{color:var(--muted);line-height:1.5;margin:0}
+.table{display:flex;flex-wrap:wrap;gap:6px}
+.table span{background:#ffffff14;border-radius:8px;padding:4px 8px;font-size:15px;direction:rtl}
+.msg{font-weight:700;min-height:24px}
+.msg.ok{color:var(--green)}.msg.no{color:var(--red)}
+@media (max-width:560px){.levels{grid-template-columns:repeat(5,minmax(0,1fr))}.result{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>🔐 מעבדת ההצפנות</h1><a class="homelink" href="index.html">🏠 דף הבית</a></div>
+  <p class="intro">כותבים מילה או מספר, ובוחרים הצפנות. אפשר לשים כמה הצפנות אחת אחרי השנייה, והתוצאה של כל אחת נכנסת לבאה. יש 10 סוגי הצפנות, מהקלה (⭐) ועד הכי קשה (⭐⭐⭐⭐⭐).</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabLab" aria-selected="true">🧪 מעבדה</button>
+    <button class="tab" role="tab" id="tabGame" aria-selected="false">🕵️ אתגר הבלשים</button>
+  </div>
+
+  <!-- ===== the lab ===== -->
+  <section id="lab" class="box" style="gap:16px">
+    <div class="row" style="justify-content:space-between">
+      <label for="src"><b>מה להצפין?</b></label>
+      <div class="mode" role="group" aria-label="מצב">
+        <button id="mEnc" aria-pressed="true">🔒 להצפין</button>
+        <button id="mDec" aria-pressed="false">🔓 לפענח</button>
+      </div>
+    </div>
+    <textarea id="src" rows="2" placeholder="למשל: איתן">איתן</textarea>
+
+    <div><h2>בחרו הצפנות</h2><p class="help" style="margin:4px 0 0">לוחצים על הצפנה והיא נצבעת בכתום עם מספר: 1 היא הראשונה, 2 השנייה וכן הלאה. לוחצים שוב כדי להוריד אותה. כדי להחליף סדר, לוחצים לחיצה ארוכה על שורה בשרשרת (או תופסים את ⠿) וגוררים למעלה או למטה.</p></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="row" style="justify-content:space-between"><h2 id="chainTitle">שרשרת ההצפנות</h2><button class="mini" id="clear">🗑️ לנקות הכול</button></div>
+    <div class="chain" id="chain"></div>
+
+    <div class="row" style="justify-content:space-between"><h2 id="resTitle">התוצאה</h2><button class="mini" id="copy">📋 להעתיק</button></div>
+    <div class="result" id="result"></div>
+    <div class="row">
+      <button class="big alt" id="useAsInput">⬆️ לשים את התוצאה למעלה</button>
+      <button class="big" id="example">✨ הדוגמה של איתן</button>
+    </div>
+  </section>
+
+  <!-- ===== the detective challenge ===== -->
+  <section id="game" class="box" hidden style="gap:14px">
+    <h2>🕵️ פצחו את הקוד!</h2>
+    <p class="help">בכל שלב יש הצפנה אחרת, מהקלה ועד הכי קשה. פענחו את המילה הסודית וכתבו אותה. כל שלב שפותרים פותח את השלב הבא.</p>
+    <div class="levels" id="levels"></div>
+    <div class="row" style="justify-content:space-between"><b id="gName"></b><span id="gStars" style="color:var(--sun)"></span></div>
+    <p class="help" id="gHow"></p>
+    <div class="secret" id="gSecret"></div>
+    <div class="table" id="gTable"></div>
+    <div class="row">
+      <input type="text" id="gAns" placeholder="מה המילה הסודית?" autocomplete="off" style="flex:1;min-width:180px">
+      <button class="big" id="gCheck">✅ לבדוק</button>
+    </div>
+    <div class="row"><button class="mini" id="gHint">💡 רמז</button><button class="mini" id="gNew">🔄 קוד אחר</button></div>
+    <div class="msg" id="gMsg" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- letters ---------- */
+const HE='אבגדהוזחטיכלמנסעפצקרשת', EN='abcdefghijklmnopqrstuvwxyz';
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}, TOFIN={'כ':'ך','מ':'ם','נ':'ן','פ':'ף','צ':'ץ'};
+const norm=s=>s.replace(/[ךםןףץ]/g,c=>FIN[c]);
+const finals=s=>s.replace(/[כמנפצ](?![א-ת])/g,(c,i)=>i>0&&/[א-ת]/.test(s[i-1])?TOFIN[c]:c);
+const VAL={};HE.split('').forEach((c,i)=>VAL[c]=i<9?i+1:i<18?(i-8)*10:(i-17)*100);
+const LET={};Object.entries(VAL).forEach(([c,v])=>LET[v]=c);
+function shiftChar(c,n){const h=HE.indexOf(c);if(h>=0)return HE[((h+n)%22+22)%22];const lo=c.toLowerCase(),e=EN.indexOf(lo);if(e>=0){const r=EN[((e+n)%26+26)%26];return c===lo?r:r.toUpperCase()}return c}
+function numToHeb(n){if(!n)return '0';let s='';while(n>=400){s+='ת';n-=400}if(n>=100){s+=LET[Math.floor(n/100)*100];n%=100}
+  if(n===15)return s+'טו';if(n===16)return s+'טז';if(n>=10){s+=LET[Math.floor(n/10)*10];n%=10}if(n)s+=LET[n];return s}
+// a number back to a letter: past 400 (ת) start counting again from א (401 → א); a number that is no single letter is written with letters (89 → פט)
+function gemLetter(n){if(!n)return '0';if(n>400)n=(n-1)%400+1;return LET[n]||numToHeb(n)}
+const hebToNum=w=>[...norm(w)].reduce((a,c)=>a+(VAL[c]||0),0);
+const MORSE_HE={'א':'.-','ב':'-...','ג':'--.','ד':'-..','ה':'---','ו':'.','ז':'--..','ח':'....','ט':'..-','י':'..','כ':'-.-','ל':'.-..','מ':'--','נ':'-.','ס':'-.-.','ע':'.---','פ':'.--.','צ':'.--','ק':'--.-','ר':'.-.','ש':'...','ת':'-'};
+const MORSE_EN={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..'};
+const MORSE_NUM=['-----','.----','..---','...--','....-','.....','-....','--...','---..','----.'];
+const KB={q:'/',w:"'",e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'ן',o:'ם',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'ך',';':'ף',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'ץ'};
+const KB_R={};Object.entries(KB).forEach(([e,h])=>{if(/[א-ת]/.test(h))KB_R[h]=e});
+
+/* ---------- the 10 ciphers (enc = encrypt, dec = decrypt) ---------- */
+const CIPHERS=[
+ {id:'rev',name:'🔄 היפוך',lv:1,how:'כותבים את הכול מהסוף להתחלה.',enc:s=>[...s].reverse().join(''),dec:s=>[...s].reverse().join('')},
+ {id:'atbash',name:'🔀 אתב״ש',lv:1,how:'האות הראשונה מתחלפת באחרונה: א↔ת, ב↔ש, ג↔ר… (באנגלית A↔Z).',
+   enc:s=>finals([...norm(s)].map(c=>{const h=HE.indexOf(c);if(h>=0)return HE[21-h];const lo=c.toLowerCase(),e=EN.indexOf(lo);if(e>=0){const r=EN[25-e];return c===lo?r:r.toUpperCase()}return c}).join('')),dec:null},
+ {id:'albam',name:'🔁 אלב״ם',lv:2,how:'חוצים את האלף־בית לשניים: א↔ל, ב↔מ, ג↔נ… (באנגלית A↔N).',
+   enc:s=>finals([...norm(s)].map(c=>HE.includes(c)?shiftChar(c,11):shiftChar(c,13)).join('')),dec:null},
+ {id:'kb',name:'⌨️ מקלדת',lv:2,how:'כל אות עברית הופכת לאות האנגלית שעל אותו מקש במקלדת (ש↔A), ולהפך.',
+   enc:s=>[...s].map(c=>KB_R[c]?KB_R[c]:KB[c.toLowerCase()]&&/[a-z;,.]/i.test(c)?KB[c.toLowerCase()]:c).join(''),dec:null},
+ {id:'caesar',name:'➡️ צופן קיסר',lv:3,how:'מזיזים כל אות כמה מקומות קדימה באלף־בית. עם 3: א→ד, ב→ה…',param:{kind:'num',def:3,label:'כמה מקומות'},
+   enc:(s,n)=>finals([...norm(s)].map(c=>shiftChar(c,+n||0)).join('')),dec:(s,n)=>finals([...norm(s)].map(c=>shiftChar(c,-(+n||0))).join(''))},
+ {id:'gem',name:'🔢 גימטריה',lv:3,how:'כל אות הופכת למספר שלה: א=1, ב=2… י=10, כ=20… ק=100… ת=400. בין האותיות שמים נקודה. בפענוח, מספר גדול מ־400 מתחיל לספור מחדש (401=א).',
+   enc:s=>{let out='',prev=false;for(const c of norm(s)){if(VAL[c]){out+=(prev?'.':'')+VAL[c];prev=true}else{out+=c;prev=false}}return out},
+   dec:s=>finals(s.replace(/(\d+)(\.(?=\d))?/g,(m,n)=>gemLetter(+n)))},
+ {id:'num2heb',name:'🔤 מספרים לאותיות',lv:4,how:'כל מספר נכתב באותיות, כמו בתאריך עברי: 15=טו, 26=כו, 461=תסא.',
+   enc:s=>s.replace(/\d+/g,m=>numToHeb(+m)),dec:s=>s.replace(/[א-ת]+/g,w=>String(hebToNum(w)))},
+ {id:'digits',name:'🪞 אתב״ש של מספרים',lv:4,how:'כל ספרה מתחלפת בספרה שמולה: 0↔9, 1↔8, 2↔7, 3↔6, 4↔5.',enc:s=>s.replace(/\d/g,d=>9-d),dec:null},
+ {id:'morse',name:'📡 מורס',lv:5,how:'כל אות הופכת לנקודות (.) וקווים (-). בין אות לאות יש רווח, ובין מילה למילה /.',
+   enc:s=>{const out=[];for(const c of norm(s)){const lo=c.toLowerCase();if(c===' '){out.push('/');continue}const m=MORSE_HE[c]||MORSE_EN[lo]||(/\d/.test(c)?MORSE_NUM[+c]:c==='.'?'.-.-.-':null);if(m)out.push(m)}return out.join(' ')},
+   dec:s=>{const he=Object.fromEntries(Object.entries(MORSE_HE).map(([k,v])=>[v,k])),num=Object.fromEntries(MORSE_NUM.map((v,i)=>[v,String(i)]));
+     return finals(s.trim().split(/\s+/).map(t=>t==='/'?' ':t==='.-.-.-'?'.':num[t]??he[t]??'?').join(''))}},
+ {id:'vig',name:'🗝️ צופן ויז׳נר',lv:5,how:'יש מילת מפתח. כל אות זזה קדימה לפי אות אחרת במפתח (א=0, ב=1, ג=2…), ואז מתחילים את המפתח מחדש.',param:{kind:'text',def:'סוד',label:'מילת מפתח'},
+   enc:(s,k)=>vig(s,k,1),dec:(s,k)=>vig(s,k,-1)},
+];
+function vig(s,key,dir){const ks=[...norm(key||'')].map(c=>{const h=HE.indexOf(c);if(h>=0)return h;const e=EN.indexOf(c.toLowerCase());return e>=0?e:null}).filter(x=>x!==null);
+  if(!ks.length)return s;let i=0;return finals([...norm(s)].map(c=>{if(HE.includes(c)||EN.includes(c.toLowerCase())){const r=shiftChar(c,dir*ks[i%ks.length]);i++;return r}return c}).join(''))}
+CIPHERS.forEach(c=>{if(!c.dec)c.dec=c.enc});
+const byId=Object.fromEntries(CIPHERS.map(c=>[c.id,c]));
+const stars=n=>'⭐'.repeat(n);
+// numbers and morse read left to right, Hebrew right to left
+function show(el,t){el.textContent=t;el.dir=/[א-ת]/.test(t)?'rtl':'ltr'}
+
+/* ---------- the lab ---------- */
+let chain=[],decode=false;
+try{const sv=JSON.parse(localStorage.getItem('cipher-lab')||'null');if(sv){chain=sv.chain.filter((x,i,a)=>byId[x.id]&&a.findIndex(y=>y.id===x.id)===i);$('src').value=sv.src??'איתן'}}catch(e){}
+function saveLab(){try{localStorage.setItem('cipher-lab',JSON.stringify({chain,src:$('src').value}))}catch(e){}}
+CIPHERS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cip';b.innerHTML=`<span class="lv">${stars(c.lv)}</span><b>${c.name}</b><small>${c.how}</small>`;
+  b.dataset.id=c.id;b.setAttribute('aria-pressed','false');
+  // click to add the cipher to the chain, click again to take it out
+  b.onclick=()=>{const i=chain.findIndex(x=>x.id===c.id);if(i>=0)chain.splice(i,1);else chain.push({id:c.id,p:c.param?c.param.def:null});run()};$('grid').appendChild(b)});
+function marks(){document.querySelectorAll('.cip').forEach(b=>{const i=chain.findIndex(x=>x.id===b.dataset.id);b.setAttribute('aria-pressed',i>=0);
+  let bd=b.querySelector('.badge');if(i>=0){if(!bd){bd=document.createElement('span');bd.className='badge';b.appendChild(bd)}bd.textContent=i+1}else if(bd)bd.remove()})}
+function run(){
+  const box=$('chain');box.textContent='';let cur=$('src').value;
+  const order=decode?chain.map((x,i)=>[x,i]).reverse():chain.map((x,i)=>[x,i]);
+  if(!chain.length){box.innerHTML='<div class="empty">עוד לא בחרתם הצפנה. לחצו על אחת מהכרטיסים למעלה 👆</div>'}
+  order.forEach(([st,i],k)=>{const c=byId[st.id];const before=cur;cur=(decode?c.dec:c.enc)(cur,st.p);
+    const el=document.createElement('div');el.className='step';
+    el.dataset.i=i;
+    el.innerHTML=`<div class="head"><span class="grip" title="לגרור כדי להחליף מקום" aria-hidden="true">⠿</span><b>${k+1}. ${c.name}</b>${c.param?`<label>${c.param.label}: <input ${c.param.kind==='num'?'type="number" min="1" max="25"':'type="text"'} value=""></label>`:''}<span style="flex:1"></span>
+      <button class="mini" data-up title="להזיז למעלה">⬆️</button><button class="mini" data-del title="להוריד">✖</button></div><div class="out"></div>`;
+    show(el.querySelector('.out'),cur);
+    if(before===cur&&before.trim()){const w=document.createElement('small');w.style.color='var(--sun)';w.textContent=/[א-תa-z]/i.test(before)?'⚠️ ההצפנה הזאת לא שינתה כלום.':'⚠️ ההצפנה הזאת לא שינתה כלום, כי אין כאן אותיות. נסו לשים אותה לפני '+(/[.-]{2}/.test(before)?'המורס':'ההצפנה הקודמת')+' (עם ⬆️).';el.appendChild(w)}
+    const inp=el.querySelector('input');if(inp){inp.value=st.p;inp.oninput=()=>{st.p=inp.value;refreshOutputs()}}
+    el.querySelector('[data-del]').onclick=()=>{chain.splice(i,1);run()};
+    el.querySelector('[data-up]').onclick=()=>{if(i>0){[chain[i-1],chain[i]]=[chain[i],chain[i-1]];run()}};
+    box.appendChild(el);dragify(el)});
+  show($('result'),chain.length?cur:$('src').value);
+  $('chainTitle').textContent=decode?'שרשרת הפענוח (מהסוף להתחלה)':'שרשרת ההצפנות';
+  $('resTitle').textContent=decode?'המילה המפוענחת':'המילה המוצפנת';marks();saveLab()}
+// update the step outputs while typing a key, without rebuilding (keeps the cursor in the box)
+/* hold a step (or grab ⠿) and drag it up or down to change the order */
+function dragify(el){let timer=null,start=null,active=false,lastY=0;
+  const begin=e=>{active=true;el.classList.remove('holding');el.classList.add('dragging');try{el.setPointerCapture(e.pointerId)}catch(_){}};
+  el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input,label'))return;start=[e.clientX,e.clientY];lastY=e.clientY;
+    if(e.target.closest('.grip')){e.preventDefault();begin(e);return}
+    el.classList.add('holding');timer=setTimeout(()=>begin(e),350)});
+  el.addEventListener('pointermove',e=>{if(!start)return;
+    if(!active){if(Math.hypot(e.clientX-start[0],e.clientY-start[1])>8){clearTimeout(timer);el.classList.remove('holding');start=null}return}
+    e.preventDefault();lastY=e.clientY;el.style.transform=`translateY(${e.clientY-start[1]}px) scale(1.02)`});
+  const end=()=>{clearTimeout(timer);el.classList.remove('holding');if(!active){start=null;return}active=false;el.classList.remove('dragging');el.style.transform='';start=null;
+    const steps=[...el.parentNode.querySelectorAll('.step')],others=steps.filter(x=>x!==el);
+    const pos=others.filter(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2<lastY}).length;
+    others.splice(pos,0,el);const idx=others.map(x=>+x.dataset.i);if(decode)idx.reverse();chain=idx.map(i=>chain[i]);run()};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+function refreshOutputs(){let cur=$('src').value;const outs=[...$('chain').querySelectorAll('.out')];
+  const order=decode?chain.slice().reverse():chain;order.forEach((st,k)=>{const c=byId[st.id];cur=(decode?c.dec:c.enc)(cur,st.p);if(outs[k])show(outs[k],cur)});
+  show($('result'),chain.length?cur:$('src').value);saveLab()}
+$('src').oninput=refreshOutputs;
+$('mEnc').onclick=()=>{decode=false;$('mEnc').setAttribute('aria-pressed',true);$('mDec').setAttribute('aria-pressed',false);run()};
+$('mDec').onclick=()=>{decode=true;$('mDec').setAttribute('aria-pressed',true);$('mEnc').setAttribute('aria-pressed',false);run()};
+$('clear').onclick=()=>{chain=[];run()};
+$('useAsInput').onclick=()=>{$('src').value=$('result').textContent;chain=[];run();$('src').focus()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('result').textContent);$('copy').textContent='✅ הועתק!'}catch(e){$('copy').textContent='לא הצלחתי להעתיק'}setTimeout(()=>$('copy').textContent='📋 להעתיק',1500)};
+$('example').onclick=()=>{$('src').value='איתן';decode=false;$('mEnc').click();chain=[{id:'gem'},{id:'digits'},{id:'num2heb'},{id:'atbash'}];run()};
+
+/* ---------- detective challenge ---------- */
+const WORDS='שלום חתול כלב גלידה משחק ירח שמש פיצה חבר מחשב כדור ספר דבש עוגה פרפר ציפור תפוח בית אריה סוד מפתח בלש אוצר מטמון רובוט חללית'.split(' ');
+const KEYS='סוד בלש קוד'.split(' ');
+let done={},lvl=0,secret=null,hint=0;try{done=JSON.parse(localStorage.getItem('cipher-done')||'{}')}catch(e){}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function makeSecret(i){const c=CIPHERS[i];
+  if(c.id==='num2heb'){const n=10+Math.floor(Math.random()*480);return{show:numToHeb(n),ans:String(n),ask:'איזה מספר כתוב כאן?'}}
+  if(c.id==='digits'){const n=String(100+Math.floor(Math.random()*900));return{show:c.enc(n),ans:n,ask:'מה המספר המקורי?'}}
+  const w=pick(WORDS),p=c.id==='caesar'?String(1+Math.floor(Math.random()*4)):c.id==='vig'?pick(KEYS):null;
+  return{show:c.enc(w,p),ans:w,p,ask:'מה המילה הסודית?'}}
+function table(c,p){const t=$('gTable');t.textContent='';const add=s=>{const e=document.createElement('span');e.textContent=s;t.appendChild(e)};
+  if(c.id==='atbash')for(let i=0;i<11;i++)add(HE[i]+' ↔ '+HE[21-i]);
+  else if(c.id==='albam')for(let i=0;i<11;i++)add(HE[i]+' ↔ '+HE[i+11]);
+  else if(c.id==='gem'||c.id==='num2heb')HE.split('').forEach(x=>add(x+' = '+VAL[x]));
+  else if(c.id==='morse')HE.split('').forEach(x=>add(x+'  '+MORSE_HE[x]));
+  else if(c.id==='kb')HE.split('').forEach(x=>add(x+' = '+KB_R[x].toUpperCase()));
+  else if(c.id==='digits')for(let i=0;i<5;i++)add(i+' ↔ '+(9-i));
+  else if(c.id==='caesar'||c.id==='vig')HE.split('').forEach((x,i)=>add(x+' '+i))}
+function levels(){const box=$('levels');box.textContent='';CIPHERS.forEach((c,i)=>{const b=document.createElement('button');b.className='lvl';b.type='button';
+  b.disabled=i>0&&!done[i-1];b.setAttribute('aria-pressed',i===lvl);b.innerHTML=`${i+1}<span class="st">${done[i]?'✅':b.disabled?'🔒':''}</span>`;
+  b.onclick=()=>{lvl=i;newSecret()};box.appendChild(b)})}
+function newSecret(){const c=CIPHERS[lvl];secret=makeSecret(lvl);hint=0;levels();
+  $('gName').textContent=`שלב ${lvl+1}: ${c.name}`;$('gStars').textContent=stars(c.lv);
+  $('gHow').textContent=c.how+(secret.p?(c.id==='caesar'?` הפעם הזיזו ${secret.p} מקומות.`:` מילת המפתח: "${secret.p}".`):'');
+  show($('gSecret'),secret.show);table(c,secret.p);$('gAns').value='';$('gAns').placeholder=secret.ask;$('gMsg').textContent='';$('gMsg').className='msg'}
+$('gCheck').onclick=()=>{const a=norm($('gAns').value.trim()),ok=a===norm(secret.ans);
+  $('gMsg').className='msg '+(ok?'ok':'no');
+  if(ok){done[lvl]=true;try{localStorage.setItem('cipher-done',JSON.stringify(done))}catch(e){}
+    $('gMsg').textContent=lvl<9?`🎉 פיצחתם! התשובה: ${secret.ans}. שלב ${lvl+2} נפתח!`:`🏆 פיצחתם את כל 10 השלבים! אתם בלשי הצפנות אמיתיים!`;levels();
+    if(lvl<9)setTimeout(()=>{lvl++;newSecret()},1800)}
+  else $('gMsg').textContent='❌ עוד לא. נסו שוב, או לחצו על 💡 רמז.'};
+$('gAns').addEventListener('keydown',e=>{if(e.key==='Enter')$('gCheck').click()});
+$('gHint').onclick=()=>{const a=secret.ans;hint=Math.min(a.length,hint+1);$('gMsg').className='msg';$('gMsg').textContent=`💡 מתחיל ב: ${a.slice(0,hint)}…`};
+$('gNew').onclick=newSecret;
+function tab(game){$('lab').hidden=game;$('game').hidden=!game;$('tabLab').setAttribute('aria-selected',!game);$('tabGame').setAttribute('aria-selected',game);if(game&&!secret)newSecret()}
+$('tabLab').onclick=()=>tab(false);$('tabGame').onclick=()=>tab(true);
+run();
+</script>
+</body>
+</html>
