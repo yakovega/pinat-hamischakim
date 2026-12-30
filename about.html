@@ -285,5 +285,10 @@ $('pdf').onclick=()=>{
 render();
 })();
 </script>
+<!-- secret door to Eitan's hidden game: a nearly invisible lizard in the bottom-right corner -->
+<style>.secret-liz{position:fixed;bottom:8px;right:8px;z-index:60;display:flex;align-items:center;gap:6px;text-decoration:none;color:#FFF8EC;font:600 13px Rubik,Arial,sans-serif;direction:rtl;border-radius:99px;padding:3px 6px;opacity:.13;transition:opacity .3s,background .3s}
+.secret-liz .t{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .4s}.secret-liz:hover,.secret-liz:focus-visible{opacity:1;background:#1F2A44ee}.secret-liz:hover .t,.secret-liz:focus-visible .t{max-width:300px}
+.secret-liz .l{font-size:17px;line-height:1}</style>
+<a class="secret-liz" href="camo.html" aria-label="משחק נסתר של איתן"><span class="t">🤫 תיכנסו למשחק הנסתר של איתן</span><span class="l" aria-hidden="true">🦎</span></a>
 </body>
 </html>
