@@ -19,6 +19,19 @@
 .topbtn{border:0;border-radius:99px;padding:8px 14px;font:700 14px var(--body,Arial);cursor:pointer;text-decoration:none;color:#fff;box-shadow:0 3px 0 #0004;white-space:nowrap}
 .topbtn.story{background:#3EA6FF}.topbtn.story:hover{background:#1f86e0}
 .topbtn.fix{background:#e53935}.topbtn.fix:hover{background:#c62828}
+.topbtn.allbtn{background:#2fbf71;color:#0f2a20}
+@media (max-width:480px){.topbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 8px 0}.topbtn{padding:7px 6px;font-size:12.5px;white-space:normal;text-align:center;line-height:1.25;border-radius:14px}}.topbtn.allbtn:hover{background:#25a35f}
+.allg{position:fixed;inset:0;z-index:80;background:#0b0f1acc;display:grid;place-items:start center;padding:60px 12px 12px;overflow:auto}
+.allg[hidden]{display:none}
+.allg .box{background:#141C30;border:2px solid #33416A;border-radius:20px;padding:14px;width:min(760px,100%);display:flex;flex-direction:column;gap:10px}
+.allg .hd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.allg .hd b{font:700 20px var(--display,Arial);color:#FFC94A}
+.allg input{flex:1;min-width:0;background:#FFF8EC;color:#1F2A44;border:2px solid #33416A;border-radius:12px;padding:8px 12px;font:600 16px var(--body,Arial)}
+.allg h3{margin:6px 0 0;font-size:15px;color:#C9D2E6}
+.allg .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.allg .gl a{background:#1F2A44;border:2px solid #33416A;border-radius:12px;padding:7px 10px;color:#FFF8EC;text-decoration:none;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.allg .gl a:hover,.allg .gl a:focus-visible{border-color:#FFC94A;outline:none}
+.allg .x{background:#26345a;border:2px solid #33416A;color:#FFF8EC;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:16px}
 .topbtn:focus-visible{outline:3px solid #FFC94A;outline-offset:2px}
 .fixbox{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .fixbox[hidden]{display:none}
@@ -54,7 +67,14 @@ h1 .hopper.hop{animation:hop 1.1s cubic-bezier(.3,.7,.4,1)}
 </script>
 </head>
 <body>
-<div class="topbtns"><a class="topbtn story" href="story.html">📖 איך נבנה האתר?</a><button type="button" class="topbtn fix" id="fixBtn" aria-haspopup="dialog">🔧 משהו לא עובד?</button></div>
+<div class="allg" id="allG" hidden role="dialog" aria-modal="true" aria-labelledby="allT">
+  <div class="box">
+    <div class="hd"><b id="allT">🎮 כל המשחקים</b><button type="button" class="x" id="allX" aria-label="לסגור">✖</button></div>
+    <input type="search" id="allQ" placeholder="🔎 לחפש משחק…" aria-label="לחפש משחק">
+    <div id="allL"></div>
+  </div>
+</div>
+<div class="topbtns"><a class="topbtn story" href="story.html">📖 איך נבנה האתר?</a><button type="button" class="topbtn allbtn" id="allBtn" aria-haspopup="dialog" aria-expanded="false">🎮 כל המשחקים</button><button type="button" class="topbtn fix" id="fixBtn" aria-haspopup="dialog">🔧 משהו לא עובד?</button></div>
 <div class="fixbox" id="fixBox" role="dialog" aria-modal="true" aria-labelledby="fixT" hidden><div>
   <button type="button" class="fixx" id="fixClose" aria-label="סגירה">✖</button>
   <h2 id="fixT">🔄 לעדכן את פינת המשחקים</h2>
@@ -933,6 +953,19 @@ document.querySelectorAll('a.door[data-added]').forEach(d=>{const t=new Date(d.d
 (()=>{const h=document.querySelector('h1 .hopper');if(!h)return;let n=0,t=0;h.style.cursor='default';
   h.addEventListener('click',()=>{const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=3){n=0;h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')}});
   h.addEventListener('animationend',()=>h.classList.remove('hop'))})();
+</script>
+<script>
+/* "🎮 כל המשחקים": a short list with just the names, built from the cards on this page, so it is always up to date */
+(()=>{const dlg=document.getElementById('allG'),L=document.getElementById('allL'),Q=document.getElementById('allQ'),btn=document.getElementById('allBtn');
+  function build(){L.textContent='';document.querySelectorAll('section.cat').forEach(sec=>{const t=sec.querySelector('h2'),em=sec.querySelector('.cat-em');
+    const h=document.createElement('h3');h.textContent=(em?em.textContent+' ':'')+(t?t.textContent:'');L.appendChild(h);const g=document.createElement('div');g.className='gl';
+    sec.querySelectorAll('a.door[href]').forEach(d=>{const a=document.createElement('a');a.href=d.getAttribute('href');a.textContent=(d.querySelector('h2')||d).textContent.trim();a.dataset.k=a.textContent.toLowerCase();g.appendChild(a)});L.appendChild(g)})}
+  function filter(){const q=Q.value.trim().toLowerCase();L.querySelectorAll('.gl').forEach(g=>{let n=0;g.querySelectorAll('a').forEach(a=>{const on=!q||a.dataset.k.includes(q);a.hidden=!on;if(on)n++});g.hidden=!n;g.previousElementSibling.hidden=!n})}
+  function open(){build();Q.value='';filter();dlg.hidden=false;btn.setAttribute('aria-expanded','true');setTimeout(()=>Q.focus(),30)}
+  function close(){dlg.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus()}
+  btn.addEventListener('click',open);document.getElementById('allX').addEventListener('click',close);Q.addEventListener('input',filter);
+  dlg.addEventListener('click',e=>{if(e.target===dlg)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)close()});
+  Q.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=L.querySelector('.gl a:not([hidden])');if(a)location.href=a.href}})})();
 </script>
 </body>
 </html>
