@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1a;color:var(--pa
 [hidden]{display:none!important}
 #view{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
 #view.pick{cursor:crosshair}
-.bar{position:fixed;top:0;inset-inline:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+.bar{position:fixed;top:0;inset-inline:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px));pointer-events:none}
 .bar>*{pointer-events:auto}
 h1{margin:0;font:700 clamp(20px,3.5vw,30px) var(--display);color:var(--sun);text-shadow:0 2px 8px #000a}
 .homelink{background:var(--sun);color:#1F2A44;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
@@ -73,13 +73,22 @@ body[data-mode="seek"] .paintbtn{display:none}
 .mode:hover{border-color:var(--sun)}.mode b{font:700 20px var(--display)}.mode span{color:var(--muted);font-size:14px;line-height:1.4}.mode em{color:var(--sun);font-style:normal;font-size:13px}
 #view.aim{cursor:crosshair}
 .crosshair{display:none}
+.gamesbox{position:fixed;top:58px;right:12px;z-index:30;width:min(420px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;background:var(--ground);border:2px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 10px 30px #000a}
+.ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--sun);font-family:var(--display);font-size:18px}
+.glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.glist a{background:#1F2A44;border:2px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--paper);text-decoration:none;font-weight:600;font-size:14px}
+.glist a:hover,.glist a:focus-visible{border-color:var(--sun)}
 .err{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--ground)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="שני חדרים מבולגנים בתלת־ממד, ואיש לבן שמסתובב בהם"></canvas>
-<div class="bar"><h1>🦎 איש ההסוואה</h1><span style="display:flex;gap:8px"><a class="homelink" href="comic.html">🎨 לסטודיו</a><a class="homelink" href="index.html">🏠 דף הבית</a></span></div>
+<div class="bar"><h1>🦎 איש ההסוואה</h1><span style="display:flex;gap:8px"><button class="homelink" id="gamesBtn" aria-expanded="false" style="border:0;cursor:pointer;font-family:inherit">🎮 לכל המשחקים</button><a class="homelink" href="index.html">🏠 דף הבית</a></span></div>
+<div class="gamesbox" id="gamesBox" hidden role="dialog" aria-label="כל המשחקים">
+  <div class="ghead"><b>🎮 לאיזה משחק רוצים?</b><button class="tool" id="gamesClose" aria-label="לסגור">✖</button></div>
+  <div class="glist" id="gList"><p class="hint">טוען…</p></div>
+</div>
 <div class="toast" id="toast" style="opacity:0"></div>
 <div class="hud" id="hud" hidden>
   <div class="hrow"><b id="hPhase"></b></div>
@@ -665,6 +674,16 @@ $('mHide').onclick=()=>startMode('hide');$('mSeek').onclick=()=>startMode('seek'
 $('toMenu').onclick=toMenu;$('again').onclick=()=>startMode(document.body.dataset.mode);$('endMenu').onclick=toMenu;
 $('decoyBtn').onclick=placeDecoy;$('toMenu2').onclick=toMenu;$('tauntBtn').onclick=taunt;
 renderBest();
+/* ---------- a list of every game, read from the home page so new games show up by themselves ---------- */
+let gamesLoaded=false;
+async function loadGames(){if(gamesLoaded)return;gamesLoaded=true;const box=$('gList');
+  try{const html=await (await fetch('index.html',{cache:'no-cache'})).text();const doc=new DOMParser().parseFromString(html,'text/html');
+    const items=[...doc.querySelectorAll('a.door[href]')].map(a=>({href:a.getAttribute('href'),name:(a.querySelector('h2')||{}).textContent||a.getAttribute('href')}));
+    box.textContent='';const home=document.createElement('a');home.href='index.html';home.textContent='🏠 דף הבית';box.appendChild(home);
+    items.forEach(it=>{const a=document.createElement('a');a.href=it.href;a.textContent=it.name.trim();box.appendChild(a)})}
+  catch(e){box.innerHTML='<a href="index.html">🏠 לדף הבית, ושם יש את כל המשחקים</a>'}}
+$('gamesBtn').onclick=()=>{const o=$('gamesBox').hidden;$('gamesBox').hidden=!o;$('gamesBtn').setAttribute('aria-expanded',o);if(o)loadGames()};
+$('gamesClose').onclick=()=>{$('gamesBox').hidden=true;$('gamesBtn').setAttribute('aria-expanded',false)};
 
 /* ---------- loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
