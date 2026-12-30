@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>איש ההסוואה – פינת המשחקים</title>
+<meta name="description" content="איש ההסוואה: איש לבן מסתובב בשני חדרים מבולגנים בתלת־ממד, צובע את עצמו בצבעים ובדוגמאות של הרהיטים ומנסה להיעלם על הרקע.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yakovega.github.io/pinat-hamischakim/camo.html">
+<meta property="og:title" content="איש ההסוואה – פינת המשחקים">
+<meta property="og:description" content="מסתובבים בבית מבולגן בתלת־ממד, צובעים את עצמכם ומתחבאים על הרקע.">
+<meta property="og:url" content="https://yakovega.github.io/pinat-hamischakim/camo.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Rubik:wght@400;600;800&display=swap">
+<style>
+/* Layout: the 3D view fills the screen. A slim top bar (title, home), a paint panel at the bottom
+   (swatches, eyedropper, camouflage meter) and arrow buttons for touch screens. */
+:root{color-scheme:dark;--ground:#141C30;--card:#1F2A44ee;--paper:#FFF8EC;--sun:#FFC94A;--orange:#F28C28;--green:#2fbf71;--muted:#C9D2E6;--line:#33416A;
+  --display:'Fredoka','Arial Rounded MT Bold',Arial,sans-serif;--body:'Rubik',Arial,sans-serif;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1a;color:var(--paper);font-family:var(--body)}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#view.pick{cursor:crosshair}
+.bar{position:fixed;top:0;inset-inline:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+.bar>*{pointer-events:auto}
+h1{margin:0;font:700 clamp(20px,3.5vw,30px) var(--display);color:var(--sun);text-shadow:0 2px 8px #000a}
+.homelink{background:var(--sun);color:#1F2A44;padding:8px 14px;border-radius:8px;font-weight:600;text-decoration:none;font-size:14px}
+.panel{position:fixed;top:100px;width:390px;max-height:calc(100% - 170px);overflow:auto;inset-inline-end:12px;background:var(--card);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:min(460px,calc(100% - 24px))}
+.panel h2{margin:0;font:700 16px var(--display);color:var(--sun)}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:34px;height:34px;border-radius:10px;border:2px solid #ffffff55;cursor:pointer;background-size:cover}
+.sw button:hover{border-color:var(--sun)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tool{border:2px solid var(--line);background:#26345a;color:var(--paper);border-radius:12px;padding:7px 12px;font:600 14px var(--body);cursor:pointer}
+.tool[aria-pressed="true"]{background:var(--sun);color:#1F2A44;border-color:var(--sun)}
+.meter{display:flex;align-items:center;gap:8px;font-weight:700}
+.meter .track{flex:1;height:14px;background:#ffffff22;border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,#ff6b52,#FFC94A,#2fbf71);transition:width .3s}
+.hint{color:var(--muted);font-size:13px;line-height:1.4;margin:0}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#000b;padding:8px 16px;border-radius:99px;font-weight:700;pointer-events:none;transition:opacity .4s}
+.pad{position:fixed;bottom:max(14px,env(safe-area-inset-bottom,0px));inset-inline-start:14px;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}
+.pad button{border:2px solid #ffffff44;background:#1F2A44cc;color:#fff;border-radius:14px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .up{grid-column:2;grid-row:1}.pad .lt{grid-column:3;grid-row:2}.pad .dn{grid-column:2;grid-row:2}.pad .rt{grid-column:1;grid-row:2}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+@media (max-width:620px){.panel{inset-inline-end:8px;left:auto;max-width:calc(100% - 200px);padding:8px}.sw button{width:28px;height:28px}.hint{display:none}}
+.paintbtn{position:fixed;bottom:max(12px,env(safe-area-inset-bottom,0px));inset-inline-end:12px;background:var(--sun);color:#1F2A44;border:0;border-radius:99px;padding:10px 16px;font:700 16px var(--body);cursor:pointer;box-shadow:0 4px 14px #0008}
+.paintbtn kbd{background:#1F2A4422;border-radius:6px;padding:1px 6px;font:600 12px var(--body)}
+.meterbox{position:fixed;top:58px;inset-inline-end:14px;width:200px;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:6px 12px;font-weight:700}
+.meterbox .track{flex:1;height:12px;background:#ffffff22;border-radius:99px;overflow:hidden}.meterbox .fill{height:100%;width:0;background:linear-gradient(90deg,#ff6b52,#FFC94A,#2fbf71);transition:width .3s}
+.panel .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#hues{width:100%;height:110px;border-radius:12px;cursor:crosshair;touch-action:none;display:block}
+.chip{width:40px;height:40px;border-radius:12px;border:3px solid #fff;display:inline-block}
+#chipHex{width:44px;height:40px;border:0;background:none;padding:0;cursor:pointer}
+.sz{display:flex;align-items:center;gap:6px;font-size:14px;flex:1}.sz input{flex:1;accent-color:var(--orange)}
+.keys{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);margin:0;background:#000a;border-radius:99px;padding:4px 14px;font-size:13px;color:var(--muted);pointer-events:none;white-space:nowrap}
+@media (hover:none),(max-width:700px){.keys{display:none}}
+.pad .jp{grid-column:1;grid-row:1}
+.hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:5;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:280px;max-width:calc(100% - 20px)}
+.hrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}
+.hrow .small{font-size:13px;color:var(--muted)}
+.hrow .track{flex:1;height:12px;background:#ffffff22;border-radius:99px;overflow:hidden}.fill.red{height:100%;width:0;background:linear-gradient(90deg,#FFC94A,#ff4d3d);transition:width .2s}
+#eyeBox.seen span{animation:blink .5s infinite alternate}@keyframes blink{to{opacity:.3}}
+body[data-mode="seek"] .hideonly,body:not([data-mode="seek"]) .seekonly{display:none!important}
+body[data-mode="seek"] .paintbtn{display:none}
+.over{position:fixed;inset:0;background:#0b0f1acc;display:grid;place-items:center;z-index:20;padding:16px}
+.over .card{background:var(--ground);border:2px solid var(--line);border-radius:24px;padding:24px;max-width:560px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px}
+.over h2{margin:0;font:700 32px var(--display);color:var(--sun)}.over p{margin:0;color:var(--muted);line-height:1.5}
+.big-ic{font-size:60px;line-height:1}
+.modes{display:flex;flex-direction:column;gap:10px}.modes.row2{flex-direction:row;justify-content:center}
+.mode{background:#1F2A44;border:2px solid var(--line);border-radius:16px;padding:12px 16px;color:var(--paper);text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:4px;font-family:var(--body)}
+.mode:hover{border-color:var(--sun)}.mode b{font:700 20px var(--display)}.mode span{color:var(--muted);font-size:14px;line-height:1.4}.mode em{color:var(--sun);font-style:normal;font-size:13px}
+#view.aim{cursor:crosshair}
+.crosshair{display:none}
+.err{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--ground)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="שני חדרים מבולגנים בתלת־ממד, ואיש לבן שמסתובב בהם"></canvas>
+<div class="bar"><h1>🦎 איש ההסוואה</h1><span style="display:flex;gap:8px"><a class="homelink" href="comic.html">🎨 לסטודיו</a><a class="homelink" href="index.html">🏠 דף הבית</a></span></div>
+<div class="toast" id="toast" style="opacity:0"></div>
+<div class="hud" id="hud" hidden>
+  <div class="hrow"><b id="hPhase"></b></div>
+  <div class="hrow"><span>⏱️ <b id="hTime">0:00</b></span><span>⭐ <b id="hScore">0</b></span><span id="hExtra" class="small"></span></div>
+  <div class="hrow hideonly" id="eyeBox"><span>👁️</span><div class="track"><div class="fill red" id="eyeFill"></div></div></div>
+  <div class="hrow hideonly"><button class="tool" id="decoyBtn">🪆 בובה (Q)</button><button class="tool" id="tauntBtn">😜 להתגרות (G)</button><button class="tool" id="toMenu">☰ תפריט</button></div>
+  <div class="hrow seekonly"><button class="tool" id="toMenu2">☰ תפריט</button></div>
+</div>
+<div class="over" id="menu">
+  <div class="card">
+    <div class="big-ic">🦎</div>
+    <h2>איש ההסוואה</h2>
+    <p>צובעים את עצמכם, משנים צורה ונעלמים בתוך בית מבולגן.</p>
+    <div class="modes">
+      <button class="mode" id="mHide"><b>🦎 להתחבא</b><span>45 שניות להתכונן, ואז 3 ציידים מחפשים. מקבלים נקודות על כל שנייה שצייד מסתכל עליכם ולא שם לב!</span><em id="bestHide"></em></button>
+      <button class="mode" id="mSeek"><b>🔫 לחפש</b><span>5 זיקיות התחבאו בבית, צבועות כמו הרהיטים. מצאו אותן עם רובה צבע!</span><em id="bestSeek"></em></button>
+      <button class="mode" id="mFree"><b>🎨 חופשי</b><span>להסתובב, לטפס, לקפוץ ולצבוע, בלי ציידים.</span></button>
+    </div>
+  </div>
+</div>
+<div class="over" id="end" hidden><div class="card"><div class="big-ic" id="endIc"></div><h2 id="endT"></h2><p id="endP"></p>
+  <div class="modes row2"><button class="mode" id="again"><b>🔄 עוד סיבוב</b></button><button class="mode" id="endMenu"><b>☰ תפריט</b></button></div></div></div>
+
+<button class="paintbtn" id="openPaint" aria-expanded="false" title="לצבוע את עצמי (Esc)">🎨 <span>לצבוע</span> <kbd>Esc</kbd></button>
+<div class="meterbox" aria-live="polite"><span>🫥</span><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+<div class="panel" id="panel" hidden>
+  <div class="row"><h2>🖌️ לצבוע את עצמי</h2><button class="tool" id="closePaint" aria-label="לסגור">✖</button></div>
+  <canvas id="hues" width="300" height="110" aria-label="כל הצבעים: לוחצים כדי לבחור צבע"></canvas>
+  <div class="row"><span class="chip" id="chip" style="background:#F28C28"></span><input type="color" id="chipHex" value="#f28c28" aria-label="בחירת צבע מדויק">
+    <label class="sz">גודל מכחול <input type="range" id="size" min="2" max="60" value="10"> <b id="sizeV">10</b></label></div>
+  <div class="tools">
+    <button class="tool" id="drop" aria-pressed="false">💧 טפטפת</button>
+    <button class="tool" id="fillAll">🪣 לצבוע את כולי</button>
+    <button class="tool" id="white">⬜ לבן</button>
+  </div>
+  <h2>🔄 צורה</h2>
+  <div class="tools" id="formsBar">
+    <button class="tool formbtn" data-f="human" aria-pressed="true">🧍 איש</button>
+    <button class="tool formbtn" data-f="ball" aria-pressed="false">⚽ כדור</button>
+    <button class="tool formbtn" data-f="box" aria-pressed="false">📦 קופסה</button>
+    <button class="tool formbtn" data-f="flat" aria-pressed="false">🥞 שטוח</button>
+    <button class="tool formbtn" data-f="thin" aria-pressed="false">🧱 צמוד לקיר</button>
+  </div>
+  <p class="hint">מציירים על האיש עם העכבר (או עם האצבע). גוררים ברקע כדי לסובב את המצלמה. 💧 טפטפת לוקחת צבע מכל דבר בחדר. Esc סוגר.</p>
+</div>
+
+<div class="pad" aria-label="כפתורי הליכה">
+  <button class="up" data-k="up" aria-label="קדימה">▲</button>
+  <button class="rt" data-k="right" aria-label="ימינה">▶</button>
+  <button class="dn" data-k="down" aria-label="אחורה">▼</button>
+  <button class="lt" data-k="left" aria-label="שמאלה">◀</button>
+  <button class="jp" data-k="jump" aria-label="לקפוץ">⤒</button>
+</div>
+<p class="keys">W A S D / חצים: ללכת · רווח: לקפוץ · להחזיק רווח ליד קיר: לטפס · 1–5: צורה · Esc: לצבוע · Q: בובה · G: להתגרות</p>
+<div class="crosshair" aria-hidden="true">＋</div>
+<div class="err" id="err" hidden><div><h2>אוי! המחשב הזה לא מצליח להציג תלת־ממד 😕</h2><p>נסו בדפדפן אחר, כמו כרום.</p><a class="homelink" href="index.html">🏠 דף הבית</a></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+if(!window.THREE){document.getElementById('err').hidden=false;return}
+const $=id=>document.getElementById(id);
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true})}catch(e){$('err').hidden=false;return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#1a1f2b');
+const camera=new THREE.PerspectiveCamera(50,1,.1,80);
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ANISO=renderer.capabilities.getMaxAnisotropy();
+
+/* ---------- textures painted on canvases ---------- */
+function avgOf(x,w,h){const d=x.getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=64){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return new THREE.Color(r/n/255,g/n/255,b/n/255)}
+function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANISO;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.userData=t.userData||{};t.userData.avg=avgOf(x,w,h);t.userData.canvas=c;return t}
+function speckle(x,w,h,base,n,amt){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=Math.random()<.5?`rgba(255,255,255,${amt*Math.random()})`:`rgba(0,0,0,${amt*Math.random()})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
+const T={
+ wood:tex(1024,1024,(x,w,h)=>{const ph=64;x.fillStyle='#8a5a32';x.fillRect(0,0,w,h);for(let r=0;r<h/ph;r++){let X=-((r*173)%400);while(X<w){const L=380+Math.random()*140;
+     x.fillStyle=`hsl(${26+Math.random()*8},${42+Math.random()*12}%,${34+Math.random()*12}%)`;x.fillRect(X,r*ph,L,ph);
+     for(let g=0;g<14;g++){x.strokeStyle=`rgba(40,20,8,${.06+Math.random()*.1})`;x.lineWidth=1+Math.random()*1.5;x.beginPath();const y0=r*ph+Math.random()*ph;x.moveTo(X,y0);
+       for(let k=0;k<=8;k++)x.lineTo(X+L*k/8,y0+Math.sin(k*1.3+g)*2.5);x.stroke()}
+     x.fillStyle='rgba(20,10,4,.55)';x.fillRect(X,r*ph,2,ph);X+=L}
+   x.fillStyle='rgba(20,10,4,.5)';x.fillRect(0,r*ph,w,2)}},[4,4]),
+ carpet:tex(256,256,(x,w,h)=>speckle(x,w,h,'#cdbfa8',9000,.12),[6,6]),
+ wallA:tex(256,256,(x,w,h)=>speckle(x,w,h,'#9fb294',3000,.05),[4,2]),
+ wallB:tex(256,256,(x,w,h)=>speckle(x,w,h,'#9cb6cf',3000,.05),[4,2]),
+ sofa:tex(256,256,(x,w,h)=>{speckle(x,w,h,'#2f6f73',12000,.18);for(let i=0;i<w;i+=4){x.fillStyle='rgba(0,0,0,.05)';x.fillRect(i,0,1,h)}},[2,2]),
+ mustard:tex(256,256,(x,w,h)=>speckle(x,w,h,'#c9972f',12000,.2),[2,2]),
+ rug:tex(512,768,(x,w,h)=>{x.fillStyle='#8a2730';x.fillRect(0,0,w,h);x.fillStyle='#1f2d4f';x.fillRect(40,40,w-80,h-80);x.fillStyle='#8a2730';x.fillRect(70,70,w-140,h-140);
+   x.strokeStyle='#e9d9b6';x.lineWidth=6;x.strokeRect(54,54,w-108,h-108);
+   const dia=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r*.7,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r*.7,cy);x.closePath();x.fill()};
+   dia(w/2,h/2,230,'#1f2d4f');dia(w/2,h/2,170,'#e9d9b6');dia(w/2,h/2,110,'#8a2730');dia(w/2,h/2,50,'#d9a441');
+   for(let i=0;i<8;i++){dia(110,130+i*72,22,'#d9a441');dia(w-110,130+i*72,22,'#d9a441')}
+   for(let i=0;i<w;i+=16)for(let j=0;j<16;j++){x.fillStyle=j%2?'#e9d9b6':'#1f2d4f';x.fillRect(i+j%4,20+(j%3)*4,6,3);x.fillRect(i+j%4,h-28+(j%3)*4,6,3)}
+   speckle_over(x,w,h)}),
+ plaid:tex(256,256,(x,w,h)=>{x.fillStyle='#b23a3a';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=64){x.fillStyle='rgba(20,30,60,.55)';x.fillRect(i,0,24,h);x.fillRect(0,i,w,24);x.fillStyle='rgba(255,240,200,.35)';x.fillRect(i+40,0,4,h);x.fillRect(0,i+40,w,4)}speckle_over(x,w,h)},[2,2]),
+ box:tex(256,256,(x,w,h)=>{speckle(x,w,h,'#b48a57',6000,.15);x.fillStyle='rgba(210,190,150,.8)';x.fillRect(w/2-14,0,28,h)}),
+ poster:tex(256,360,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ff9d5c');g.addColorStop(.6,'#ffd27a');g.addColorStop(1,'#6a4c93');x.fillStyle=g;x.fillRect(0,0,w,h);
+   x.fillStyle='#fff3c4';x.beginPath();x.arc(w/2,h*.45,50,0,7);x.fill();x.fillStyle='#3b2f63';x.beginPath();x.moveTo(0,h*.75);x.lineTo(70,h*.5);x.lineTo(140,h*.7);x.lineTo(200,h*.45);x.lineTo(w,h*.7);x.lineTo(w,h);x.lineTo(0,h);x.fill()}),
+ roundRug:tex(512,512,(x,w,h)=>{x.fillStyle='#e8e0d0';x.fillRect(0,0,w,h);for(let r=240;r>0;r-=30){x.strokeStyle=r%60?'#6fa8c9':'#f2a65a';x.lineWidth=12;x.beginPath();x.arc(w/2,h/2,r,0,7);x.stroke()}speckle_over(x,w,h)}),
+ screen:tex(256,160,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1d6fb8');g.addColorStop(1,'#46c2a8');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#ffffffcc';x.font='bold 40px sans-serif';x.fillText('GOAL!',60,95)}),
+};
+function speckle_over(x,w,h){for(let i=0;i<w*h/40;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.08)';x.fillRect(Math.random()*w,Math.random()*h,2,2)}}
+T.rug.userData.avg=avgOf(T.rug.userData.canvas.getContext('2d'),512,768);T.plaid.userData.avg=avgOf(T.plaid.userData.canvas.getContext('2d'),256,256);T.roundRug.userData.avg=avgOf(T.roundRug.userData.canvas.getContext('2d'),512,512);
+
+/* ---------- materials ---------- */
+const mats=[];
+function M(c,o={}){const m=new THREE.MeshStandardMaterial({roughness:o.r??.8,metalness:o.m??0});
+  if(c&&c.isTexture){m.map=c;m.userData.avg=c.userData.avg;if(o.bump){m.bumpMap=c;m.bumpScale=o.bump}}else{m.color=new THREE.Color(c);m.userData.avg=m.color.clone()}
+  if(o.e){m.emissive=new THREE.Color(o.e);m.emissiveIntensity=o.ei??1}if(o.name)m.userData.name=o.name;mats.push(m);return m}
+const fabric=tex(128,128,(x,w,h)=>speckle(x,w,h,'#ffffff',3000,.2),[1,1]);
+const cloth=c=>{const m=M(fabric,{r:.95});m.color=new THREE.Color(c);m.userData.avg=new THREE.Color(c).multiplyScalar(.97);return m};
+const MAT={floorWood:M(T.wood,{r:.5,bump:.01}),carpet:M(T.carpet,{r:1,bump:.02}),wallA:M(T.wallA,{r:.95}),wallB:M(T.wallB,{r:.95}),sofa:M(T.sofa,{r:1,bump:.02}),mustard:M(T.mustard,{r:1,bump:.02}),
+  rug:M(T.rug,{r:1,bump:.015}),plaid:M(T.plaid,{r:1,bump:.015}),box:M(T.box,{r:.9}),poster:M(T.poster,{r:.7}),roundRug:M(T.roundRug,{r:1}),
+  oak:M('#9a6a3e',{r:.6}),walnut:M('#5b3a24',{r:.55}),white:M('#eeeae2',{r:.7}),black:M('#1b1b1f',{r:.4}),metal:M('#b9bcc2',{r:.3,m:.8}),
+  green:M('#3f7d3a',{r:.8}),pot:M('#b5603b',{r:.85}),mattress:M('#f4f1ea',{r:.95}),screen:M(T.screen,{r:.3,e:'#ffffff',ei:.0}),
+  lampShade:M('#f6e7c8',{r:.9,e:'#ffdca0',ei:.6}),glass:M('#cfe6ff',{r:.1,e:'#bfe0ff',ei:.9}),red:M('#c8352f',{r:.5}),yellow:M('#f0c33c',{r:.5}),blue:M('#2f6fd1',{r:.5})};
+MAT.screen.emissiveMap=T.screen;MAT.screen.emissiveIntensity=.8;
+
+/* ---------- building blocks ---------- */
+// a box with rounded edges and corners (real furniture is never razor sharp)
+function rgeo(w,h,d,r,n=3){r=Math.min(r,w/2-.001,h/2-.001,d/2-.001);if(r<=.002)return new THREE.BoxGeometry(w,h,d);
+  const g=new THREE.BoxGeometry(w,h,d,n*2,n*2,n*2),p=g.attributes.position,v=new THREE.Vector3(),ix=w/2-r,iy=h/2-r,iz=d/2-r,c=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-ix,Math.min(ix,v.x)),Math.max(-iy,Math.min(iy,v.y)),Math.max(-iz,Math.min(iz,v.z)));
+    const o=v.clone().sub(c);if(o.lengthSq()>1e-10)o.setLength(r);v.copy(c).add(o);p.setXYZ(i,v.x,v.y,v.z)}
+  g.computeVertexNormals();return g}
+// crumpled cloth: a squashed, bumpy ball
+function crumple(r){const g=new THREE.SphereGeometry(r,20,14),p=g.attributes.position,v=new THREE.Vector3(),a=Math.random()*9;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.18*Math.sin(v.x*18+a)*Math.cos(v.z*15+a)+.1*Math.sin(v.y*25+a*2);v.multiplyScalar(k);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}
+const solids=[],walls=[],pickables=[];
+function add(geo,mat,x,y,z,o={}){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(o.ry)m.rotation.y=o.ry;if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;
+  m.castShadow=o.cast!==false;m.receiveShadow=true;(o.parent||scene).add(m);pickables.push(m);return m}
+function box(w,h,d,mat,x,y,z,o={}){const r=o.round??Math.min(.03,Math.min(w,h,d)*.22);const m=add(r>.002&&!o.sharp?rgeo(w,h,d,r,Math.min(d,h,w)<.05?1:3):new THREE.BoxGeometry(w,h,d),mat,x,y+h/2,z,o);if(o.solid){m.updateMatrixWorld();solids.push(new THREE.Box3().setFromObject(m))}return m}
+function cyl(rt,rb,h,mat,x,y,z,o={}){const m=add(new THREE.CylinderGeometry(rt,rb,h,o.seg||24),mat,x,y+h/2,z,o);if(o.solid){m.updateMatrixWorld();solids.push(new THREE.Box3().setFromObject(m))}return m}
+function ball(r,mat,x,y,z,o={}){const m=add(new THREE.SphereGeometry(r,24,16),mat,x,y,z,o);if(o.s)m.scale.set(...o.s);return m}
+function solidBox(x0,z0,x1,z1){solids.push(new THREE.Box3(new THREE.Vector3(x0,0,z0),new THREE.Vector3(x1,3,z1)))}
+
+/* ---------- the two rooms ---------- */
+const H=2.8,WT=.18;
+// room A (living room): x -10..0, room B (kids room): x 0..9, both z -6..6
+box(10,.02,12,MAT.floorWood,-5,-.02,0,{cast:false,sharp:true});
+box(9,.02,12,MAT.carpet,4.5,-.02,0,{cast:false,sharp:true});
+function wall(w,d,x,z,mat){const m=box(w,H,d,mat.clone(),x,0,z,{solid:true,sharp:true});m.material.transparent=true;m.userData.isWall=true;m.material.userData.avg=mat.userData.avg;walls.push(m);return m}
+wall(10,WT,-5,-6,MAT.wallA);wall(10,WT,-5,6,MAT.wallA);wall(WT,12,-10,0,MAT.wallA);
+wall(9,WT,4.5,-6,MAT.wallB);wall(9,WT,4.5,6,MAT.wallB);wall(WT,12,9,0,MAT.wallB);
+// the wall between the rooms, with a doorway in the middle
+wall(WT,4.8,0,-3.6,MAT.wallA);wall(WT,4.8,0,3.6,MAT.wallA);const lintel=box(WT,.6,2.4,MAT.wallA.clone(),0,H-.6,0);lintel.material.transparent=true;walls.push(lintel);
+// baseboards
+[[-5,-5.88,10,.04],[-5,5.88,10,.04],[4.5,-5.88,9,.04],[4.5,5.88,9,.04]].forEach(([x,z,w,d])=>box(w,.12,d,MAT.white,x,0,z,{cast:false}));
+// windows (bright glass) on the far walls
+function windowAt(x,z){box(2.2,1.5,.06,MAT.glass,x,1,z,{cast:false});box(2.4,.1,.12,MAT.white,x,.95,z);box(2.4,.1,.12,MAT.white,x,2.5,z);box(.08,1.5,.1,MAT.white,x,1,z)}
+windowAt(-5,-5.88);windowAt(4.5,-5.88);
+const poster=box(.9,1.25,.03,MAT.poster,6.5,1.2,-5.86,{cast:false});
+
+/* --- living room --- */
+box(3.4,.02,4.6,MAT.rug,-5.2,0,0.4,{cast:false});
+// sofa
+box(3,.45,1,MAT.sofa,-5.2,0,3.6,{solid:true});box(3,.75,.3,MAT.sofa,-5.2,.35,4.05,{round:.1});[[-6.5,3.2],[-3.9,3.2],[-6.5,4.0],[-3.9,4.0]].forEach(([a,b])=>cyl(.04,.03,.1,MAT.walnut,a,-.05,b));box(.28,.7,1,MAT.sofa,-6.6,0,3.6);box(.28,.7,1,MAT.sofa,-3.8,0,3.6);
+box(1.35,.2,.85,MAT.sofa,-5.9,.43,3.5,{ry:.04,round:.08});box(1.35,.2,.85,MAT.sofa,-4.5,.43,3.55,{ry:-.05,round:.08});
+box(.5,.45,.18,MAT.mustard,-6.2,.62,3.8,{rx:-.35,rz:.2,round:.08});box(.5,.45,.18,MAT.plaid,-1.6,0,2.3,{rx:1.45,ry:.6}); // cushion on the floor
+// coffee table with mess
+box(1.6,.06,.85,MAT.walnut,-5.2,.42,1,{solid:true});[[-.72,-.35],[.72,-.35],[-.72,.35],[.72,.35]].forEach(([a,b])=>box(.06,.42,.06,MAT.walnut,-5.2+a,0,1+b));
+[[-5.6,.9,MAT.white],[-4.7,1.2,MAT.red]].forEach(([x,z,m])=>{cyl(.05,.045,.1,m,x,.48,z,{seg:28});const hnd=add(new THREE.TorusGeometry(.03,.008,8,16),m,x+.055,.53,z);hnd.rotation.y=Math.PI/2});box(.3,.005,.21,MAT.white,-5.1,.48,.8,{ry:.5});box(.3,.005,.21,MAT.white,-5,.485,.85,{ry:-.3});box(.18,.025,.05,MAT.black,-4.8,.48,.7,{ry:.8});
+// TV wall
+box(2.2,.5,.5,MAT.walnut,-5.2,0,-5.5,{solid:true});box(1.8,1.02,.06,MAT.black,-5.2,.55,-5.6);box(1.66,.92,.01,MAT.screen,-5.2,.6,-5.565,{cast:false});
+// bookshelf full of books, some fallen
+box(1.2,2.1,.35,MAT.oak,-9.6,0,-2.5,{ry:Math.PI/2,solid:true});
+const bookCols=['#c8352f','#2f6fd1','#f0c33c','#3f7d3a','#6a4c93','#e07b39','#1b1b1f','#eeeae2','#2f6f73'];
+for(let s=0;s<4;s++)for(let i=0;i<9;i++){const hgt=rnd(.22,.32);if(Math.random()<.12)continue;box(.24,hgt,.1,cloth(pick(bookCols)),-9.55,.08+s*.5,-3+i*.11,{rz:Math.random()<.15?.3:0,cast:false})}
+for(let i=0;i<5;i++)box(.24,.04,.17,cloth(pick(bookCols)),-8.9,i*.04,-1.6,{ry:rnd(-.4,.4)});
+for(let i=0;i<4;i++)box(.24,.035,.17,cloth(pick(bookCols)),rnd(-8.6,-7.6),0,rnd(-2.4,-1.2),{ry:rnd(0,3)});
+// armchair
+box(1,.45,1,MAT.mustard,-8.4,0,2.8,{ry:.5,solid:true});box(1,.7,.25,MAT.mustard,-8.6,.35,3.2,{ry:.5});
+// floor lamp + its light
+cyl(.18,.2,.04,MAT.metal,-9.2,0,4.8);cyl(.02,.02,1.55,MAT.metal,-9.2,0,4.8);const sh=cyl(.18,.26,.32,MAT.lampShade,-9.2,1.5,4.8,{cast:false});
+const lamp1=new THREE.PointLight('#ffcf8a',.8,7,2);lamp1.position.set(-9.2,1.6,4.8);scene.add(lamp1);
+// plant
+cyl(.22,.17,.4,MAT.pot,-1,0,-5.3,{solid:true});for(let i=0;i<26;i++){const a=i*2.4,tilt=rnd(.3,1.1),L=rnd(.35,.6);const lf=add(new THREE.SphereGeometry(.5,12,8),MAT.green,-1,.42,-5.3);lf.scale.set(.09,L,.02);lf.geometry.translate(0,.5,0);lf.rotation.set(0,a,0);lf.rotateX(tilt)}
+// dining table, chairs (one knocked over)
+box(1.8,.06,1,MAT.oak,-2.4,.74,-2.3,{solid:true});[[-.82,-.42],[.82,-.42],[-.82,.42],[.82,.42]].forEach(([a,b])=>box(.07,.74,.07,MAT.oak,-2.4+a,0,-2.3+b));
+function chair(x,z,ry,fallen){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  box(.45,.05,.45,MAT.oak,0,.45,0,{parent:g});[[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]].forEach(([a,b])=>box(.04,.45,.04,MAT.oak,a,0,b,{parent:g}));box(.45,.5,.04,MAT.oak,0,.5,-.2,{parent:g});
+  if(fallen){g.rotation.x=-Math.PI/2;g.position.y=.22}g.updateMatrixWorld(true);solids.push(new THREE.Box3().setFromObject(g))}
+chair(-2.9,-1.4,0);chair(-1.9,-1.4,.15);chair(-2.4,-3.3,Math.PI);chair(-1,-1.7,1.2,true);
+cyl(.14,.14,.02,MAT.white,-2.8,.8,-2.1,{seg:32});cyl(.14,.14,.02,MAT.white,-2,.8,-2.5,{seg:32});cyl(.04,.04,.25,MAT.glass,-2.3,.8,-2.2);
+// laundry and toys on the floor
+const clothCols=['#d94f70','#3d7dd8','#f2f2f2','#2b2b2b','#7bc96f','#f0a33c','#9b6ad9'];
+function pile(x,z,n,sp){for(let i=0;i<n;i++){const m=add(crumple(rnd(.14,.24)),cloth(pick(clothCols)),x+rnd(-sp,sp),rnd(.03,.09)+i*.012,z+rnd(-sp,sp),{ry:rnd(0,3)});m.scale.set(rnd(1.2,1.8),.3,rnd(.8,1.3))}}
+pile(-3,4.6,7,.45);pile(-7.6,-4.6,5,.35);
+cyl(.32,.26,.45,MAT.box,-1.4,0,4.9,{solid:true});pile(-1.4,4.9,3,.12);
+ball(.16,MAT.red,-6.8,.16,-0.6);ball(.11,MAT.blue,-3.6,.11,-3.9);
+for(let i=0;i<10;i++)box(.12,.12,.12,M(pick(['#c8352f','#2f6fd1','#f0c33c','#3f7d3a'])),rnd(-4.5,-3),0,rnd(-1.4,-.2),{ry:rnd(0,3)});
+box(.7,.5,.5,MAT.box,-8.9,0,.6,{ry:.2,solid:true});box(.55,.4,.45,MAT.box,-8.85,.5,.6,{ry:-.3});box(.5,.35,.4,MAT.box,-8,0,-.4,{ry:.8,solid:true});
+
+/* --- kids room --- */
+cyl(1.4,1.4,.015,MAT.roundRug,4.2,0,.6,{seg:48,cast:false});
+// bed with a crumpled blanket
+box(2.1,.35,1.5,MAT.walnut,7.5,0,3.6,{solid:true});box(2,.22,1.4,MAT.mattress,7.5,.35,3.6,{round:.08});box(.08,.9,1.5,MAT.walnut,8.55,0,3.6);
+box(1.5,.12,1.5,MAT.plaid,7.2,.55,3.55,{ry:.12,rz:.04,round:.05});box(.4,.4,.15,MAT.plaid,6.3,0,2.6,{rx:1.4,ry:.7});
+box(.5,.14,.35,MAT.white,8.15,.57,3.2,{ry:.1,round:.06});box(.5,.14,.35,MAT.mustard,8.1,.59,3.95,{ry:-.2,round:.06});
+// wardrobe
+box(1.6,2.2,.6,MAT.white,8.6,0,-3.8,{ry:Math.PI/2,solid:true});cyl(.015,.015,.25,MAT.metal,8.28,1.05,-3.9,{cast:false});cyl(.015,.015,.25,MAT.metal,8.28,1.05,-3.7,{cast:false});
+// desk with a computer and papers
+box(1.5,.05,.7,MAT.oak,3,.73,-5.4,{solid:true});[[-.7,-.3],[.7,-.3],[-.7,.3],[.7,.3]].forEach(([a,b])=>box(.05,.73,.05,MAT.oak,3+a,0,-5.4+b));
+box(.6,.4,.04,MAT.black,3,.85,-5.6);box(.56,.34,.01,MAT.screen,3,.88,-5.575,{cast:false});box(.12,.08,.1,MAT.black,3,.78,-5.6);box(.45,.02,.15,MAT.white,3,.78,-5.25);
+for(let i=0;i<5;i++)box(.3,.004,.21,MAT.white,rnd(2.2,3.8),.78+i*.002,rnd(-5.5,-5.2),{ry:rnd(-.6,.6)});
+chair(3.2,-4.6,Math.PI+.4);
+// toy chest, backpack, building blocks, socks
+box(1,.55,.55,MAT.red,1.3,0,4.9,{solid:true});box(1,.08,.55,MAT.yellow,1.3,.55,4.75,{rx:-.6});
+box(.4,.5,.25,MAT.blue,5.6,0,-2.2,{ry:.4});
+for(let i=0;i<16;i++)box(.1,.07,.2,M(pick(['#c8352f','#2f6fd1','#f0c33c','#3f7d3a','#ffffff'])),rnd(3,5.6),0,rnd(-.6,1.8),{ry:rnd(0,3)});
+for(let i=0;i<6;i++)ball(.06,cloth(pick(clothCols)),rnd(1.5,8),.02,rnd(-5,5),{s:[2.4,.5,1]});
+pile(2,2.8,6,.4);pile(6.6,-.8,4,.3);
+for(let i=0;i<4;i++)box(.24,.04,.17,cloth(pick(bookCols)),rnd(5,6.5),0,rnd(1.6,2.4),{ry:rnd(0,3)});
+// nightstand + lamp
+box(.5,.55,.45,MAT.oak,8.5,0,1.9,{solid:true});cyl(.07,.1,.08,MAT.metal,8.5,.55,1.9);const sh2=cyl(.13,.18,.22,MAT.lampShade,8.5,.75,1.9,{cast:false});
+const lamp2=new THREE.PointLight('#ffcf8a',.6,6,2);lamp2.position.set(8.5,.95,1.9);scene.add(lamp2);
+ball(.25,MAT.green,1.6,.25,-3.2);
+
+/* ---------- light ---------- */
+scene.add(new THREE.HemisphereLight('#dfe8ff','#6b5038',.55));
+const sun=new THREE.DirectionalLight('#fff0d6',1.5);sun.position.set(-3,9,-12);sun.target.position.set(-1,0,0);scene.add(sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:10,bottom:-10,near:1,far:30});sun.shadow.bias=-.0008;sun.shadow.radius=3;scene.add(sun);
+const fill=new THREE.DirectionalLight('#cfe0ff',.25);fill.position.set(6,6,8);scene.add(fill);
+
+/* ---------- the white man: a jointed body (shoulders, elbows, knees) plus other shapes he can turn into ---------- */
+const bodyMat=new THREE.MeshStandardMaterial({color:'#f2f1ec',roughness:.55});bodyMat.userData.avg=new THREE.Color('#f2f1ec');
+const man=new THREE.Group();scene.add(man);man.position.set(-3,0,-0.5);
+const human=new THREE.Group();man.add(human);
+const seg=(geo,x,y,z,parent)=>{const m=new THREE.Mesh(geo,bodyMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);m.userData.man=true;return m};
+const joint=(x,y,z,parent)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g};
+// a tapered limb piece hanging down from its joint, with a ball at the far end so joints look smooth
+function bone(parent,r1,r2,len){seg(new THREE.CylinderGeometry(r1,r2,len,16),0,-len/2,0,parent);seg(new THREE.SphereGeometry(r2*1.02,16,12),0,-len,0,parent)}
+const hips=joint(0,.93,0,human);
+seg(new THREE.SphereGeometry(.17,20,14),0,0,0,hips).scale.set(1.1,.75,.8);
+const spine=joint(0,.05,0,hips);
+const torso=seg(new THREE.CylinderGeometry(.2,.16,.5,20),0,.28,0,spine);torso.scale.set(1,1,.72);
+const chest=seg(new THREE.SphereGeometry(.205,22,16),0,.5,0,spine);chest.scale.set(1.08,.72,.74);
+seg(new THREE.CylinderGeometry(.055,.065,.12,12),0,.66,0,spine);
+const head=seg(new THREE.SphereGeometry(.15,24,18),0,.83,.01,spine);head.scale.set(.95,1.15,1);
+const eyeMat=new THREE.MeshStandardMaterial({color:'#111',roughness:.25});[-.05,.05].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.02,10,8),eyeMat);e.position.set(x,.02,.135);head.add(e)});
+const arm={},leg={};
+['L','R'].forEach((s,i)=>{const sx=i?1:-1;
+  seg(new THREE.SphereGeometry(.075,16,12),sx*.235,.52,0,spine);                // shoulder, part of the body so the arm is attached
+  const sh=joint(sx*.245,.52,0,spine);bone(sh,.062,.05,.29);
+  const el=joint(0,-.29,0,sh);bone(el,.05,.042,.26);
+  const hand=seg(new THREE.SphereGeometry(.05,14,10),0,-.31,.01,el);hand.scale.set(.8,1.2,.55);
+  arm[s]={sh,el};
+  const hp=joint(sx*.1,-.02,0,hips);bone(hp,.085,.065,.42);
+  const kn=joint(0,-.42,0,hp);bone(kn,.065,.05,.42);
+  const foot=seg(new THREE.SphereGeometry(.06,14,10),0,-.45,.06,kn);foot.scale.set(1,.55,2.1);
+  leg[s]={hp,kn}});
+// other shapes
+const forms={human,
+  ball:new THREE.Mesh(new THREE.SphereGeometry(.48,36,24),bodyMat),
+  box:new THREE.Mesh(rgeo(.8,.8,.8,.06),bodyMat),
+  flat:new THREE.Mesh(rgeo(1.3,.07,.9,.03),bodyMat)};
+forms.ball.position.y=.48;forms.box.position.y=.4;forms.flat.position.y=.035;
+['ball','box','flat'].forEach(k=>{const m=forms[k];m.castShadow=m.receiveShadow=true;m.userData.man=true;m.scale.setScalar(.001);m.visible=false;man.add(m)});
+// a little pair of eyes so a hidden shape can still be found
+const peek=new THREE.Group();[-.06,.06].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),eyeMat);e.position.x=x;e.userData.man=true;peek.add(e)});man.add(peek);peek.visible=false;
+let form='human',morph=1,thinK=1;const FORM_H={human:1.15,thin:1.15,ball:.48,box:.4,flat:.05},FORM_R={human:.32,thin:.22,ball:.45,box:.45,flat:.6};
+function setForm(f){if(f===form)return;form=f;morph=0;document.querySelectorAll('.formbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))}
+
+/* ---------- moving ---------- */
+const keys={};
+const KM={Space:'jump',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
+addEventListener('keydown',e=>{const k=KM[e.code];if(k){keys[k]=true;e.preventDefault()}const n={Digit1:'human',Digit2:'ball',Digit3:'box',Digit4:'flat',Digit5:'thin'}[e.code];if(n&&mode!=='seek'&&mode!=='menu')setForm(n)});
+addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true},off=()=>keys[k]=false;
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+let heading=0,walk=0,speedNow=0,turnV=0,posY=0,vy=0,climbing=false,jumpLatch=false,holdT=0;
+// springs give the arms a little swing that lags behind when he turns or stops
+const spring=()=>({x:0,v:0});const swayL=spring(),swayR=spring(),lean=spring();
+function springTo(s,t,dt,k=60,d=7){s.v+=(t-s.x)*k*dt;s.v*=Math.exp(-d*dt);s.x+=s.v*dt}
+/* 3D collisions: he can walk under nothing, but he can stand ON things.
+   A thing blocks him only if its top is higher than a small step above his feet. */
+const FORM_TALL={human:1.8,thin:1.8,ball:.96,box:.8,flat:.1},STEP=.32;
+const over=(b,x,z,R)=>x>b.min.x-R&&x<b.max.x+R&&z>b.min.z-R&&z<b.max.z+R;
+function outside(x,z,R){return x<-10+WT/2+R||x>9-WT/2-R||z<-6+WT/2+R||z>6-WT/2-R}
+function blockerAt(x,z,y,R){for(const b of solids){if(b.max.y<.15)continue;if(over(b,x,z,R)&&b.max.y>y+STEP&&b.min.y<y+FORM_TALL[form])return b}return null}
+function blocked(x,z,R,y=posY){return outside(x,z,R)||!!blockerAt(x,z,y,R)}
+// the highest surface right under him that he can stand on
+function groundAt(x,z,y){let g=0;for(const b of solids){if(b.max.y<.15)continue;if(over(b,x,z,FORM_R[form]*.55)&&b.max.y<=y+STEP+.01)g=Math.max(g,b.max.y)}return g}
+function step(dt){
+  // morph between shapes: the old shape shrinks, the new one grows
+  morph=Math.min(1,morph+dt*3.5);const ease=1-Math.pow(1-morph,3);
+  const showK=form==='thin'?'human':form;thinK+=((form==='thin'?.32:1)-thinK)*Math.min(1,dt*8);
+  for(const k in forms){const f=forms[k],on=k===showK,t=on?(k==='human'&&f.scale.x>.9?1:ease):Math.max(0,1-ease*2);const sc=Math.max(.001,t);
+    f.scale.setScalar(sc);if(k==='human')f.scale.z=sc*thinK;f.visible=sc>.01}
+  if(mode==='menu'||mode==='over'){keys.up=keys.down=keys.left=keys.right=keys.jump=false}
+  const turn=(keys.left?1:0)-(keys.right?1:0),go=(keys.up?1:0)-(keys.down?.6:0),R=FORM_R[form];
+  const maxSp=form==='ball'?3.6:form==='flat'?1.2:form==='box'?1.6:2.4;
+  speedNow+=((go*maxSp)-speedNow)*Math.min(1,dt*6);
+  turnV+=((turn*2.6)-turnV)*Math.min(1,dt*10);heading+=turnV*dt;man.rotation.y=heading;
+  const sp=speedNow*dt,dx=Math.sin(heading)*sp,dz=Math.cos(heading)*sp;
+  if(Math.abs(sp)>1e-5){if(!blocked(man.position.x+dx,man.position.z,R))man.position.x+=dx;if(!blocked(man.position.x,man.position.z+dz,R))man.position.z+=dz}
+  // what is right in front of him? (a wall or a tall piece of furniture he is touching)
+  const fx=man.position.x+Math.sin(heading)*.18,fz=man.position.z+Math.cos(heading)*.18;
+  // the tallest thing he is touching in front (also counts things whose top is only a little above him)
+  let front=outside(fx,fz,R)?{max:{y:H}}:null;for(const b of solids){if(b.max.y<.15)continue;if(over(b,fx,fz,R)&&b.max.y>posY+.01&&b.min.y<posY+FORM_TALL[form]&&(!front||b.max.y>front.max.y))front=b}
+  const ground=groundAt(man.position.x,man.position.z,posY),onGround=posY-ground<.02&&vy<=0;
+  // hold space while touching a wall: climb up. Tap space anywhere else: jump.
+  holdT=keys.jump?holdT+dt:0;
+  climbing=!!(holdT>.25&&front&&front.max.y>posY+.01&&form!=='flat');
+  if(climbing){vy=0;posY=Math.min(front.max.y,posY+1.7*dt);
+    if(posY>=front.max.y-.001){// reached the top: step forward onto it if there is room
+      const nx=man.position.x+Math.sin(heading)*(R+.25),nz=man.position.z+Math.cos(heading)*(R+.25);
+      if(!outside(nx,nz,R*.5)&&!blockerAt(nx,nz,posY,R*.5)){man.position.x=nx;man.position.z=nz;climbing=false;keys.jump=false}}}
+  else{
+    if(keys.jump&&!jumpLatch&&onGround){vy=form==='ball'?5.4:form==='box'?3.6:4.6;jumpLatch=true}
+    if(!keys.jump)jumpLatch=false;
+    if(!onGround||vy>0){vy-=12*dt;posY+=vy*dt;const g=groundAt(man.position.x,man.position.z,posY-vy*dt);if(posY<=g){posY=g;vy=0}}
+    else posY=ground}
+  const air=posY-groundAt(man.position.x,man.position.z,posY)>.03||climbing;
+  const moving=Math.abs(speedNow)>.05;
+  if(form==='ball')forms.ball.rotation.x+=sp/.48;
+  if(form==='box')forms.box.position.y=.4+(moving?Math.abs(Math.sin(walk*1.4))*.05:0);
+  // walk cycle: thighs swing, knees bend on the back swing, arms swing the other way with a slight elbow bend
+  walk+=dt*speedNow*3.6;const s=Math.sin(walk),amp=Math.min(1,Math.abs(speedNow)/2.4);
+  leg.L.hp.rotation.x=s*.55*amp;leg.R.hp.rotation.x=-s*.55*amp;
+  leg.L.kn.rotation.x=Math.max(0,-Math.cos(walk))*.9*amp;leg.R.kn.rotation.x=Math.max(0,Math.cos(walk))*.9*amp;
+  springTo(swayL,turnV*.18+(moving?0:0),dt);springTo(swayR,-turnV*.18,dt);springTo(lean,-turnV*.06+speedNow*.025,dt,40,8);
+  arm.L.sh.rotation.x=-s*.5*amp+swayL.v*.02;arm.R.sh.rotation.x=s*.5*amp+swayR.v*.02;
+  arm.L.sh.rotation.z=-.06-Math.max(-.25,Math.min(.35,swayL.x));arm.R.sh.rotation.z=.06+Math.max(-.25,Math.min(.35,-swayR.x));
+  arm.L.el.rotation.x=-(.15+Math.max(0,s)*.45*amp);arm.R.el.rotation.x=-(.15+Math.max(0,-s)*.45*amp);
+  spine.rotation.z=lean.x;spine.rotation.x=lean.x*0+Math.min(.12,Math.abs(speedNow)*.03);
+  hips.position.y=.93+(moving&&!air?Math.abs(Math.cos(walk))*.035-.02:0);
+  if(climbing&&form==='human'){const c=Math.sin(performance.now()/120);arm.L.sh.rotation.x=-2.6+c*.35;arm.R.sh.rotation.x=-2.6-c*.35;arm.L.sh.rotation.z=-.1;arm.R.sh.rotation.z=.1;arm.L.el.rotation.x=arm.R.el.rotation.x=-.3;
+    leg.L.hp.rotation.x=-.5-c*.4;leg.R.hp.rotation.x=-.5+c*.4;leg.L.kn.rotation.x=.9+c*.3;leg.R.kn.rotation.x=.9-c*.3}
+  else if(air&&form==='human'){leg.L.kn.rotation.x=leg.R.kn.rotation.x=.9;leg.L.hp.rotation.x=leg.R.hp.rotation.x=-.5;arm.L.sh.rotation.z=-.7;arm.R.sh.rotation.z=.7}
+  man.position.y=posY;
+  // breathing when standing still
+  chest.scale.y=.72+Math.sin(performance.now()/700)*.012;
+  // the peeking eyes follow the shape
+  peek.visible=form!=='human'&&form!=='thin'&&morph>.6;const ph={ball:[.4,.8],box:[.42,.65],flat:[.46,.1]}[form];if(ph){peek.position.set(0,ph[1],ph[0])}
+}
+
+/* ---------- camera follows from behind, walls in the way turn see-through ---------- */
+const camPos=new THREE.Vector3(),look=new THREE.Vector3(),ray=new THREE.Raycaster();
+function follow(dt,snap){const yaw=heading+camYaw,D=panelOpen?3.4:5.2,Hh=panelOpen?2.2:4.3;if(!panelOpen&&!orbit)camYaw*=Math.pow(.05,dt);
+  const back=new THREE.Vector3(-Math.sin(yaw)*D,Hh+posY,-Math.cos(yaw)*D).add(new THREE.Vector3(man.position.x,0,man.position.z));
+  if(snap)camPos.copy(back);else camPos.lerp(back,1-Math.pow(.02,dt));camera.position.copy(camPos);look.set(man.position.x,(panelOpen?FORM_H[form]:1.1)+posY,man.position.z);camera.lookAt(look);
+  const dir=look.clone().sub(camera.position),dist=dir.length();ray.set(camera.position,dir.normalize());ray.far=dist;
+  const hit=new Set(ray.intersectObjects(walls).map(h=>h.object));walls.forEach(w=>{const t=hit.has(w)?.18:1;w.material.opacity+=(t-w.material.opacity)*.2;w.material.depthWrite=w.material.opacity>.9})}
+
+/* ---------- painting on the man with a brush ----------
+   every body part gets its own square on one big canvas, so a dab on the arm paints only the arm */
+const PC=document.createElement('canvas');PC.width=PC.height=1024;const px=PC.getContext('2d',{willReadFrequently:true});px.fillStyle='#f2f1ec';px.fillRect(0,0,1024,1024);
+const paintTex=new THREE.CanvasTexture(PC);paintTex.encoding=THREE.sRGBEncoding;paintTex.anisotropy=ANISO;
+bodyMat.map=paintTex;bodyMat.color.set('#ffffff');bodyMat.needsUpdate=true;
+const GRID=6,CELL=1024/GRID,manMeshes=[];
+man.traverse(o=>{if(o.isMesh&&o.material===bodyMat)manMeshes.push(o)});
+manMeshes.forEach((m,i)=>{const cx=i%GRID,cy=Math.floor(i/GRID),uv=m.geometry.attributes.uv,pad=.04;m.userData.cell=[cx,cy];
+  for(let k=0;k<uv.count;k++){const u=pad+uv.getX(k)*(1-2*pad),v=pad+uv.getY(k)*(1-2*pad);uv.setXY(k,(cx+u)/GRID,1-(cy+1-v)/GRID)}uv.needsUpdate=true});
+const formOf=m=>{for(const k of ['ball','box','flat'])if(forms[k]===m)return k;return 'human'};const curKind=()=>form==='thin'?'human':form;
+let brush='#F28C28',bsize=10,painting=false,lastDab=null,avgDirty=true,bodyAvg=new THREE.Color('#f2f1ec');
+function dab(mesh,uv){const[cx,cy]=mesh.userData.cell,x=uv.x*1024,y=(1-uv.y)*1024,r=bsize*CELL/90;
+  px.save();px.beginPath();px.rect(cx*CELL,cy*CELL,CELL,CELL);px.clip();px.fillStyle=px.strokeStyle=brush;px.lineCap='round';px.lineWidth=r*2;
+  if(lastDab&&lastDab.mesh===mesh&&Math.hypot(lastDab.x-x,lastDab.y-y)<CELL*.5){px.beginPath();px.moveTo(lastDab.x,lastDab.y);px.lineTo(x,y);px.stroke()}
+  else{px.beginPath();px.arc(x,y,r,0,7);px.fill()}px.restore();lastDab={mesh,x,y};paintTex.needsUpdate=true;avgDirty=true}
+function fillAll(c){px.fillStyle=c;px.fillRect(0,0,1024,1024);paintTex.needsUpdate=true;avgDirty=true}
+// the average colour of the shape that is showing now (used by the camouflage meter)
+function shapeAvg(){if(!avgDirty&&shapeAvg.f===form)return bodyAvg;shapeAvg.f=form;avgDirty=false;let r=0,g=0,b=0,n=0;
+  manMeshes.filter(m=>{const f=topForm(m);return (f===human?'human':formOf(f))===curKind()}).forEach(m=>{const[cx,cy]=m.userData.cell,d=px.getImageData(cx*CELL+CELL*.1,cy*CELL+CELL*.1,CELL*.8,CELL*.8).data;
+    for(let i=0;i<d.length;i+=40){r+=d[i];g+=d[i+1];b+=d[i+2];n++}});
+  bodyAvg=n?new THREE.Color(r/n/255,g/n/255,b/n/255):bodyAvg;return bodyAvg}
+function topForm(m){let o=m;while(o.parent&&o.parent!==man)o=o.parent;return o===human?human:o}
+
+/* ---------- the paint panel opens with Esc (or the 🎨 button) ---------- */
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1600)}
+let panelOpen=false,picking=false,camYaw=0,orbit=null;
+function openPanel(o){if(o&&mode!=='hide'&&mode!=='free')return;panelOpen=o;$('panel').hidden=!o;$('openPaint').setAttribute('aria-expanded',o);if(!o){picking=false;$('drop').setAttribute('aria-pressed',false)}
+  $('view').classList.toggle('pick',o);if(o)toast('🖌️ ציירו על האיש עם העכבר. גררו ברקע כדי לסובב')}
+addEventListener('keydown',e=>{if(e.code==='Escape'){openPanel(!panelOpen);e.preventDefault()}});
+$('openPaint').onclick=()=>openPanel(!panelOpen);$('closePaint').onclick=()=>openPanel(false);
+// colour picker: every colour (hue across, light to dark down) plus a grey strip
+const HC=$('hues'),hx=HC.getContext('2d');
+(function drawHues(){const w=HC.width,h=HC.height,gw=w-26;for(let x=0;x<gw;x++){const g=hx.createLinearGradient(0,0,0,h);const hu=x/gw*360;
+  g.addColorStop(0,`hsl(${hu},90%,96%)`);g.addColorStop(.5,`hsl(${hu},90%,50%)`);g.addColorStop(1,`hsl(${hu},90%,8%)`);hx.fillStyle=g;hx.fillRect(x,0,1,h)}
+  const gg=hx.createLinearGradient(0,0,0,h);gg.addColorStop(0,'#fff');gg.addColorStop(1,'#000');hx.fillStyle=gg;hx.fillRect(gw+4,0,22,h)})();
+function setBrush(c){brush=c;$('chip').style.background=c;$('chipHex').value=c}
+function pickHue(e){const r=HC.getBoundingClientRect(),x=Math.max(0,Math.min(HC.width-1,(e.clientX-r.left)/r.width*HC.width)),y=Math.max(0,Math.min(HC.height-1,(e.clientY-r.top)/r.height*HC.height));
+  const d=hx.getImageData(x,y,1,1).data;setBrush('#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''))}
+let huesDown=false;HC.addEventListener('pointerdown',e=>{huesDown=true;HC.setPointerCapture(e.pointerId);pickHue(e)});HC.addEventListener('pointermove',e=>{if(huesDown)pickHue(e)});HC.addEventListener('pointerup',()=>huesDown=false);
+$('chipHex').oninput=e=>setBrush(e.target.value);
+$('size').oninput=e=>{bsize=+e.target.value;$('sizeV').textContent=bsize};
+$('fillAll').onclick=()=>{fillAll(brush);toast('🪣 צבעתי את כולי!')};
+$('white').onclick=()=>{fillAll('#f2f1ec');toast('⬜ חזרתי ללבן')};
+$('drop').onclick=()=>{picking=!picking;$('drop').setAttribute('aria-pressed',picking);if(picking)toast('💧 לחצו על משהו בחדר כדי לקחת את הצבע שלו')};
+// read the exact colour at the clicked spot of any object in the room
+function colourAt(h){const m=h.object.material,t=m.map;if(t&&t.userData&&t.userData.canvas&&h.uv){const c=t.userData.canvas,uv=h.uv.clone();t.transformUv(uv);
+    const d=c.getContext('2d').getImageData(Math.floor(uv.x*c.width)%c.width,Math.floor((1-uv.y)*c.height)%c.height,1,1).data;
+    const col=new THREE.Color(d[0]/255,d[1]/255,d[2]/255);if(m.color)col.multiply(m.color);return '#'+col.getHexString()}
+  return '#'+(m.color||new THREE.Color('#888')).getHexString()}
+const mouse=new THREE.Vector2();
+function rayFrom(e){const r=$('view').getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);ray.far=80}
+$('view').addEventListener('pointerdown',e=>{if(!panelOpen)return;rayFrom(e);
+  if(picking){const h=ray.intersectObjects(pickables.filter(m=>!m.userData.isWall||m.material.opacity>.5))[0];if(h){setBrush(colourAt(h));toast('💧 לקחתי את הצבע!')}picking=false;$('drop').setAttribute('aria-pressed',false);return}
+  const h=ray.intersectObjects(manMeshes.filter(m=>m.visible))[0];$('view').setPointerCapture(e.pointerId);
+  if(h&&h.uv){painting=true;lastDab=null;dab(h.object,h.uv)}else orbit={x:e.clientX,yaw:camYaw}});
+$('view').addEventListener('pointermove',e=>{if(painting){rayFrom(e);const h=ray.intersectObjects(manMeshes.filter(m=>m.visible))[0];if(h&&h.uv)dab(h.object,h.uv);else lastDab=null}
+  else if(orbit){camYaw=orbit.yaw-(e.clientX-orbit.x)/180}});
+$('view').addEventListener('pointerup',()=>{painting=false;lastDab=null;orbit=null});
+
+/* ---------- how hidden am I? compare the man with what is right behind him ---------- */
+function camo(){const c=new THREE.Vector3(man.position.x,FORM_H[form]+posY,man.position.z),dir=c.clone().sub(camera.position).normalize();
+  ray.set(c.clone().add(dir.clone().multiplyScalar(FORM_R[form]+.1)),dir);ray.far=30;let h=form==='flat'?null:ray.intersectObjects(pickables).find(x=>!x.object.userData.man);
+  if(!h){ray.set(new THREE.Vector3(man.position.x,posY+1,man.position.z),new THREE.Vector3(0,-1,0));ray.far=3;h=ray.intersectObjects(pickables).find(x=>!x.object.userData.man&&!x.object.userData.isWall)}if(!h)return 0;
+  const m=h.object.material;
+  const a=shapeAvg(),b=m.userData.avg||new THREE.Color('#888');const d=Math.hypot(a.r-b.r,a.g-b.g,a.b-b.b)/1.732;return Math.round(Math.max(0,1-d*2.4)*100)}
+let lastPct=-1,camoT=0;
+function showCamo(){const p=camo();if(p===lastPct)return;lastPct=p;$('fill').style.width=p+'%';$('pct').textContent=p+'%';if(p>=95)toast('🫥 אני כמעט בלתי נראה!')}
+
+/* =====================================================================
+   GAME MODES (ideas taken from Meccha Chameleon / Crazy Chameleon / Paint and Seek):
+   🦎 hide: 45s to paint, pose and pick a spot, then 3 hunters search for 90s.
+            Points for every second a hunter is looking right at you but does not notice.
+            Q = a decoy copy of yourself, G = a cheeky taunt (points, but they come closer).
+   🔫 seek: 5 computer chameleons are painted like the room. Find them with a paint blaster.
+   🎨 free: just walk, climb and paint.
+   ===================================================================== */
+let mode='menu',phase='',tLeft=0,score=0,best={};try{best=JSON.parse(localStorage.getItem('camo-best')||'{}')}catch(e){}
+const G={hunters:[],decoys:[],hiders:[],shots:[],splats:[]};
+const ac=window.AudioContext?new AudioContext():null;
+const unlockA=()=>{if(ac&&ac.state!=='running')ac.resume()};['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,unlockA));
+function beep(f,d=.12,type='sine',v=.08,slide=0){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),ac.currentTime+d);
+  g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+const SND={shoot:()=>beep(520,.12,'square',.05,-380),splat:()=>beep(160,.18,'triangle',.08,-90),found:()=>{beep(660,.1);setTimeout(()=>beep(880,.14),90)},
+  caught:()=>{beep(300,.25,'sawtooth',.06,-200)},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*120)),taunt:()=>[700,500,700].forEach((f,i)=>setTimeout(()=>beep(f,.09,'square',.04),i*90)),tick:()=>beep(1000,.05,'sine',.03)};
+
+/* ---------- where people can walk ---------- */
+const WP_A=[[-7,-3.8],[-4,-3.8],[-7,-1.2],[-4.2,-.9],[-7.2,1.8],[-2.8,1.6],[-1.2,.2],[-2.6,4.4],[-7.2,4.6],[-8.6,-4.6]];
+const WP_B=[[1.5,0],[4.6,-3.4],[6.8,-2.4],[5.6,1.4],[4,4.3],[1.6,2.6],[2,-2.6],[7.4,.2]];
+const DOOR=[[-.7,0],[.7,0]];
+function hunterBlocked(x,z){if(outside(x,z,.3))return true;for(const b of solids){if(b.max.y<.33||b.min.y>1.7)continue;if(over(b,x,z,.3))return true}return false}
+const wpA=WP_A.filter(p=>!hunterBlocked(...p)),wpB=WP_B.filter(p=>!hunterBlocked(...p));
+const roomOf=x=>x<0?'A':'B';
+
+/* ---------- a hunter: grey suit, orange visor, paint blaster ---------- */
+const suitM=new THREE.MeshStandardMaterial({color:'#3a3f52',roughness:.6}),visorM=new THREE.MeshStandardMaterial({color:'#ff8a3d',emissive:'#ff6a1a',emissiveIntensity:.6,roughness:.3}),gunM=new THREE.MeshStandardMaterial({color:'#f28c28',roughness:.4});
+function makeHunter(){const g=new THREE.Group(),mk=(geo,m,x,y,z,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+  mk(new THREE.CylinderGeometry(.22,.18,.7,16),suitM,0,1.2,0);mk(new THREE.SphereGeometry(.2,18,12),suitM,0,1.56,0);
+  const head=mk(new THREE.SphereGeometry(.17,18,14),suitM,0,1.82,0);mk(new THREE.BoxGeometry(.26,.08,.1),visorM,0,.02,.13,head);
+  const legs=[-.1,.1].map(x=>{const j=new THREE.Group();j.position.set(x,.86,0);g.add(j);mk(new THREE.CylinderGeometry(.08,.07,.84,10),suitM,0,-.42,0,j);return j});
+  const gun=new THREE.Group();gun.position.set(.2,1.2,.25);g.add(gun);mk(new THREE.BoxGeometry(.1,.14,.42),gunM,0,0,.1,gun);mk(new THREE.CylinderGeometry(.04,.04,.2,10),gunM,0,.02,.36,gun).rotation.x=Math.PI/2;
+  [-.2,.2].forEach(x=>{const a=mk(new THREE.CylinderGeometry(.06,.05,.55,10),suitM,x,1.25,.12);a.rotation.x=-1.1});
+  scene.add(g);return {g,head,legs,gun,heading:0,scan:0,target:null,route:[],sus:0,susDecoy:new Map(),cool:0,stuck:0,walk:0,pause:0,lastPos:new THREE.Vector3()}}
+
+/* ---------- line of sight and camouflage as seen from a point ---------- */
+const losRay=new THREE.Raycaster();
+const solidPick=()=>pickables;
+function seesPoint(from,to,targetMeshes){const d=to.clone().sub(from),dist=d.length();losRay.set(from,d.normalize());losRay.far=dist+.5;
+  const h=losRay.intersectObjects(solidPick().concat(targetMeshes),false)[0];return !h||targetMeshes.includes(h.object)||h.distance>dist-.25}
+function camoFrom(from,center,R,avg,ignore){const dir=center.clone().sub(from).normalize();losRay.set(center.clone().add(dir.clone().multiplyScalar(R+.12)),dir);losRay.far=30;
+  const h=losRay.intersectObjects(pickables).find(x=>!x.object.userData.man&&!ignore.includes(x.object));
+  let b;if(!h){losRay.set(new THREE.Vector3(center.x,center.y+1,center.z),new THREE.Vector3(0,-1,0));losRay.far=3;const g=losRay.intersectObjects(pickables).find(x=>!x.object.userData.man&&!ignore.includes(x.object));if(!g)return 0;b=g.object.material.userData.avg}
+  else b=h.object.material.userData.avg;b=b||new THREE.Color('#888');const d=Math.hypot(avg.r-b.r,avg.g-b.g,avg.b-b.b)/1.732;return Math.max(0,1-d*2.4)}
+
+/* ---------- paint balls and splats ---------- */
+const splatM=new THREE.MeshStandardMaterial({color:'#ff7a1a',roughness:.35,polygonOffset:true,polygonOffsetFactor:-2});
+function splat(p,n){const s=new THREE.Mesh(new THREE.CircleGeometry(rnd(.12,.2),14),splatM);s.position.copy(p).add(n.clone().multiplyScalar(.01));s.lookAt(p.clone().add(n));scene.add(s);G.splats.push(s);SND.splat()}
+function shoot(from,to,onHit){const b=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),gunM);b.position.copy(from);scene.add(b);G.shots.push({b,from:from.clone(),to:to.clone(),t:0,dur:Math.max(.12,from.distanceTo(to)/18),onHit});SND.shoot()}
+
+/* ---------- HUD ---------- */
+const hud=$('hud');
+function fmt(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function setHud(){if(mode==='menu'||mode==='free'){hud.hidden=true;return}hud.hidden=false;
+  $('hPhase').textContent=mode==='hide'?(phase==='prep'?'🎨 הכנה: צבעו את עצמכם ותתחבאו!':'🔦 הציידים מחפשים!'):'🔫 מצאו את הזיקיות';
+  $('hTime').textContent=fmt(tLeft);$('hScore').textContent=score;
+  $('hExtra').textContent=(document.body.dataset.mode==='seek')?`נמצאו ${G.hiders.filter(h=>h.found).length} / ${G.hiders.length}`:`בובות: ${2-G.decoys.length} · Q בובה · G להתגרות`}
+function endScreen(icon,title,text){mode='over';$('endIc').textContent=icon;$('endT').textContent=title;$('endP').textContent=text;$('end').hidden=false;openPanel(false)}
+
+/* ---------- starting and cleaning up a round ---------- */
+function clearRound(){G.hunters.forEach(h=>scene.remove(h.g));G.decoys.forEach(d=>scene.remove(d.g));G.hiders.forEach(h=>scene.remove(h.g));G.shots.forEach(s=>scene.remove(s.b));G.splats.forEach(s=>scene.remove(s));
+  for(const k in G)G[k]=[];score=0;$('end').hidden=true}
+function startMode(m){clearRound();mode=m;$('menu').hidden=true;$('view').classList.remove('aim');
+  man.visible=true;fillAll('#f2f1ec');setForm('human');man.position.set(-3,0,-.5);posY=0;vy=0;heading=0;
+  document.body.dataset.mode=m;
+  if(m==='hide'){phase='prep';tLeft=45;toast('🎨 יש לכם 45 שניות! Esc כדי לצבוע');openPanel(true)}
+  if(m==='seek'){phase='seek';tLeft=180;placeHiders();$('view').classList.add('aim');toast('🔫 לחצו על המסך כדי לירות צבע. מצאו 5 זיקיות!')}
+  if(m==='free'){phase='';toast('🎨 מצב חופשי: Esc כדי לצבוע')}
+  setHud()}
+function toMenu(){clearRound();mode='menu';$('menu').hidden=false;openPanel(false);hud.hidden=true;renderBest()}
+function renderBest(){$('bestHide').textContent=best.hide?`השיא: ${best.hide} נקודות`:'';$('bestSeek').textContent=best.seek?`השיא: ${best.seek} נקודות`:''}
+function saveBest(k){if(score>(best[k]||0)){best[k]=score;try{localStorage.setItem('camo-best',JSON.stringify(best))}catch(e){}return true}return false}
+
+/* ---------- hide mode: hunters come in ---------- */
+function spawnHunters(){const all=wpA.concat(wpB).slice().sort((a,b)=>Math.hypot(b[0]-man.position.x,b[1]-man.position.z)-Math.hypot(a[0]-man.position.x,a[1]-man.position.z));
+  const mine=roomOf(man.position.x),far=all.filter(p=>roomOf(p[0])!==mine),near=all.filter(p=>roomOf(p[0])===mine),spots=[far[0],far[2]||far[1],near[0]].filter(Boolean);
+  for(let i=0;i<3;i++){const h=makeHunter(),p=spots[i%spots.length];h.g.position.set(p[0],0,p[1]);h.heading=rnd(0,6.28);G.hunters.push(h)}
+  openPanel(false);setHud();toast('🔦 הציידים נכנסו! אל תזוזו…');SND.caught()}
+function pickTarget(h){const here=roomOf(h.g.position.x),other=Math.random()<.35;const list=(other?(here==='A'?wpB:wpA):(here==='A'?wpA:wpB));const t=pick(list);
+  h.route=other?[DOOR[here==='A'?0:1],DOOR[here==='A'?1:0],t]:[t];h.pause=0}
+function lookTargets(){const out=[];if(man.visible)out.push({kind:'me',center:new THREE.Vector3(man.position.x,FORM_H[form]+posY,man.position.z),R:FORM_R[form],meshes:manMeshes.filter(m=>m.visible),avg:shapeAvg(),moving:Math.abs(speedNow)>.1||climbing||posY-groundAt(man.position.x,man.position.z,posY)>.05,size:{human:1,thin:.8,ball:.75,box:.8,flat:.55}[form]});
+  G.decoys.forEach(d=>out.push({kind:'decoy',d,center:d.center,R:d.R,meshes:d.meshes,avg:d.avg,moving:false,size:d.size}));return out}
+let seeT=0,visibleNow=false;
+function updateHunters(dt){seeT+=dt;const check=seeT>.12;if(check)seeT=0;let anySees=false,maxSus=0;
+  for(const h of G.hunters){const p=h.g.position;
+    // walking along a route, sometimes stopping to look around
+    if(h.cool>0)h.cool-=dt;
+    if(h.pause>0){h.pause-=dt;h.scan=Math.sin(performance.now()/500)*1.1}
+    else{if(!h.route.length)pickTarget(h);const t=h.route[0],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);
+      if(d<.25){h.route.shift();if(!h.route.length)h.pause=rnd(1,3)}
+      else{const want=Math.atan2(dx,dz);let da=((want-h.heading+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;h.heading+=Math.max(-3*dt,Math.min(3*dt,da));
+        const sp=1.35*dt,nx=p.x+Math.sin(h.heading)*sp,nz=p.z+Math.cos(h.heading)*sp;
+        if(!hunterBlocked(nx,nz)){p.x=nx;p.z=nz;h.stuck=0}else{h.stuck+=dt;if(h.stuck>.8){h.route=[];h.stuck=0}}
+        h.walk+=dt*8;h.scan*=.9}}
+    h.g.rotation.y=h.heading;h.head.rotation.y=h.scan;h.legs[0].rotation.x=Math.sin(h.walk)*.5*(h.pause>0?0:1);h.legs[1].rotation.x=-h.legs[0].rotation.x;
+    if(!check)continue;
+    // what can this hunter see?
+    const eye=new THREE.Vector3(p.x,1.75,p.z),look=h.heading+h.scan;let bestT=null,bestS=0;
+    for(const T of lookTargets()){const to=T.center.clone().sub(eye),dist=to.length();if(dist>9)continue;
+      const ang=Math.atan2(to.x,to.z),da=Math.abs(((ang-look+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);if(da>.75)continue;
+      if(!seesPoint(eye,T.center,T.meshes))continue;
+      const c=camoFrom(eye,T.center,T.R,T.avg,T.meshes);
+      // how fast they get suspicious: bad camouflage, being close, moving, being big
+      const rate=Math.pow(1-c,1.6)*1.6*(1.4-dist/9)*(T.moving?3:1)*T.size;
+      if(T.kind==='me'){anySees=true;h.sus=Math.min(1.2,h.sus+rate*.12*1.0);if(h.sus>bestS){bestS=h.sus;bestT=T}}
+      else{const s=(h.susDecoy.get(T.d)||0)+rate*.12;h.susDecoy.set(T.d,s);if(s>bestS){bestS=s;bestT=T}}}
+    if(!anySees)h.sus=Math.max(0,h.sus-.04);maxSus=Math.max(maxSus,h.sus);
+    // shoot what looks wrong
+    if(bestT&&bestS>=1&&h.cool<=0){h.cool=1.2;h.pause=1;h.heading=Math.atan2(bestT.center.x-p.x,bestT.center.z-p.z);
+      const from=new THREE.Vector3(p.x,1.3,p.z).add(new THREE.Vector3(Math.sin(h.heading)*.5,0,Math.cos(h.heading)*.5));
+      if(bestT.kind==='me')shoot(from,bestT.center,()=>{if(mode!=='hide')return;SND.caught();splat(bestT.center.clone(),new THREE.Vector3(0,1,0));saveBest('hide');endScreen('😵','נתפסת!',`צייד גילה אותך. צברת ${score} נקודות.`+(best.hide===score&&score?' 🏆 שיא חדש!':''))});
+      else{const d=bestT.d;shoot(from,bestT.center,()=>{scene.remove(d.g);G.decoys=G.decoys.filter(x=>x!==d);splat(d.center.clone(),new THREE.Vector3(0,1,0));toast('😂 הצייד ירה בבובה!');score+=50});h.susDecoy.delete(d)}}}
+  if(check){visibleNow=anySees;$('eyeFill').style.width=Math.min(100,maxSus*100)+'%';$('eyeBox').classList.toggle('seen',anySees)}}
+
+/* ---------- decoys and taunts ---------- */
+function placeDecoy(){if(mode!=='hide'||phase!=='hunt'&&phase!=='prep')return;if(G.decoys.length>=2){toast('אפשר רק 2 בובות');return}
+  const src=form==='human'||form==='thin'?human:forms[form];const g=src.clone(true);const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').drawImage(PC,0,0);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.MeshStandardMaterial({map:t,roughness:.55});const meshes=[];
+  g.traverse(o=>{if(o.isMesh&&o.material===bodyMat){o.material=m;meshes.push(o)}o.userData={}});
+  g.position.copy(man.position);g.rotation.y=heading;g.scale.copy(src.scale);if(src!==human)g.position.y+=src.position.y;scene.add(g);
+  const d={g,meshes,avg:shapeAvg().clone(),center:new THREE.Vector3(man.position.x,FORM_H[form]+posY,man.position.z),R:FORM_R[form],size:{human:1,thin:.8,ball:.75,box:.8,flat:.55}[form]};G.decoys.push(d);toast('🪆 שמתי בובה שנראית בדיוק כמוני!');setHud()}
+function taunt(){if(mode!=='hide'||phase!=='hunt')return;score+=60;SND.taunt();toast('😜 נה־נה־נה! (+60)');
+  G.hunters.forEach(h=>{const d=h.g.position.distanceTo(man.position);if(d<10){h.sus=Math.min(1.1,h.sus+.3);h.route=[[man.position.x+rnd(-1.5,1.5),man.position.z+rnd(-1.5,1.5)]].filter(p=>!hunterBlocked(...p));h.pause=0}})}
+
+/* ---------- seek mode: computer chameleons hide painted like the room ---------- */
+function statue(m){const g=new THREE.Group(),mk=(geo,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+  mk(new THREE.CylinderGeometry(.2,.17,.6,16),0,1.18,0);mk(new THREE.SphereGeometry(.15,16,12),0,1.68,0);mk(new THREE.SphereGeometry(.19,16,12),0,.9,0);
+  [-.1,.1].forEach(x=>mk(new THREE.CylinderGeometry(.08,.06,.86,10),x,.45,0));[-.26,.26].forEach(x=>mk(new THREE.CylinderGeometry(.055,.045,.6,10),x,1.15,0));return g}
+const SPOTS=[
+ {f:'flat',m:()=>MAT.rug,p:[-5.6,.02,-.6],ry:.3},{f:'ball',m:()=>MAT.sofa,p:[-5.9,.98,3.6]},{f:'box',m:()=>MAT.box,p:[-8.2,0,1.5],ry:.4},
+ {f:'statue',m:()=>MAT.wallA,p:[-7.5,0,-5.72],ry:0,thin:true},{f:'flat',m:()=>MAT.carpet,p:[3.2,.0,2.8],ry:1},{f:'ball',m:()=>MAT.plaid,p:[7.1,1.15,3.4]},
+ {f:'box',m:()=>MAT.oak,p:[2.4,0,-5.3],ry:0,s:.6},{f:'statue',m:()=>MAT.wallB,p:[8.82,0,-1],ry:Math.PI/2,thin:true},{f:'ball',m:()=>MAT.green,p:[-1.4,.3,-4.8],s:.7},
+ {f:'flat',m:()=>MAT.floorWood,p:[-7.6,.0,-3],ry:.8},{f:'statue',m:()=>MAT.wallA,p:[-9.82,0,1.6],ry:Math.PI/2,thin:true},{f:'box',m:()=>MAT.mustard,p:[-8.4,.45,2.8],ry:.5,s:.55},
+ {f:'flat',m:()=>MAT.roundRug,p:[4.6,.02,.2],ry:2},{f:'ball',m:()=>MAT.mattress,p:[7.9,.75,3.4],s:.6}];
+function placeHiders(){shuffle(SPOTS).slice(0,5).forEach(sp=>{const src=sp.m(),m=src.clone();m.userData.avg=src.userData.avg;
+    const err=rnd(.9,1.1);m.color=src.color.clone().multiplyScalar(err);   // a tiny mistake in the paint is the clue
+    let g;if(sp.f==='statue'){g=statue(m);if(sp.thin)g.scale.z=.35}
+    else{const geo=sp.f==='ball'?new THREE.SphereGeometry(.42,28,18):sp.f==='box'?rgeo(.75,.75,.75,.06):rgeo(1.1,.06,.8,.025);g=new THREE.Group();const o=new THREE.Mesh(geo,m);o.castShadow=true;o.receiveShadow=true;
+      o.position.y=sp.f==='ball'?.42:sp.f==='box'?.375:.03;g.add(o)}
+    g.position.set(...sp.p);g.rotation.y=sp.ry||0;if(sp.s)g.scale.multiplyScalar(sp.s);
+    const eyes=new THREE.Group();[-.05,.05].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),eyeMat);e.position.x=x;eyes.add(e)});
+    const eyeY={ball:.75,box:.68,flat:.08,statue:1.7}[sp.f],eyeZ={ball:.38,box:.38,flat:.35,statue:.14}[sp.f];eyes.position.set(0,eyeY,eyeZ);g.add(eyes);eyes.visible=false;
+    scene.add(g);const meshes=[];g.traverse(o=>{if(o.isMesh)meshes.push(o)});G.hiders.push({g,meshes,eyes,found:false,blink:rnd(2,6)})})}
+const shootRay=new THREE.Raycaster();
+$('view').addEventListener('pointerdown',e=>{if(mode!=='seek'||panelOpen)return;const r=$('view').getBoundingClientRect();
+  shootRay.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+  const hm=G.hiders.filter(h=>!h.found).flatMap(h=>h.meshes),hit=shootRay.intersectObjects(pickables.filter(m=>!m.userData.isWall||m.material.opacity>.5).concat(hm))[0];if(!hit)return;
+  const from=new THREE.Vector3(man.position.x,1.3+posY,man.position.z);heading=Math.atan2(hit.point.x-man.position.x,hit.point.z-man.position.z);
+  shoot(from,hit.point,()=>{const hd=G.hiders.find(h=>h.meshes.includes(hit.object));
+    if(hd){hd.found=true;hd.meshes.forEach(o=>{o.material=splatM});hd.eyes.visible=true;score+=100+Math.round(tLeft);SND.found();toast('🎯 מצאתי זיקית!');
+      if(G.hiders.every(h=>h.found)){score+=Math.round(tLeft)*5;const nb=saveBest('seek');SND.win();endScreen('🏆','מצאת את כולן!',`כל 5 הזיקיות נתפסו. ${score} נקודות.`+(nb?' 🏆 שיא חדש!':''))}}
+    else{score=Math.max(0,score-10);const n=hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):new THREE.Vector3(0,1,0);splat(hit.point,n)}setHud()})});
+
+/* ---------- every frame ---------- */
+let tickT=0;
+function updateGame(dt){
+  G.shots=G.shots.filter(s=>{s.t+=dt/s.dur;s.b.position.lerpVectors(s.from,s.to,Math.min(1,s.t));s.b.position.y+=Math.sin(Math.min(1,s.t)*Math.PI)*.15;if(s.t>=1){scene.remove(s.b);s.onHit();return false}return true});
+  if(mode==='hide'||mode==='seek'){tLeft-=dt;tickT+=dt;if(tLeft<10&&tickT>1){tickT=0;SND.tick()}}
+  if(mode==='hide'){
+    if(phase==='prep'&&tLeft<=0){phase='hunt';tLeft=90;spawnHunters()}
+    else if(phase==='hunt'){updateHunters(dt);if(visibleNow)score+=Math.round(dt*20*100)/100;
+      if(tLeft<=0){score=Math.round(score+300);const nb=saveBest('hide');SND.win();endScreen('🦎','שרדת!',`הציידים לא מצאו אותך! ${Math.round(score)} נקודות.`+(nb?' 🏆 שיא חדש!':''))}}
+    score=Math.round(score*100)/100}
+  if(mode==='seek'){G.hiders.forEach(h=>{if(h.found)return;h.blink-=dt;h.eyes.visible=h.blink<0;if(h.blink<-.35)h.blink=rnd(3,7)});
+    if(tLeft<=0){const n=G.hiders.filter(h=>h.found).length;G.hiders.forEach(h=>{if(!h.found){h.eyes.visible=true;h.meshes.forEach(o=>{o.material=visorM})}});saveBest('seek');endScreen('⏰','נגמר הזמן!',`מצאת ${n} מתוך 5 זיקיות. ${score} נקודות. הזיקיות שלא נמצאו מסומנות עכשיו בכתום.`)}}
+  if(mode==='hide'||mode==='seek'){$('hTime').textContent=fmt(tLeft);$('hScore').textContent=Math.round(score)}}
+addEventListener('keydown',e=>{if(e.code==='KeyQ')placeDecoy();if(e.code==='KeyG')taunt();if(e.code==='KeyC'&&mode==='hide'){G.decoys.forEach(d=>scene.remove(d.g));G.decoys=[];setHud()}});
+$('mHide').onclick=()=>startMode('hide');$('mSeek').onclick=()=>startMode('seek');$('mFree').onclick=()=>startMode('free');
+$('toMenu').onclick=toMenu;$('again').onclick=()=>startMode(document.body.dataset.mode);$('endMenu').onclick=toMenu;
+$('decoyBtn').onclick=placeDecoy;$('toMenu2').onclick=toMenu;$('tauntBtn').onclick=taunt;
+renderBest();
+
+/* ---------- loop ---------- */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();follow(0,true);
+let last=performance.now();
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);follow(dt);updateGame(dt);camoT+=dt;if(camoT>.25){camoT=0;showCamo()}
+  MAT.screen.emissiveIntensity=.7+Math.sin(t/300)*.1;renderer.render(scene,camera);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+document.querySelectorAll('.formbtn').forEach(b=>b.onclick=()=>setForm(b.dataset.f));
+window.__cam=camera;window.THREE=THREE;window.__camo={get mode(){return mode},G,startMode,get score(){return score},set tLeft(v){tLeft=v},get posY(){return posY},get climbing(){return climbing},man,keys,camo,MAT,setForm,forms,ray,pickables,bodyMat,openPanel,fillAll,manMeshes};
+})();
+</script>
+</body>
+</html>
