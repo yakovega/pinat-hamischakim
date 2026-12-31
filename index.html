@@ -195,6 +195,8 @@ canvas{display:block}
 .stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-16deg);border:4px double #e53935;color:#e53935;background:#fff8ecdd;
   font:700 20px/1.05 var(--display,'Arial Rounded MT Bold',Arial);text-align:center;padding:6px 14px;border-radius:10px;letter-spacing:.5px;
   box-shadow:0 3px 10px #0005;z-index:2;white-space:nowrap;text-shadow:0 0 1px #e53935}
+.camo .art{background:linear-gradient(#cfd8c4 0 58%,#b07a45 58%);position:relative}
+.cmo{position:absolute;filter:drop-shadow(0 4px 3px #0005)}.cmo.m1{font-size:60px;bottom:14%;inset-inline-start:40%;opacity:.55}.cmo.m4{font-size:64px;bottom:12%;inset-inline-end:10%}.cmo.m2{font-size:34px;top:14%;inset-inline-start:12%}.cmo.m3{font-size:30px;top:16%;inset-inline-end:16%}
 .chicken .art{background:linear-gradient(#8ed8ff 0 62%,#6cc04a 62% 78%,#8a5a2b 78%);position:relative}
 .chk{position:absolute;bottom:22%;font-size:58px;filter:drop-shadow(0 4px 3px #0006)}
 .chk.c1{inset-inline-end:12%}.chk.c3{inset-inline-start:12%}.chk.c2{font-size:26px;bottom:52%;inset-inline-end:44%}
@@ -521,8 +523,19 @@ canvas{display:block}
     </div>
   </section>
   <section class="cat" id="fun" aria-labelledby="fun-t">
-    <div class="cat-band fun"><span class="cat-em" aria-hidden="true">🎉</span><div><h2 id="fun-t">משחקי כיף והנאה</h2><p>משחקים, תחרויות ויצירה</p></div><span class="cat-n">30</span></div>
+    <div class="cat-band fun"><span class="cat-em" aria-hidden="true">🎉</span><div><h2 id="fun-t">משחקי כיף והנאה</h2><p>משחקים, תחרויות ויצירה</p></div><span class="cat-n">31</span></div>
     <div class="doors">
+    <a class="door camo" href="camo.html" data-added="2026-12-31">
+      <div class="art" aria-hidden="true">
+        <span class="cmo m1">🧍</span><span class="cmo m2">🦎</span><span class="cmo m3">🎨</span><span class="cmo m4">🛋️</span>
+      </div>
+      <div class="body">
+        <span class="tag">תלת־ממד · 6 עולמות</span>
+        <h2>איש ההסוואה</h2>
+        <p>צובעים את עצמכם או הופכים לספה, לכיסא או לכל חפץ אחר, ומתחבאים מהציידים. מטפסים על קירות, נתלים למעלה, ויש גם מצב שבו אתם המחפשים!</p>
+        <span class="go">להתחבא ←</span>
+      </div>
+    </a>
     <a class="door pwd" href="password.html" data-added="2026-12-23">
       <div class="art" aria-hidden="true">
         <div class="pwmini"><span class="pwfield">🔐 Aa1!חתול●●●</span><span class="pwrule ok">✔ חוק 4</span><span class="pwrule bad">✖ חוק 5: עיר הבירה של יפן</span></div>
@@ -863,7 +876,7 @@ canvas{display:block}
 (function(){
   const q=document.getElementById('q'),qx=document.getElementById('qx'),res=document.getElementById('sres'),none=document.getElementById('none');
   const doors=[...document.querySelectorAll('.door')],cats=[...document.querySelectorAll('.cat')];
-  const EXTRA={'cipher.html':'הצפנה הצפנות צופן קוד סודי אתבש אתב״ש אלבם גימטריה מורס קיסר ויזנר בלש מרגל','password.html':'סיסמה סיסמאות חוקים חידות ידע כללי ערי בירה תרגום אנגלית','chicken.html':'תרנגולת תרנגולות קלאש שועל מפלצת חווה קלפים שלבים','robots.html':'רובוטים קרב אסטרטגיה מגדלים קלפים חפיסה מעבדה קלאש','story.html':'סיפור','codestats.html':'קוד שורות תווים','music.html':'מוזיקה נגינה פסנתר גיטרה שירים תווים הקלטה אקורדים','handai.html':'בינה מלאכותית ai מצלמה יד אצבעות אבן נייר מספריים','drill.html':'חשבון תרגילים כפל חיבור','guess.html':'חשבון מספרים','dots.html':'חשבון','qr.html':'ברקוד קיו אר qr','chess.html':'שחמט שח','checkers.html':'דמקה','connect4.html':'ארבע בשורה','traffic.html':'מכוניות חניון מכונית אדומה חשיבה',
+  const EXTRA={'camo.html':'הסוואה מחבואים להתחבא מחבוא זיקית צבע לצבוע ציידים צייד חפצים להפוך לחפץ ספה תלת מימד תלת־ממד פרופ הנט prop hunt hide and seek','cipher.html':'הצפנה הצפנות צופן קוד סודי אתבש אתב״ש אלבם גימטריה מורס קיסר ויזנר בלש מרגל','password.html':'סיסמה סיסמאות חוקים חידות ידע כללי ערי בירה תרגום אנגלית','chicken.html':'תרנגולת תרנגולות קלאש שועל מפלצת חווה קלפים שלבים','robots.html':'רובוטים קרב אסטרטגיה מגדלים קלפים חפיסה מעבדה קלאש','story.html':'סיפור','codestats.html':'קוד שורות תווים','music.html':'מוזיקה נגינה פסנתר גיטרה שירים תווים הקלטה אקורדים','handai.html':'בינה מלאכותית ai מצלמה יד אצבעות אבן נייר מספריים','drill.html':'חשבון תרגילים כפל חיבור','guess.html':'חשבון מספרים','dots.html':'חשבון','qr.html':'ברקוד קיו אר qr','chess.html':'שחמט שח','checkers.html':'דמקה','connect4.html':'ארבע בשורה','traffic.html':'מכוניות חניון מכונית אדומה חשיבה',
 'treasure.html':'אוצר חידות מפה הרפתקה','flappy.html':'ציפור','race.html':'מרוץ מכוניות','tanks.html':'טנקים מלחמה','spell.html':'כתיב איות','english.html':'אנגלית english','wheel.html':'גלגל מזל הגרלה','timer.html':'טיימר שעון','certificate.html':'תעודה','comic.html':'ציור קומיקס חוברת','madlibs.html':'סיפור מילים מצחיק','about.html':'אודות מי אני איתן'};
   const norm=t=>t.toLowerCase().replace(/[\u0591-\u05C7"'׳״`.,!?:\-–()]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ').replace(/\s+/g,' ').trim();
   const info=doors.map(d=>{const h=d.querySelector('h2'),t=norm(d.textContent+' '+(EXTRA[d.getAttribute('href')]||''));return {d,title:norm(h?h.textContent:''),text:t,words:t.split(' ')}});
@@ -940,7 +953,7 @@ canvas{display:block}
 </script>
 <script>
 /* hover a game card to watch a 3-second clip of the game, without opening it */
-(()=>{const PREV=new Set(['about','cipher','password','balls','breakout','bubbles','certificate','characters','checkers','chess','chicken','code','comic','connect4','dots','drill','english','flappy','gifted','guess','handai','kaduraish','madlibs','memory','music','qr','race','riddles','robots','runner','sequence','shop','simon','snow','spell','stars','tanks','timer','traffic','treasure','trivia','wheel','word']);
+(()=>{const PREV=new Set(['about','camo','cipher','password','balls','breakout','bubbles','certificate','characters','checkers','chess','chicken','code','comic','connect4','dots','drill','english','flappy','gifted','guess','handai','kaduraish','madlibs','memory','music','qr','race','riddles','robots','runner','sequence','shop','simon','snow','spell','stars','tanks','timer','traffic','treasure','trivia','wheel','word']);
   document.querySelectorAll('a.door[href]').forEach(d=>{const f=d.getAttribute('href').split('?')[0].replace(/\.html$/,'');if(!PREV.has(f))return;const art=d.querySelector('.art');if(!art)return;
     const play=()=>{if(art.querySelector('video.pv'))return;const v=document.createElement('video');v.className='pv';v.src='previews/'+f+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.setAttribute('aria-hidden','true');art.appendChild(v);v.play().catch(()=>{})};
     const stop=()=>{const v=art.querySelector('video.pv');if(v){v.pause();v.remove()}};
