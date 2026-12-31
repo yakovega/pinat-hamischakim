@@ -802,7 +802,7 @@ function setHud(){if(mode==='menu'||mode==='free'){hud.hidden=true;return}hud.hi
   $('hPhase').textContent=mode==='hide'?(phase==='prep'?(variant==='prop'?'🪑 הכנה: הפכו לחפץ ותתחבאו!':'🎨 הכנה: צבעו את עצמכם ותתחבאו!'):'🔦 הציידים מחפשים!'):(variant==='prop'?'🔫 מצאו את החפצים המזויפים':'🔫 מצאו את הזיקיות');
   $('hTime').textContent=fmt(tLeft);$('hScore').textContent=score;
   $('hExtra').textContent=(document.body.dataset.mode==='seek')?`נמצאו ${G.hiders.filter(h=>h.found).length} / ${G.hiders.length}`:`בובות: ${2-G.decoys.length} · Q בובה · G להתגרות`}
-function endScreen(icon,title,text){mode='over';$('endIc').textContent=icon;$('endT').textContent=title;$('endP').textContent=text;$('end').hidden=false;openPanel(false)}
+function endScreen(icon,title,text){mode='over';if(document.pointerLockElement)document.exitPointerLock();keys.up=keys.jump=false;$('endIc').textContent=icon;$('endT').textContent=title;$('endP').textContent=text;$('end').hidden=false;openPanel(false)}
 
 /* ---------- starting and cleaning up a round ---------- */
 function clearRound(){G.hunters.forEach(h=>scene.remove(h.g));G.decoys.forEach(d=>scene.remove(d.g));G.hiders.forEach(h=>scene.remove(h.g));G.shots.forEach(s=>scene.remove(s.b));G.splats.forEach(s=>scene.remove(s));
@@ -967,7 +967,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 loadWorld(worldKey);renderMenu();addEventListener('resize',resize);resize();follow(0,true);
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);follow(dt);updateGame(dt);camoT+=dt;if(camoT>.25){camoT=0;showCamo()}
-  MAT.screen.emissiveIntensity=.7+Math.sin(t/300)*.1;if(waterMesh){MAT.water.map.offset.x=(t/40000)%1;MAT.water.map.offset.y=Math.sin(t/2000)*.02}renderer.render(scene,camera);requestAnimationFrame(frame)}
+  if(!playing()&&document.pointerLockElement)document.exitPointerLock();MAT.screen.emissiveIntensity=.7+Math.sin(t/300)*.1;if(waterMesh){MAT.water.map.offset.x=(t/40000)%1;MAT.water.map.offset.y=Math.sin(t/2000)*.02}renderer.render(scene,camera);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 document.querySelectorAll('.formbtn').forEach(b=>b.onclick=()=>setForm(b.dataset.f));
 window.__cam=camera;window.__dbg={get GRID_PTS(){return GRID_PTS}};window.THREE=THREE;window.__camo={get form(){return form},toMenu,loadWorld,get mode(){return mode},G,startMode,get score(){return score},set tLeft(v){tLeft=v},get posY(){return posY},get climbing(){return climbing},get cling(){return cling},man,keys,camo,MAT,setForm,forms,ray,pickables,bodyMat,openPanel,fillAll,manMeshes};
