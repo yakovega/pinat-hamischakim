@@ -78,6 +78,21 @@ body[data-mode="seek"] .paintbtn{display:none}
 .glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .glist a{background:#1F2A44;border:2px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--paper);text-decoration:none;font-weight:600;font-size:14px}
 .glist a:hover,.glist a:focus-visible{border-color:var(--sun)}
+.panel{z-index:40}
+/* phones: a slim top bar, a compact HUD under it, and the paint panel as a sheet at the bottom */
+@media (max-width:700px){
+  .bar{padding:6px 8px}.bar h1{display:none}.bar .homelink{padding:6px 10px;font-size:12px;white-space:nowrap}
+  .bar>span{margin-inline-start:auto}
+  .hud{top:44px;min-width:0;width:calc(100% - 16px);padding:6px 8px;gap:4px;font-size:13px;border-radius:12px}
+  .hud #hPhase{font-size:13px}.hud #hExtra{display:none}.hud .tool{padding:5px 8px;font-size:12px}
+  .meterbox{top:auto;bottom:70px;width:150px;padding:4px 10px;font-size:13px}
+  .panel{top:auto!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;max-width:none!important;max-height:52vh;border-radius:18px 18px 0 0;padding:10px 12px 14px}
+  #hues{height:84px}.panel .hint{display:none}
+  .panel .tool{padding:6px 10px;font-size:13px}
+  body.painting .pad,body.painting .paintbtn,body.painting .meterbox,body.painting .keys{display:none}
+  .gamesbox{top:46px}
+  .toast{top:150px;max-width:calc(100% - 30px);text-align:center;font-size:14px}
+}
 .err{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--ground)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style>
@@ -461,7 +476,7 @@ function topForm(m){let o=m;while(o.parent&&o.parent!==man)o=o.parent;return o==
 /* ---------- the paint panel opens with Esc (or the 🎨 button) ---------- */
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1600)}
 let panelOpen=false,picking=false,camYaw=0,orbit=null;
-function openPanel(o){if(o&&mode!=='hide'&&mode!=='free')return;panelOpen=o;$('panel').hidden=!o;$('openPaint').setAttribute('aria-expanded',o);if(!o){picking=false;$('drop').setAttribute('aria-pressed',false)}
+function openPanel(o){if(o&&mode!=='hide'&&mode!=='free')return;panelOpen=o;document.body.classList.toggle('painting',o);$('panel').hidden=!o;$('openPaint').setAttribute('aria-expanded',o);if(!o){picking=false;$('drop').setAttribute('aria-pressed',false)}
   $('view').classList.toggle('pick',o);if(o)toast('🖌️ ציירו על האיש עם העכבר. גררו ברקע כדי לסובב')}
 addEventListener('keydown',e=>{if(e.code==='Escape'){openPanel(!panelOpen);e.preventDefault()}});
 $('openPaint').onclick=()=>openPanel(!panelOpen);$('closePaint').onclick=()=>openPanel(false);
@@ -568,7 +583,7 @@ function clearRound(){G.hunters.forEach(h=>scene.remove(h.g));G.decoys.forEach(d
 function startMode(m){clearRound();mode=m;$('menu').hidden=true;$('view').classList.remove('aim');
   man.visible=true;fillAll('#f2f1ec');setForm('human');man.position.set(-3,0,-.5);posY=0;vy=0;heading=0;
   document.body.dataset.mode=m;
-  if(m==='hide'){phase='prep';tLeft=45;toast('🎨 יש לכם 45 שניות! Esc כדי לצבוע');openPanel(true)}
+  if(m==='hide'){phase='prep';tLeft=45;const small=matchMedia('(max-width:700px)').matches;toast(small?'🎨 יש לכם 45 שניות! לחצו על 🎨 לצבוע':'🎨 יש לכם 45 שניות! Esc כדי לצבוע');if(!small)openPanel(true)}
   if(m==='seek'){phase='seek';tLeft=180;placeHiders();$('view').classList.add('aim');toast('🔫 לחצו על המסך כדי לירות צבע. מצאו 5 זיקיות!')}
   if(m==='free'){phase='';toast('🎨 מצב חופשי: Esc כדי לצבוע')}
   setHud()}
